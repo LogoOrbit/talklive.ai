@@ -2712,9 +2712,9 @@ function onLandingScreen() {
 function renderHeaderAuthVisibility() {
   const landing = onLandingScreen();
   headerAuth.classList.toggle('hidden', !landing || !!accountNickname);
-  // In a call, your face and the gear are there signed in or not, as on /chat.
-  // Guests have a profile too: the face is always there.
-  headerAccountBtn.classList.remove('hidden');
+  // Signed out on the landing screen there is one control: Sign in. The face
+  // appears once signed in, and in a call (guests have a profile there too).
+  headerAccountBtn.classList.toggle('hidden', landing && !accountNickname);
   headerSettingsBtn.classList.toggle('hidden', landing);
   renderHeaderAccountFace();
   if (headerLinkProfileBtn) {

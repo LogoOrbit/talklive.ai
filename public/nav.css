@@ -451,8 +451,8 @@
   border-color: transparent;
   background: linear-gradient(var(--accent,#2a6fe8),var(--accent,#2a6fe8));
   color: #fff;
-  font-weight: 750;
-  box-shadow: 0 6px 18px -8px var(--accent);
+  font-weight: 650;
+  padding-inline: 18px;
 }
 
 .nav-btn-primary:hover {
