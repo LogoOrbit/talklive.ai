@@ -163,7 +163,7 @@ function head(page, wordCount) {
 ${preloads}
 <link rel="stylesheet" href="/journal.css?v=${S.CSS_VERSION}" />
 <style>${BASE_CSS}${c.css}${S.ctaVars(c.slug)}</style>
-<script defer src="/pwa.js?v=1ec3b6b46d"></script>
+<script defer src="/pwa.js?v=6caf146da7"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>`;
 }

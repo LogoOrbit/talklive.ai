@@ -3527,8 +3527,21 @@ renderAnimalPicker();
 
 // The stranger's animal, shown on their card once the call is actually
 // connected (same moment as their name - never before, see revealPartner).
-function renderPartnerAnimal(animalId, characterId, plus) {
+function renderPartnerAnimal(animalId, characterId, plus, bundleId) {
   if (!partnerAnimalEl) return;
+  // A premium bundle's animated avatar outranks the animal (public/bundles.js).
+  const BB = window.TalkLiveBundles;
+  if (bundleId && BB && BB.ids.includes(bundleId)) {
+    partnerAnimalEl.style.removeProperty('--animal-color');
+    partnerAnimalEl.innerHTML = `
+    <span class="partner-animal-art">${BB.avatar(bundleId, 46)}</span>
+    <span class="partner-animal-text">
+      <span class="partner-animal-label">${escapeHtml(t('bundleLabel') === 'bundleLabel' ? 'Premium bundle' : t('bundleLabel'))}</span>
+      <strong class="partner-animal-name">${escapeHtml(BB.name(bundleId))}</strong>
+    </span>`;
+    partnerAnimalEl.classList.remove('hidden');
+    return;
+  }
   // Their avatar is a movie character rather than an animal: same card, the
   // character's art and name, no trait line.
   const Ch = window.TalkLiveCharacters;
@@ -3969,7 +3982,7 @@ function myProfileIsOpen() { return !!(window.TalkLiveProfile && window.TalkLive
 function renderMyProfileCard() { if (window.TalkLiveProfile) window.TalkLiveProfile.render(); }
 function withProfileUi(cb) {
   if (window.TalkLiveProfile) { cb(window.TalkLiveProfile); return; }
-  loadLazyScript('profile', '/profile-ui.js?v=f8f753757c')
+  loadLazyScript('profile', '/profile-ui.js?v=17dc43d6e7')
     .then(() => window.TalkLiveProfile.ready)
     .then(() => cb(window.TalkLiveProfile), () => showToast(t('errNoConnection'), 'warn'));
 }
@@ -7832,6 +7845,7 @@ function renderTickerItem() {
 }
 
 function startSearchTicker() {
+  if (window.tlWithBundles) window.tlWithBundles(false, (B) => B.waiting(true));
   searchTicker.classList.remove('hidden');
   renderTickerItem();
   clearInterval(tickerInterval);
@@ -7843,6 +7857,7 @@ function startSearchTicker() {
 }
 
 function stopSearchTicker() {
+  if (window.TalkLiveBundles) window.TalkLiveBundles.waiting(false);
   clearInterval(tickerInterval);
   tickerInterval = null;
   searchTicker.classList.add('hidden');
@@ -11136,6 +11151,14 @@ let searchCancelledAt = 0;
 socket.on('matched', async ({ initiator, partner, rematched, callback, samePersonality, sameFilms, filtered, voice, pairId }) => {
   if (!callback && !isSearching && Date.now() - searchCancelledAt < 3000) return;
   markSearchAcked();
+  // Premium bundles: the partner's connection effect, and your own (public/bundles.js).
+  if (!rematched && window.tlWithBundles) {
+    window.tlWithBundles(!!(partner && partner.bundle), (B) => {
+      B.onMatched(partner);
+      // The partner card may have drawn before bundles.js arrived.
+      if (partner && partner.bundle && currentPartner && currentPartner.clientId === partner.clientId) renderPartnerAnimal(partner.animal, partner.character, partner.premium, partner.bundle);
+    });
+  }
   // The server picks which calls to listen to for Voice check, and says when
   // this person's own gender filter chose the partner.
   voiceWantedThisCall = !!voice;
@@ -11253,7 +11276,7 @@ function revealPartner() {
   partnerMeta.innerHTML = countryName
     ? `${getFlagImg(partner.countryCode)}<span>${escapeHtml(countryName)}</span>` : '';
   partnerMeta.classList.toggle('hidden', !countryName);
-  renderPartnerAnimal(partner.animal, partner.character, partner.premium);
+  renderPartnerAnimal(partner.animal, partner.character, partner.premium, partner.bundle);
   startPartnerClock(partner.timezone);
   if (window.TalkLiveEngage) window.TalkLiveEngage.onReveal(partner);
   if (twinNoticeFor !== partner) {
@@ -12105,7 +12128,7 @@ window.addEventListener('i18n-changed', () => {
   excludeCountryWidget.renderChips();
   renderInterestTags();
   refreshAnimalLabels();
-  if (currentPartner && !partnerCard.classList.contains('hidden')) renderPartnerAnimal(currentPartner.animal, currentPartner.character, currentPartner.premium);
+  if (currentPartner && !partnerCard.classList.contains('hidden')) renderPartnerAnimal(currentPartner.animal, currentPartner.character, currentPartner.premium, currentPartner.bundle);
 
   if (activeFriendChatId) {
     friendChatTitle.textContent = friendChatName(activeFriendChatId) || t('chat');

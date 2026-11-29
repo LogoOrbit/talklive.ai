@@ -1238,7 +1238,8 @@ const NAV=[
     ['games','Games',ico('games'),[['games','Games','']]]]],
   ['Business',[
     ['revenue','Revenue',ico('revenue'),[['revenue','Revenue',''],['plus','Plus payments','']]],
-    ['subscribers','Subscribers',ico('mail'),[['subscribers','Subscribers','']]]]],
+    ['subscribers','Subscribers',ico('mail'),[['subscribers','Subscribers','']]],
+    ['bundles','Bundles',ico('revenue'),[['bundles','Bundles','']]]]],
   ['System',[
     ['health','Health',ico('health'),[['health','Site health',''],['errors','Errors','']]],
     ['settings','Settings',ico('settings'),[['settings','Settings',''],['audit','Audit log','']]]]]
@@ -1532,6 +1533,7 @@ async function load(force){
     else if(tab==='posts')await viewPosts();
     else if(tab==='community')await viewCommunity();
     else if(tab==='subscribers')await viewSubscribers();
+    else if(tab==='bundles')await viewBundles();
     else if(tab==='games')await viewGames();
     else if(tab==='features')await viewNewFeatures();
     else if(tab==='revenue')await viewRevenue();
@@ -3856,6 +3858,25 @@ async function viewSubscribers(){
   $('#main').querySelectorAll('[data-subdel]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.subdel+' from the list?'))return;try{await post('subscribers/'+encodeURIComponent(b.dataset.subdel)+'/delete');toast('Removed','','good');renderedTab=null;viewSubscribers();}catch(e){toast('Failed',e.message,'bad');}});
   $('#subTest').onclick=async()=>{keep();try{const j=await post('subscribers/test',subDraft);toast('Test sent','to '+j.to,'good');}catch(e){toast('Not sent',e.message,'bad');}};
   $('#subSend').onclick=async()=>{keep();if(!confirm(`Send "${subDraft.subject}" to ${aud} ${aud===1?'person':'people'}? This cannot be undone.`))return;try{await post('subscribers/send',subDraft);toast('Sending started','It goes out one by one; this page shows progress.','good');renderedTab=null;viewSubscribers();}catch(e){toast('Not sent',e.message,'bad');}};
+}
+
+/* ---------- bundles: premium collectible sets ---------- */
+async function viewBundles(){
+  const busy=document.activeElement;
+  if(renderedTab==='bundles'&&busy&&$('#main').contains(busy)&&/^(INPUT|SELECT)$/.test(busy.tagName))return;
+  const r=await vapi('bundles');
+  const cat=r.catalog||[];
+  const count=Object.fromEntries(cat.map(b=>[b.id,0]));
+  (r.owners||[]).forEach(o=>o.bundles.forEach(id=>{if(id in count)count[id]++;}));
+  const cell='padding:6px;border-top:1px solid var(--ring)';
+  $('#main').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px">${cat.map(b=>`<div class="card"><div class="muted">${esc(b.theme)} · $${b.price}</div><div style="font-weight:800;font-size:16px">${esc(b.name)}</div><div style="font-size:24px;font-weight:800">${num(count[b.id])}</div><div class="muted" style="font-size:12px">owners · Play id <code>${esc(b.productId)}</code></div></div>`).join('')}</div>
+  <div class="card anim"><h2>Give or take back a bundle <span class="sub">gifts, support, testing</span></h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="bgWho" placeholder="Friend ID (G-XXXX), username or clientId" style="flex:1;min-width:220px;margin:0"><select id="bgId" style="width:auto;margin:0">${cat.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select><button class="btn" id="bgGive" style="width:auto;margin:0">Give</button><button class="btn ghost" id="bgTake" style="width:auto;margin:0">Take back</button></div></div>
+  <div class="card anim"><h2>Owners <span class="sub">${num((r.owners||[]).length)}</span></h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:6px">Owner</th><th style="text-align:left;padding:6px">Bundles</th><th style="text-align:left;padding:6px">Equipped</th></tr></thead><tbody>
+  ${(r.owners||[]).map(o=>`<tr><td style="${cell}">${esc(o.owner.replace(/^a:/,'account ').replace(/^c:/,'guest '))}</td><td style="${cell}">${o.bundles.map(esc).join(', ')||'-'}</td><td style="${cell}">${esc(o.equipped||'-')}</td></tr>`).join('')||'<tr><td colspan="3" class="muted" style="padding:6px">Nobody yet.</td></tr>'}
+  </tbody></table></div></div>`;
+  const act=async(revoke)=>{const who=$('#bgWho').value.trim();if(!who)return toast('Who?','Type a friend ID, username or clientId.','bad');try{const j=await post('bundles/grant',{who,bundleId:$('#bgId').value,revoke});toast(revoke?'Taken back':'Given','Now owns: '+(j.owned.join(', ')||'nothing'),'good');renderedTab=null;viewBundles();}catch(e){toast('Failed',e.message,'bad');}};
+  $('#bgGive').onclick=()=>act(false);$('#bgTake').onclick=()=>act(true);
 }
 
 /* ---------- community: the forum at /community ---------- */

@@ -465,6 +465,23 @@
   });
   window.TalkLiveComingSoon = openSoon;
 
+  // Premium bundles (bundles.js) load only for people who will see one: when
+  // a partner wears a bundle, or this browser has owned one before.
+  var bundlesWaiting = null;
+  window.tlWithBundles = function (need, cb) {
+    if (window.TalkLiveBundles) { cb(window.TalkLiveBundles); return; }
+    var owns = false;
+    try { owns = localStorage.getItem('tl_has_bundle') === '1'; } catch (_) { /* storage blocked */ }
+    if (!need && !owns) return;
+    if (bundlesWaiting) { bundlesWaiting.push(cb); return; }
+    bundlesWaiting = [cb];
+    var s = document.createElement('script');
+    s.src = '/bundles.js?v=c46a05c140';
+    s.onload = function () { var q = bundlesWaiting; bundlesWaiting = null; if (window.TalkLiveBundles) q.forEach(function (f) { f(window.TalkLiveBundles); }); };
+    s.onerror = function () { bundlesWaiting = null; };
+    document.head.appendChild(s);
+  };
+
   // 6. Chat Support bubble (support-chat.js), once the page is idle.
   function loadSupport() {
     var s = document.createElement('script');
