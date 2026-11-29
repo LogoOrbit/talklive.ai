@@ -1,17 +1,17 @@
 {
   "/": {
-    "hash": "9b491af8c6d9b069",
+    "hash": "490f44820ef8e5b0",
     "date": "2026-11-29",
     "v": 3
   },
   "/about": {
-    "hash": "3f1ddcb433a09af8",
+    "hash": "15bf6012c5d761ed",
     "date": "2026-11-29",
     "v": 3
   },
   "/anonymous-chat": {
-    "hash": "737a65a8a3280a59",
-    "date": "2026-11-22",
+    "hash": "48ee4c586a49303d",
+    "date": "2026-11-29",
     "v": 3
   },
   "/ar/": {
@@ -135,12 +135,7 @@
     "v": 3
   },
   "/chatroulette-alternative": {
-    "hash": "8ccdbd0a823bee70",
-    "date": "2026-11-22",
-    "v": 3
-  },
-  "/community": {
-    "hash": "b354090c203aca3a",
+    "hash": "615aaf9152675c8b",
     "date": "2026-11-29",
     "v": 3
   },
@@ -330,8 +325,8 @@
     "v": 3
   },
   "/country-chat-guide": {
-    "hash": "13eb42a987620453",
-    "date": "2026-11-22",
+    "hash": "03095349c60ec63c",
+    "date": "2026-11-29",
     "v": 3
   },
   "/de/": {
@@ -345,8 +340,8 @@
     "v": 3
   },
   "/emerald-chat-alternative": {
-    "hash": "ee6042d0ec5197ce",
-    "date": "2026-11-22",
+    "hash": "3af48333c7ca18c5",
+    "date": "2026-11-29",
     "v": 3
   },
   "/es/": {
@@ -370,8 +365,8 @@
     "v": 3
   },
   "/how-it-works": {
-    "hash": "16e77e3bc43c3c20",
-    "date": "2026-11-22",
+    "hash": "8bb0baa4d3e26aae",
+    "date": "2026-11-29",
     "v": 3
   },
   "/id/": {
@@ -395,13 +390,13 @@
     "v": 3
   },
   "/language-chat-guide": {
-    "hash": "7448baec45085d81",
-    "date": "2026-11-22",
+    "hash": "96afc770862c2eeb",
+    "date": "2026-11-29",
     "v": 3
   },
   "/language-exchange": {
-    "hash": "4a3a37d005f122e8",
-    "date": "2026-11-22",
+    "hash": "75ee2739c7e9ac35",
+    "date": "2026-11-29",
     "v": 3
   },
   "/languages/": {
@@ -410,18 +405,18 @@
     "v": 3
   },
   "/late-night-chat": {
-    "hash": "1353d1ae7893ec58",
-    "date": "2026-11-22",
+    "hash": "2f7ce9bd30617801",
+    "date": "2026-11-29",
     "v": 3
   },
   "/make-friends-online": {
-    "hash": "3469068e9696ccd0",
-    "date": "2026-11-22",
+    "hash": "b526010641072f5c",
+    "date": "2026-11-29",
     "v": 3
   },
   "/monkey-app-alternative": {
-    "hash": "a9b69f810d27c209",
-    "date": "2026-11-22",
+    "hash": "b98746e81bfc455b",
+    "date": "2026-11-29",
     "v": 3
   },
   "/news": {
@@ -430,18 +425,18 @@
     "v": 3
   },
   "/omegle-alternative": {
-    "hash": "6ea2e483145e3c82",
-    "date": "2026-11-22",
+    "hash": "8b11282520d257c0",
+    "date": "2026-11-29",
     "v": 3
   },
   "/ometv-alternative": {
-    "hash": "f7005011b852ffdc",
-    "date": "2026-11-22",
+    "hash": "531bc160fb76c68a",
+    "date": "2026-11-29",
     "v": 3
   },
   "/practice-english-speaking": {
-    "hash": "04067cef4e4bc2aa",
-    "date": "2026-11-22",
+    "hash": "7d841db354eb3869",
+    "date": "2026-11-29",
     "v": 3
   },
   "/pricing": {
@@ -460,18 +455,18 @@
     "v": 3
   },
   "/random-call": {
-    "hash": "e21e33c195adf819",
+    "hash": "b341c5f342994feb",
     "date": "2026-11-29",
     "v": 3
   },
   "/random-text-chat": {
-    "hash": "db3278ac3c045a37",
-    "date": "2026-11-22",
+    "hash": "b332700b421ac536",
+    "date": "2026-11-29",
     "v": 3
   },
   "/random-voice-chat": {
-    "hash": "e9494b5fefaded61",
-    "date": "2026-11-22",
+    "hash": "95798d3c1cee4ac5",
+    "date": "2026-11-29",
     "v": 3
   },
   "/refund": {
@@ -510,8 +505,8 @@
     "v": 3
   },
   "/resources": {
-    "hash": "a5874226fc99414f",
-    "date": "2026-11-22",
+    "hash": "788426fdde46cde7",
+    "date": "2026-11-29",
     "v": 3
   },
   "/ru/": {
@@ -520,18 +515,18 @@
     "v": 3
   },
   "/safety": {
-    "hash": "fac0ee3b35c333ad",
-    "date": "2026-11-22",
+    "hash": "9d513c339fcacadf",
+    "date": "2026-11-29",
     "v": 3
   },
   "/talk-to-someone": {
-    "hash": "d28c435c4b770d06",
-    "date": "2026-11-22",
+    "hash": "da3d27d4b58f72ee",
+    "date": "2026-11-29",
     "v": 3
   },
   "/talk-to-strangers": {
-    "hash": "575d778919b89ce3",
-    "date": "2026-11-22",
+    "hash": "127bd7325c274102",
+    "date": "2026-11-29",
     "v": 3
   },
   "/terms": {
@@ -550,8 +545,8 @@
     "v": 3
   },
   "/voice-chat-vs-video-chat": {
-    "hash": "a17badd9be6e8e75",
-    "date": "2026-11-22",
+    "hash": "764b5bdd7fa5bda5",
+    "date": "2026-11-29",
     "v": 3
   },
   "/what-is-talklive": {

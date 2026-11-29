@@ -57,7 +57,8 @@ function readingFor(slug) {
 }
 
 function asideFor(slug) {
-  const items = TOPICS.filter((t) => t.slug !== slug)
+  // Retired pages redirect (scripts/data/retired.js); link only the pages that still exist.
+  const items = TOPICS.filter((t) => t.slug !== slug && !require('../data/retired').retiredTarget('/' + t.slug))
     .map((t) => `<li><a href="/${t.slug}">${S.esc(t.name)}</a></li>`).join('');
   return `${readingFor(slug)}<aside class="c-guides" aria-label="Other guides"><h2>More guides</h2><ul>${items}</ul></aside>`;
 }

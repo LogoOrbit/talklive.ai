@@ -31,4 +31,3 @@ Disallow: /config.js
 Disallow: /socket.io/
 
 Sitemap: https://talklive.app/sitemap.xml
-Sitemap: https://talklive.app/sitemap-community.xml

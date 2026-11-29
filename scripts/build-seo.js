@@ -87,6 +87,9 @@ function icon(name) {
 // Every landing page is hand-designed, with its own layout and type: the
 // topic guides (scripts/topics/) and the country guides (scripts/countries/).
 // The shared landing-page template they replaced was retired in October 2026.
+const { retiredTarget } = require('./data/retired');
+// A page that really moved elsewhere; '/languages' -> '/languages/' is only a trailing slash.
+const isRetired = (p) => { const t = retiredTarget(p); return !!t && t.replace(/\/$/, '') !== p.replace(/\/$/, ''); };
 const TOPIC_GUIDES = require('./topics');
 const COUNTRY_GUIDES = require('./countries');
 
@@ -322,14 +325,14 @@ const latestBlogUpdate = BLOG.reduce((latest, post) => {
 }, CONTENT_UPDATED);
 const sitemapUrls = [{ slug: '', priority: '1.0', freq: 'daily', home: true, lastmod: CONTENT_UPDATED }]
   .concat(LOCALES.map(l => ({ slug: `${l.code}/`, priority: '0.9', freq: 'weekly', raw: true, home: true, lastmod: l.updated || CONTENT_UPDATED })))
-  .concat(TOPIC_GUIDES.TOPICS.map(t => ({ slug: t.slug, priority: '0.8', freq: 'weekly', lastmod: t.date })))
+  // Retired pages redirect (scripts/data/retired.js); a sitemap must list only the final URLs.
+  .concat(TOPIC_GUIDES.TOPICS.filter(t => !isRetired('/' + t.slug)).map(t => ({ slug: t.slug, priority: '0.8', freq: 'weekly', lastmod: t.date })))
   .concat(COUNTRY_GUIDES.COUNTRIES.map(c => ({ slug: `countries/${c.slug}`, priority: '0.7', freq: 'monthly', lastmod: c.date })))
   .concat([{ slug: 'blog/', priority: '0.7', freq: 'weekly', raw: true, lastmod: latestBlogUpdate }])
   .concat(BLOG.map(b => ({ slug: `blog/${b.slug}`, priority: '0.6', freq: 'monthly', raw: true, lastmod: b.updated || b.date })))
   .concat([
     { slug: 'pricing', priority: '0.5', freq: 'monthly', raw: true, lastmod: CONTENT_UPDATED },
     { slug: 'about', priority: '0.4', freq: 'yearly', raw: true, lastmod: CONTENT_UPDATED },
-    { slug: 'community', priority: '0.5', freq: 'daily', raw: true, lastmod: CONTENT_UPDATED },
     { slug: 'contact', priority: '0.4', freq: 'yearly', raw: true, lastmod: CONTENT_UPDATED },
     { slug: 'privacy', priority: '0.3', freq: 'yearly', raw: true, lastmod: CONTENT_UPDATED },
     { slug: 'terms', priority: '0.3', freq: 'yearly', raw: true, lastmod: CONTENT_UPDATED },
@@ -378,7 +381,8 @@ function canonicalUrlForFile(absFile) {
 
 // Pages that must never be submitted. chat.html carries a noindex robots tag,
 // and landing.html is only ever served on the marketing subdomain.
-const SITEMAP_EXCLUDE = new Set(['chat.html', 'landing.html']);
+// community.html is listed by sitemap-community.xml, with the forum's topics.
+const SITEMAP_EXCLUDE = new Set(['chat.html', 'landing.html', 'community.html']);
 
 function walkHtml(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -535,6 +539,8 @@ function extraSitemapEntries(existingLocs) {
   for (const file of walkHtml(PUBLIC)) {
     const rel = path.relative(PUBLIC, file).split(path.sep).join('/');
     if (SITEMAP_EXCLUDE.has(rel)) continue;
+    // A retired page still on disk redirects; listing it sends Google to a redirect.
+    if (isRetired('/' + rel.replace(/\.html$/i, '').replace(/\/index$/i, ''))) continue;
     // A page that opts out of indexing must not be advertised in the sitemap.
     const html = fs.readFileSync(file, 'utf8');
     if (/<meta[^>]+name=["']robots["'][^>]*noindex/i.test(html)) continue;
@@ -657,6 +663,13 @@ function writeSitemaps() {
     // single changed page marks exactly one child as worth refetching.
     indexed.push({ file, lastmod: group.reduce((a, e) => (e.lastmod > a ? e.lastmod : a), group[0].lastmod) });
   }
+
+  // The forum's sitemap is written by the server (server/community.js) from the live topics.
+  // This file is the fallback; while the server runs it answers the URL itself.
+  fs.writeFileSync(path.join(PUBLIC, 'sitemap-community.xml'),
+    `${URLSET_HEAD}\n  <url>\n    <loc>${SITE}/community</loc>\n    <lastmod>${TODAY}</lastmod>\n  </url>\n</urlset>\n`);
+  written.add('sitemap-community.xml');
+  indexed.push({ file: 'sitemap-community.xml', lastmod: TODAY });
 
   fs.writeFileSync(path.join(PUBLIC, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

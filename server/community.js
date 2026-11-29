@@ -280,7 +280,8 @@ function createCommunity({ store, httpRateLimit, validIdentityToken, isVerifiedC
   router.pageHandler = page;
 
   function sitemap(req, res) {
-    const rows = publicTopics().map((t) => `  <url><loc>${SITE}/community/${esc(t.id)}</loc><lastmod>${ago(t.lastAt || t.ts)}</lastmod></url>`).join('\n');
+    const topics = publicTopics().map((t) => `  <url><loc>${SITE}/community/${esc(t.id)}</loc><lastmod>${ago(t.lastAt || t.ts)}</lastmod></url>`);
+    const rows = [`  <url><loc>${SITE}/community</loc></url>`].concat(topics).join('\n');
     res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</urlset>\n`);
   }
 
