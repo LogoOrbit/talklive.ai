@@ -1,24 +1,24 @@
 {
   "pages": {
     "index.html": {
-      "jsKb": 302,
-      "cssKb": 99,
+      "jsKb": 308,
+      "cssKb": 101,
       "htmlKb": 50
     },
     "chat.html": {
-      "jsKb": 188,
-      "cssKb": 70,
+      "jsKb": 193,
+      "cssKb": 72,
       "htmlKb": 16
     },
     "random-text-chat.html": {
       "jsKb": 20,
-      "cssKb": 4,
-      "htmlKb": 9
+      "cssKb": 5,
+      "htmlKb": 10
     },
     "random-voice-chat.html": {
       "jsKb": 20,
-      "cssKb": 4,
-      "htmlKb": 9
+      "cssKb": 5,
+      "htmlKb": 10
     }
   }
 }

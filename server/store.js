@@ -295,6 +295,11 @@ function defaults() {
     // ever exported for mailing; sending and unsubscribes happen in the email
     // service the owner sends from.
     subscribers: {},
+    // Emails sent to subscribers from the dashboard (server/subscribers.js).
+    subscriberCampaigns: [],
+    subscriberSent: {},
+    // Community forum threads (server/community.js).
+    community: [],
     // "Who liked you": clientId (the one hearted) -> [{ from, username,
     // country, at }], newest first, at most LIKES_MAX and LIKES_TTL_MS old.
     likes: {},
@@ -390,6 +395,9 @@ function applyParsed(parsed) {
   data.accountSettings = parsed.accountSettings || {};
   data.notifPrefs = parsed.notifPrefs || {};
   data.subscribers = parsed.subscribers || {};
+  data.subscriberCampaigns = Array.isArray(parsed.subscriberCampaigns) ? parsed.subscriberCampaigns : [];
+  data.subscriberSent = parsed.subscriberSent && typeof parsed.subscriberSent === 'object' ? parsed.subscriberSent : {};
+  data.community = Array.isArray(parsed.community) ? parsed.community : [];
   for (const [id, c] of Object.entries(data.contactConsent)) {
     if (!c || c.on !== true) delete data.contactConsent[id];
   }

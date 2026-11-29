@@ -62,6 +62,8 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.DoneAll
@@ -135,6 +137,7 @@ fun ChatScreen(vm: SocialViewModel, clientId: String, onPlayGame: ((String, Stri
     var editing by remember { mutableStateOf<ChatMessage?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<String?>(null) }
+    var confirmHide by remember { mutableStateOf<ChatMessage?>(null) }
     val mutedSet by vm.muted.collectAsStateWithLifecycle()
     val playback by vm.playback.collectAsStateWithLifecycle()
     val voiceStates by vm.voice.collectAsStateWithLifecycle()
@@ -248,6 +251,12 @@ fun ChatScreen(vm: SocialViewModel, clientId: String, onPlayGame: ((String, Stri
                             leadingIcon = { Icon(Icons.Rounded.Timer, null) },
                             onClick = { menuOpen = false; vm.setDisappearing(clientId, !dis) },
                         )
+                        val autoTr by app.talklive.chat.Translator.auto(context).collectAsStateWithLifecycle()
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(stringResource(if (autoTr == true) R.string.auto_translate_off else R.string.auto_translate_to, app.talklive.chat.Translator.languageName)) },
+                            leadingIcon = { Icon(Icons.Rounded.Translate, null) },
+                            onClick = { menuOpen = false; app.talklive.chat.Translator.setAuto(context, autoTr != true) },
+                        )
                         androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.clear_chat)) }, onClick = { menuOpen = false; confirm = "clear" })
                         androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.report), color = app.talklive.ui.theme.DangerText) }, onClick = { menuOpen = false; confirm = "report" })
                         androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.block), color = app.talklive.ui.theme.DangerText) }, onClick = { menuOpen = false; confirm = "block" })
@@ -258,6 +267,7 @@ fun ChatScreen(vm: SocialViewModel, clientId: String, onPlayGame: ((String, Stri
 
         // Messages, newest at the bottom.
         val newestFirst = messages.asReversed()
+        val translations = app.talklive.chat.rememberChatTranslations(messages)
         val byId = remember(messages) { messages.associateBy { it.id } }
         val lastMineId = messages.lastOrNull { it.mine }?.id
         var jumpedTo by remember { mutableStateOf<String?>(null) }
@@ -276,6 +286,7 @@ fun ChatScreen(vm: SocialViewModel, clientId: String, onPlayGame: ((String, Stri
                     if (older == null || !sameDay(older.ts, m.ts)) DaySeparator(m.ts)
                     MessageBubble(
                         m,
+                        translations = translations,
                         quoted = m.replyTo?.let { byId[it] },
                         firstInGroup = older == null || older.mine != m.mine || !sameDay(older.ts, m.ts),
                         lastInGroup = newer == null || newer.mine != m.mine,
@@ -495,6 +506,20 @@ fun ChatScreen(vm: SocialViewModel, clientId: String, onPlayGame: ((String, Stri
             onCopy = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(m.text)) },
             onEdit = if (m.mine && m.text.isNotBlank() && m.gifUrl == null && m.voiceMs == null) ({ editing = m; replyTo = null; draft = m.text }) else null,
             onDelete = if (m.mine) ({ vm.delete(clientId, m.id) }) else null,
+            onDeleteForMe = { confirmHide = m },
+        )
+    }
+    confirmHide?.let { m ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmHide = null },
+            title = { Text(stringResource(R.string.delete_for_me_title)) },
+            text = { Text(stringResource(R.string.delete_for_me_body)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { vm.deleteForMe(clientId, m.id); confirmHide = null }) {
+                    Text(stringResource(R.string.delete_for_me), color = app.talklive.ui.theme.DangerText)
+                }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmHide = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     confirm?.let { what ->
@@ -569,6 +594,7 @@ private fun MessageActions(
     onCopy: () -> Unit,
     onEdit: (() -> Unit)?,
     onDelete: (() -> Unit)?,
+    onDeleteForMe: (() -> Unit)? = null,
 ) {
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp)) {
@@ -587,6 +613,7 @@ private fun MessageActions(
             if (m.text.isNotBlank()) SheetAction(Icons.Rounded.ContentCopy, stringResource(R.string.copy)) { onCopy(); onDismiss() }
             onEdit?.let { SheetAction(Icons.Rounded.Edit, stringResource(R.string.edit)) { it(); onDismiss() } }
             onDelete?.let { SheetAction(Icons.Rounded.Delete, stringResource(R.string.delete), Danger) { it(); onDismiss() } }
+            onDeleteForMe?.let { SheetAction(Icons.Rounded.DeleteOutline, stringResource(R.string.delete_for_me), Danger) { it(); onDismiss() } }
         }
     }
 }
@@ -604,6 +631,8 @@ private fun SheetAction(icon: androidx.compose.ui.graphics.vector.ImageVector, l
 @Composable
 internal fun MessageBubble(
     m: ChatMessage,
+    /** Translation into the phone's language (incoming text only). */
+    translations: app.talklive.chat.ChatTranslations? = null,
     quoted: ChatMessage?,
     firstInGroup: Boolean,
     lastInGroup: Boolean,
@@ -739,7 +768,12 @@ internal fun MessageBubble(
                                 Text("%d:%02d".format(m.voiceMs / 60000, (m.voiceMs / 1000) % 60), color = fg.copy(alpha = 0.8f), style = MaterialTheme.typography.labelMedium)
                             }
                         }
-                        else -> Text(m.text, color = fg, style = MaterialTheme.typography.bodyLarge)
+                        else -> Text(translations?.textFor(m) ?: m.text, color = fg, style = MaterialTheme.typography.bodyLarge)
+                    }
+                    if (!m.mine && translations != null) {
+                        androidx.compose.runtime.CompositionLocalProvider(app.talklive.chat.LocalChatTranslations provides translations) {
+                            app.talklive.chat.TranslateLink(m, fg)
+                        }
                     }
                     if (m.edited) Text(stringResource(R.string.edited), color = fg.copy(alpha = 0.7f), style = MaterialTheme.typography.labelMedium)
                 }

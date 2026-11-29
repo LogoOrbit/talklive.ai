@@ -2933,6 +2933,8 @@ function plusGo() {
 
 let shopPriced = false;
 function openShop() {
+  // The website has no shop any more: Plus and passes are sold in the app.
+  if (!shopModal) { openPlusPopup(); return; }
   renderPasses();
   openModal(shopModal);
   if (shopPriced) return;
@@ -6384,6 +6386,9 @@ friendExtras = window.TalkLiveChatExtras ? window.TalkLiveChatExtras.attach({
   unsend: (id) => {
     if (activeFriendChatId) socket.emit('friend-message-delete', { toClientId: activeFriendChatId, id });
   },
+  deleteForMe: (id) => {
+    if (activeFriendChatId) socket.emit('friend-message-hide', { friendClientId: activeFriendChatId, id });
+  },
   edit: editFriendMessage,
 }) : null;
 
@@ -6448,6 +6453,8 @@ function applyFriendDeleted(chatWith, id) {
   renderHistory();
 }
 socket.on('friend-message-deleted', ({ chatWith, id } = {}) => applyFriendDeleted(chatWith, id));
+// "Delete for me" (this device or another of mine): gone from my copy only.
+socket.on('friend-message-hidden', ({ chatWith, id } = {}) => applyFriendDeleted(chatWith, id));
 
 // --- Voice messages (friends only, by mutual consent) ------------------------
 // Off for every friendship until one friend asks and the other agrees; both
@@ -12445,7 +12452,7 @@ window.addEventListener('load', () => {
 function mountCallPosts() {
   const section = document.getElementById('tlCallPosts');
   if (!section || section.dataset.mounted) return;
-  loadLazyScript('posts', '/posts.js?v=8cfd4963c4').then(() => window.TalkLivePosts.mount(section, { poll: false, kind: 'post' }), () => {});
+  loadLazyScript('posts', '/posts.js?v=a464e3b75d').then(() => window.TalkLivePosts.mount(section, { poll: false, kind: 'post' }), () => {});
 }
 
 // A reply notification: load the home feed now if it is not yet, then open
@@ -12453,7 +12460,7 @@ function mountCallPosts() {
 function openPostFromNotice(postId) {
   const section = document.getElementById('tlPosts');
   if (!section || !postId) return;
-  loadLazyScript('posts', '/posts.js?v=8cfd4963c4').then(() => {
+  loadLazyScript('posts', '/posts.js?v=a464e3b75d').then(() => {
     window.TalkLivePosts.mount(section, { kind: 'post' });
     if (section.tlOpenPost) section.tlOpenPost(postId);
   }, () => {});
@@ -12464,7 +12471,7 @@ function openPostFromNotice(postId) {
 {
   const section = document.getElementById('tlPosts');
   if (section) {
-    const go = () => loadLazyScript('posts', '/posts.js?v=8cfd4963c4').then(() => window.TalkLivePosts.mount(section, { kind: 'post' }), () => {});
+    const go = () => loadLazyScript('posts', '/posts.js?v=a464e3b75d').then(() => window.TalkLivePosts.mount(section, { kind: 'post' }), () => {});
     window.addEventListener('load', () => { (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(go, { timeout: 2500 }); });
   }
 }

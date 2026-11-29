@@ -106,6 +106,7 @@ class SocialViewModel @Inject constructor(
     fun typing(to: String) = repo.typing(to)
     fun edit(to: String, id: String, text: String) = repo.edit(to, id, text)
     fun delete(to: String, id: String) = repo.delete(to, id)
+    fun deleteForMe(friend: String, id: String) = repo.deleteForMe(friend, id)
     fun react(to: String, id: String, emoji: String) = repo.react(to, id, emoji)
     fun clearChat(id: String) = repo.clearChat(id)
     fun setOnlineAlert(id: String, on: Boolean) = repo.setOnlineAlert(id, on)

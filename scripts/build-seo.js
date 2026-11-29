@@ -220,7 +220,7 @@ ${alternates}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/favicon-192.png" />
 <link rel="manifest" href="/site.webmanifest" />
-<script defer src="/pwa.js?v=81ef3ba884"></script>
+<script defer src="/pwa.js?v=117db43e70"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
@@ -329,6 +329,7 @@ const sitemapUrls = [{ slug: '', priority: '1.0', freq: 'daily', home: true, las
   .concat([
     { slug: 'pricing', priority: '0.5', freq: 'monthly', raw: true, lastmod: CONTENT_UPDATED },
     { slug: 'about', priority: '0.4', freq: 'yearly', raw: true, lastmod: CONTENT_UPDATED },
+    { slug: 'community', priority: '0.5', freq: 'daily', raw: true, lastmod: CONTENT_UPDATED },
     { slug: 'contact', priority: '0.4', freq: 'yearly', raw: true, lastmod: CONTENT_UPDATED },
     { slug: 'privacy', priority: '0.3', freq: 'yearly', raw: true, lastmod: CONTENT_UPDATED },
     { slug: 'terms', priority: '0.3', freq: 'yearly', raw: true, lastmod: CONTENT_UPDATED },

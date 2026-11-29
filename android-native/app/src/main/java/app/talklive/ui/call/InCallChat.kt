@@ -57,6 +57,7 @@ fun InCallChat(
 ) {
     var draft by remember { mutableStateOf("") }
     val list = rememberLazyListState()
+    val translations = app.talklive.chat.rememberChatTranslations(messages)
     LaunchedEffect(messages.size) { if (messages.isNotEmpty()) list.animateScrollToItem(messages.lastIndex) }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -69,6 +70,9 @@ fun InCallChat(
                 style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
+            androidx.compose.runtime.CompositionLocalProvider(app.talklive.chat.LocalChatTranslations provides translations) {
+                app.talklive.chat.AutoTranslateRow(Modifier.fillMaxWidth())
+            }
             LazyColumn(
                 state = list,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -82,7 +86,7 @@ fun InCallChat(
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     )
                 }
-                items(messages, key = { it.id }) { m -> Bubble(m) }
+                items(messages, key = { it.id }) { m -> Bubble(m, translations) }
                 if (partnerTyping) item(key = "typing") {
                     Text(stringResource(R.string.typing), style = MaterialTheme.typography.labelMedium, color = app.talklive.ui.theme.AccentText)
                 }
@@ -99,7 +103,7 @@ fun InCallChat(
 }
 
 @Composable
-private fun Bubble(m: ChatMessage) {
+private fun Bubble(m: ChatMessage, translations: app.talklive.chat.ChatTranslations) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (m.mine) Arrangement.End else Arrangement.Start) {
         val shape = RoundedCornerShape(18.dp)
         if (m.gifUrl != null) {
@@ -113,7 +117,12 @@ private fun Bubble(m: ChatMessage) {
                     .then(if (m.mine) Modifier.background(BrandGradient) else Modifier.background(MaterialTheme.colorScheme.surfaceVariant))
                     .padding(horizontal = 14.dp, vertical = 9.dp),
             ) {
-                Text(m.text, style = MaterialTheme.typography.bodyLarge, color = if (m.mine) Color.White else MaterialTheme.colorScheme.onSurface)
+                Column {
+                    Text(translations.textFor(m), style = MaterialTheme.typography.bodyLarge, color = if (m.mine) Color.White else MaterialTheme.colorScheme.onSurface)
+                    if (!m.mine) androidx.compose.runtime.CompositionLocalProvider(app.talklive.chat.LocalChatTranslations provides translations) {
+                        app.talklive.chat.TranslateLink(m, MaterialTheme.colorScheme.onSurface)
+                    }
+                }
             }
         }
     }

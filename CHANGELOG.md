@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-11-29 — Community, translation, threads, one site header and footer
+
+- **Community forum** at `/community` (`server/community.js`, `public/community.*`):
+  topics by category (help, bugs, ideas, general), replies with threads,
+  "Solved" by the author, verified accounts only. Dashboard **Community** tab
+  answers as TalkLive and pins, closes, hides or deletes.
+- **Chat translation** (`server/translate.js`, `public/translate.js`,
+  `android-native/.../chat/Translator.kt`): every incoming message gets
+  "Translate to <device language>", plus an auto-translate switch, in the text
+  chat, in-call chat and friend chats (web and Android). Claude
+  (`TRANSLATE_MODEL`, default `claude-haiku-5-5`) with a public fallback.
+- **Comment threads**: anyone verified can reply to a comment; replies sit under
+  it and start with "@Name" (owner replies too). Web, Android and dashboard.
+- **Delete for me** on any message (web and Android): gone from your copy for
+  good, the other person keeps it (`friend-message-hide`).
+- **Dashboard**: Posts tab redesigned (compact cards, long posts folded,
+  threaded comments, "needs reply" markers); new **Subscribers** tab lists
+  email sign-ups and sends one email to all of them (e.g. "the app is live"),
+  once per address, resumable, with a signed one-click unsubscribe.
+- **Website**: one header menu and one footer on every page (Home, About,
+  Privacy, Contact, Terms, Pricing; grey social icons) via
+  `scripts/migrate-chrome.js`; Shop removed; the sidebar Plus card is now a
+  "Get the app" card (Plus is sold only in the app); games are back in the
+  text chat menu with an in-chat "Play a game" card; About rewritten as the
+  founder's story with a founder `Person` in the schema.
+- **Android**: About TalkLive screen (story, journey, social links), grey social
+  icon row in Profile, new orbit/scanner searching animation in text chat.
+
 ## 2026-11-23 — TalkLive Plus avatars, story replies, games with friends
 
 - **Premium avatars** (`public/premium-avatars.js`, `public/premium-art.js`,

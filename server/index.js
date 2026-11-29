@@ -268,6 +268,7 @@ if (process.env.MATCH_INVARIANTS === '1' && process.env.NODE_ENV !== 'production
 const PORT = process.env.PORT || 5000;
 // Canonical origin used for host/protocol normalization. Override via env.
 const CANONICAL_HOST = process.env.CANONICAL_HOST || 'talklive.app';
+const { createSubscribers } = require('./subscribers');
 const ENFORCE_CANONICAL = process.env.ENFORCE_CANONICAL !== 'off' && process.env.NODE_ENV === 'production';
 // Other domains we own (talklive.xyz, talklive.site) that must funnel into the
 // canonical origin. Serving the site on them would be duplicate content
@@ -606,7 +607,7 @@ function isVerifiedClient(clientId) {
   const usernameLower = clientId && store.findUsernameByClientId(clientId);
   return !!usernameLower && isVerifiedAccount(accounts.get(usernameLower) || store.data.accounts[usernameLower]);
 }
-const posts = createPosts({
+const postDeps = {
   store,
   httpRateLimit,
   validIdentityToken,
@@ -614,7 +615,7 @@ const posts = createPosts({
   isBanned: (clientId) => !!store.findActiveBan(clientId, '', {}),
   resolveAvatar: (clientId, stored) => liveAvatarFor(clientId, stored),
   // "TalkLive replied to your comment": in the inbox, live on screen, and a push.
-  notifyReply: (clientId, { postId, commentId, text }) => pushNotification(clientId, { type: 'post_reply', postId, commentId, text, username: 'TalkLive' }),
+  notifyReply: (clientId, { postId, commentId, text, username }) => pushNotification(clientId, { type: 'post_reply', postId, commentId, text, username: username || 'TalkLive' }),
   identify: (clientId) => {
     const usernameLower = store.findUsernameByClientId(clientId);
     const acc = usernameLower && accounts.get(usernameLower);
@@ -637,8 +638,14 @@ const posts = createPosts({
     });
     return null;
   },
-});
+};
+const posts = createPosts(postDeps);
 app.use('/api/posts', posts.router);
+// Community forum: same identity, verification and text checks as post comments.
+const community = require('./community').createCommunity(postDeps);
+app.use('/api/community', community.router);
+// Chat translation for the website and the app (server/translate.js).
+app.use('/api/translate', require('./translate').createTranslate({ httpRateLimit, validIdentityToken }).router);
 // Photos uploaded with posts and news from the dashboard.
 app.use('/media/u', mediaHandler);
 
@@ -1819,8 +1826,10 @@ app.get('/talkguard/model.json', (req, res) => {
   if (req.headers['if-none-match'] === tag) return res.status(304).end();
   res.json(m);
 });
+const subscribers = createSubscribers({ store, siteUrl: `https://${CANONICAL_HOST}` });
+app.use(subscribers.publicRouter);
 const admin = createAdmin({
-  io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate, deviceIdOfClient, deliverWarning, deliverFeedbackReply, getUserStats, automod, talkguard, patterns, support, posts,
+  io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate, deviceIdOfClient, deliverWarning, deliverFeedbackReply, getUserStats, automod, talkguard, patterns, support, posts, subscribers, community,
   getLiveGames: () => gameTracker.live(), grantPlus: (who, days) => grantPlusTo(who, days, 'dashboard'),
   // An appeal was decided: show the person the outcome if they are online.
   onVoiceDecision: (clientId) => {
@@ -3000,7 +3009,8 @@ function visibleThread(viewerClientId, otherClientId) {
   const list = friendChats.get(pairKey(viewerClientId, otherClientId)) || [];
   const cut = clearedAt(viewerClientId, otherClientId);
   const now = Date.now();
-  return list.filter((m) => (!cut || m.ts > cut) && !(m.exp && m.exp <= now));
+  return list.filter((m) => (!cut || m.ts > cut) && !(m.exp && m.exp <= now)
+    && !(m.hiddenFor && m.hiddenFor.includes(viewerClientId)));
 }
 
 // One page of a thread, newest last. `before` (a timestamp, with the id of the
@@ -3235,7 +3245,9 @@ function resyncWatchers(clientId) {
 // needs to show - so a friend list reads like an inbox, not a phone book.
 function lastMessageBetween(me, other) {
   const list = friendChats.get(pairKey(me, other));
-  const m = list && list[list.length - 1];
+  let m = list && list[list.length - 1];
+  // A message deleted "for me" is not the preview either.
+  for (let i = list ? list.length - 1 : -1; i >= 0 && m && m.hiddenFor && m.hiddenFor.includes(me); i--) m = list[i - 1];
   if (!m || m.ts <= clearedAt(me, other)) return null;
   return {
     id: m.id,
@@ -10105,6 +10117,38 @@ io.on('connection', (socket) => {
     }
   });
 
+  // Delete for me: anyone in the thread can remove any message from their own
+  // copy, permanently. The other person keeps it (this is not unsend), and the
+  // moderation transcript is untouched. Once both sides have deleted it, it is
+  // gone from the thread.
+  socket.on('friend-message-hide', ({ friendClientId, id } = {}) => {
+    const me = profiles.get(socket.id);
+    friendClientId = validId(friendClientId);
+    const msgId = cleanMsgId(id);
+    if (!me || !friendClientId || !msgId) return;
+    const key = pairKey(me.clientId, friendClientId);
+    const list = friendChats.get(key);
+    const idx = list ? list.findIndex((m) => m.id === msgId) : -1;
+    if (idx === -1) return;
+    const msg = list[idx];
+    const hidden = new Set(msg.hiddenFor || []);
+    hidden.add(me.clientId);
+    if (hidden.has(friendClientId)) {
+      list.splice(idx, 1);
+      if (!list.length) friendChats.delete(key);
+      if (msg.voice) store.deleteVoiceNotes([msg.voice.id]).catch(() => {});
+    } else {
+      msg.hiddenFor = Array.from(hidden);
+    }
+    const unreadGone = removeNotificationsWhere(me.clientId,
+      (n) => n.type === 'message' && n.fromClientId === friendClientId && n.msgId === msgId);
+    persistSocial();
+    store.recordFeature('chat_delete_for_me');
+    // Every device of mine drops it; the friend is not told.
+    socket.emit('friend-message-hidden', { chatWith: friendClientId, id: msgId });
+    if (unreadGone) syncClientState(socket, me.clientId);
+  });
+
   // Edit: the author fixes a typo in a text message they sent recently. Same
   // filters as sending. The moderation transcript keeps the original and gets
   // the new wording as its own row, so an edit cannot launder what was said.
@@ -10942,6 +10986,7 @@ store.ready.then(() => {
   console.log(`[accounts] restored ${accounts.size} account(s) from the store`);
   warnIfStorageIsEphemeral();
   server.listen(PORT, '0.0.0.0', () => {
+    try { subscribers.resume(); } catch (e) { console.error('[subscribers] resume failed:', e.message); }
     console.log(`TalkLive server running on port ${PORT}`);
     warnIfNoRelay();
     // Tell the IndexNow network (Bing/Yandex/Seznam/Naver) about every URL in

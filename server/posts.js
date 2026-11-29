@@ -5,7 +5,7 @@
 //   store.data.posts = [{ id, text, image?, createdAt, editedAt?, pinned,
 //     reactions: { like:[cid], love:[cid], haha:[cid], wow:[cid], sad:[cid] },
 //     comments: [{ id, clientId, name, avatar, handle, text, ts, admin?, hidden?,
-//       liked? (the owner liked it), replyTo?, replyToName? (an owner reply to one comment) }] }]
+//       liked? (the owner liked it), replyTo?, replyToName? (a reply to one comment, by anyone) }] }]
 //
 // Anyone with a valid identity token may react. Only a signed-in account whose
 // email is verified (or that signed in with Google) may comment, and comments
@@ -133,7 +133,7 @@ const order = (list) => list.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinn
 //   textCheck(cid, text)          null to allow, or a reason string to refuse
 //   isBanned(cid)                 true for a banned profile (cannot react or comment)
 //   resolveAvatar(cid, stored)    the author's current, allowed face
-//   notifyReply(cid, info)        tell a commenter the owner replied ({ postId, commentId, text })
+//   notifyReply(cid, info)        tell a commenter someone replied ({ postId, commentId, text, username? })
 function createPosts({ store, httpRateLimit, validIdentityToken, isVerifiedClient, identify, textCheck, isBanned, resolveAvatar, notifyReply, now = () => Date.now() }) {
   const list = () => {
     if (!Array.isArray(store.data.posts)) store.data.posts = [];
@@ -204,6 +204,12 @@ function createPosts({ store, httpRateLimit, validIdentityToken, isVerifiedClien
     if (mine && mine.text === text) return res.status(409).json({ ok: false, reason: 'duplicate' });
     if (!commentRateOk(b.clientId)) return res.status(429).json({ ok: false, reason: 'rate' });
     if (textCheck && textCheck(b.clientId, text)) return res.status(422).json({ ok: false, reason: 'blocked' });
+    // `replyTo`: a visible comment on the same post this one answers.
+    let target = null;
+    if (b.replyTo != null && b.replyTo !== '') {
+      target = (post.comments || []).find((x) => x.id === String(b.replyTo) && !x.hidden);
+      if (!target) return res.status(404).json({ ok: false, reason: 'missing-comment' });
+    }
     const who = identify(b.clientId) || {};
     const comment = {
       id: newId('c'),
@@ -214,10 +220,17 @@ function createPosts({ store, httpRateLimit, validIdentityToken, isVerifiedClien
       text,
       ts: now(),
     };
+    if (target) {
+      comment.replyTo = target.id;
+      comment.replyToName = target.admin ? 'TalkLive' : String(target.name || '').slice(0, 40);
+    }
     if (!post.comments) post.comments = [];
     post.comments.push(comment);
     while (post.comments.length > MAX_COMMENTS) post.comments.shift();
     store.save();
+    if (target && !target.admin && target.clientId && target.clientId !== b.clientId && notifyReply) {
+      try { notifyReply(target.clientId, { postId: post.id, commentId: comment.id, text: text.slice(0, 120), username: comment.name || 'Someone' }); } catch (_) { /* a failed notice never fails the comment */ }
+    }
     res.json({ ok: true, comment: publicComment(comment, resolveAvatar), commentCount: visible(post).length });
   });
 

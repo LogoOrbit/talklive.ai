@@ -67,6 +67,7 @@ import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PrivacyTip
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -266,8 +267,12 @@ fun ProfileScreen(
                     SettingRow(Icons.Rounded.SupportAgent, stringResource(R.string.settings_help), null) { page = ProfilePage.Help }
                     SettingRow(Icons.Rounded.Feedback, stringResource(R.string.news_title), null) { youSheet = "news" }
                     SettingRow(Icons.Rounded.CardGiftcard, stringResource(R.string.invite_title), null) { youSheet = "invite" }
+                    SettingRow(Icons.Rounded.Info, stringResource(R.string.about_title), stringResource(R.string.about_row)) { youSheet = "about" }
                 }
             }
+            // TalkLive on social media: one row of equal grey icons.
+            Spacer(Modifier.height(16.dp))
+            app.talklive.ui.about.SocialLinksRow(Modifier.fillMaxWidth())
             // Sign out, at the very bottom: asks whether this device or every device.
             if (account != null) {
                 Spacer(Modifier.height(20.dp))
@@ -454,6 +459,10 @@ fun ProfileScreen(
                     onDismissRequest = { youSheet = null },
                     properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
                 ) { app.talklive.ui.components.SlideInPage { app.talklive.ui.posts.NewsScreen(hiltViewModel(), onBack = { youSheet = null }) } }
+                "about" -> androidx.compose.ui.window.Dialog(
+                    onDismissRequest = { youSheet = null },
+                    properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+                ) { app.talklive.ui.components.SlideInPage { app.talklive.ui.about.AboutScreen(onBack = { youSheet = null }) } }
                 "support" -> androidx.compose.ui.window.Dialog(
                     onDismissRequest = { youSheet = null },
                     properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -661,6 +670,7 @@ private fun settingColor(icon: ImageVector): androidx.compose.ui.graphics.Color 
         Icons.Rounded.Groups -> androidx.compose.ui.graphics.Color(0xFF8B5CF6)
         Icons.Rounded.PrivacyTip -> androidx.compose.ui.graphics.Color(0xFF0EA5E9)
         Icons.Rounded.Gavel -> androidx.compose.ui.graphics.Color(0xFF64748B)
+        Icons.Rounded.Info -> androidx.compose.ui.graphics.Color(0xFF2A6FE8)
         else -> androidx.compose.ui.graphics.Color(0xFF2A6FE8)
     }
 }

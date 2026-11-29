@@ -1446,8 +1446,8 @@ summary:active {
 @media (max-width: 560px) {
   .topbar.nav.connected .nav-live { display: none; }
 }
-/* Games and question ideas are not offered from the menu. */
-#gameBtn, #icebreakBtn { display: none !important; }
+/* Question ideas are not offered from the menu. */
+#icebreakBtn { display: none !important; }
 
 /* Phone transcript: the animal opener reads as a quiet caption like the other
    system lines, and system lines drop their timestamp - it wrapped the text

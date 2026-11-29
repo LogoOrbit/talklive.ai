@@ -20,5 +20,5 @@ class PostsViewModel @Inject constructor(private val repo: PostsRepository) : Vi
     fun react(postId: String, type: String?) { viewModelScope.launch { repo.react(postId, type) } }
 
     /** Null when posted, else the reason (verify, rate, blocked, error). */
-    suspend fun comment(postId: String, text: String): String? = repo.comment(postId, text)
+    suspend fun comment(postId: String, text: String, replyTo: String? = null): String? = repo.comment(postId, text, replyTo)
 }

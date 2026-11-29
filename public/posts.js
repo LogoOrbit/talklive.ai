@@ -101,7 +101,10 @@
     + '.tl-cm-name{font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tl-cm-time{font-weight:500;color:var(--muted);font-size:11.5px}'
     + '.tl-posts .tl-cm-text{margin:2px 0 0;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}'
     + '.tl-posts .tl-cm-re{font-size:12px;color:var(--muted);margin-top:1px}.tl-posts .tl-cm-liked{font-size:12px;color:var(--muted);margin-top:4px}'
-    + '.tl-cm.tl-cm-reply{margin-left:41px}'
+    + '.tl-cm.tl-cm-reply{margin-inline-start:41px}.tl-cm.tl-cm-reply .tl-cm-av{width:26px;height:26px}'
+    + '.tl-cm-wrap{min-width:0}.tl-cm-acts{display:flex;gap:12px;padding:3px 12px 0;font-size:12px}.tl-cm-acts button{background:none;border:0;padding:0;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}.tl-cm-acts button:hover{color:var(--text);text-decoration:underline}'
+    + '.tl-cm-at{color:var(--accent-2,#4ea1ff);font-weight:700}'
+    + '.tl-post-replying{display:flex;align-items:center;gap:8px;margin:10px 0 -4px;font-size:12.5px;color:var(--muted)}.tl-post-replying b{color:var(--text)}.tl-post-replying button{background:none;border:0;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:0 4px}'
     + '.tl-post-form{display:flex;gap:8px;align-items:flex-end;margin-top:12px}'
     + '.tl-post-form textarea{flex:1;min-height:40px;max-height:120px;resize:vertical;padding:9px 14px;border-radius:20px;border:1px solid var(--line);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font:inherit;font-size:14.5px}'
     + '.tl-post-form button{flex:none;padding:10px 16px;border-radius:999px;border:0;font:inherit;font-weight:800;font-size:14px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2a6fe8,#00a8cc)}'
@@ -133,7 +136,7 @@
     style.textContent = CSS;
     document.head.appendChild(style);
 
-    var state = { posts: [], canComment: false, open: {}, pickFor: null };
+    var state = { posts: [], canComment: false, open: {}, pickFor: null, replyTo: {} };
     var inner = root.querySelector('.tl-posts-inner');
     var pickTimer = null;
 
@@ -153,26 +156,45 @@
       try { if (typeof global.avatarFaceHtml === 'function' && c.avatar) html = global.avatarFaceHtml(c.avatar, 32); } catch (e) { html = ''; }
       return '<span class="tl-cm-av">' + html + '</span>';
     }
-    function commentHtml(c) {
+    // A reply starts with "@Name" in the accent colour, so everyone can see
+    // whom it answers - the owner's replies included.
+    function replyText(c) {
+      var who = c.replyTo ? (c.replyToName || tr('someone', 'Someone')) : '';
+      var text = String(c.text || '');
+      if (!who) return esc(text);
+      var at = '@' + who;
+      if (text.indexOf(at) === 0) text = text.slice(at.length).replace(/^[\s,:]+/, '');
+      return '<span class="tl-cm-at">' + esc(at) + '</span> ' + esc(text);
+    }
+    function commentHtml(c, postId) {
       var name = c.admin ? 'TalkLive' : (c.name || tr('someone', 'Someone'));
-      return '<div class="tl-cm' + (c.replyTo ? ' tl-cm-reply' : '') + '">' + faceFor(c) + '<div class="tl-cm-body"><div class="tl-cm-name">' + esc(name)
+      return '<div class="tl-cm' + (c.depth ? ' tl-cm-reply' : '') + '">' + faceFor(c) + '<div class="tl-cm-wrap"><div class="tl-cm-body"><div class="tl-cm-name">' + esc(name)
         + (c.admin ? '<span class="tl-post-tag">' + esc(tr('adminBadge', 'Admin')) + '</span>' : '')
         + '<span class="tl-cm-time">' + esc(when(c.ts)) + (c.editedAt ? ' · ' + esc(tr('postEdited', 'edited')) : '') + '</span></div>'
-        + (c.replyTo ? '<div class="tl-cm-re">' + esc(tr('postReplyingTo', 'Replying to {name}', { name: c.replyToName || tr('someone', 'Someone') })) + '</div>' : '')
-        + '<p class="tl-cm-text">' + esc(c.text) + '</p>'
+        + '<p class="tl-cm-text">' + replyText(c) + '</p>'
         + (c.liked ? '<div class="tl-cm-liked">\u2764\ufe0f ' + esc(tr('postLikedByTalkLive', 'Liked by TalkLive')) + '</div>' : '')
+        + '</div>'
+        + (state.canComment ? '<div class="tl-cm-acts"><button type="button" data-reply-post="' + esc(postId) + '" data-reply-id="' + esc(c.id) + '" data-reply-name="' + esc(name) + '">' + esc(tr('postReply', 'Reply')) + '</button></div>' : '')
         + '</div></div>';
     }
 
-    // Owner replies to one comment sit right under it (and its earlier replies).
+    // A thread: each top-level comment, then every reply under it (replies to
+    // replies included) in the order they were written, one level indented.
     function threaded(list) {
-      var ids = {}, kids = {}, out = [];
-      list.forEach(function (c) { ids[c.id] = 1; });
-      list.forEach(function (c) { if (c.replyTo && ids[c.replyTo]) (kids[c.replyTo] = kids[c.replyTo] || []).push(c); });
+      var byId = {}, kids = {}, out = [];
+      list.forEach(function (c) { byId[c.id] = c; });
+      function rootOf(c) {
+        var seen = 0;
+        while (c.replyTo && byId[c.replyTo] && seen++ < 50) c = byId[c.replyTo];
+        return c.id;
+      }
       list.forEach(function (c) {
-        if (c.replyTo && ids[c.replyTo]) return;
-        out.push(c);
-        (kids[c.id] || []).forEach(function (k) { out.push(k); });
+        if (c.replyTo && byId[c.replyTo]) { var r = rootOf(c); (kids[r] = kids[r] || []).push(c); }
+      });
+      list.forEach(function (c) {
+        if (c.replyTo && byId[c.replyTo]) return;
+        out.push(Object.assign({}, c, { depth: 0 }));
+        (kids[c.id] || []).forEach(function (k) { out.push(Object.assign({}, k, { depth: 1 })); });
       });
       return out;
     }
@@ -198,10 +220,12 @@
         return '<span title="' + esc(typeName(k)) + '">' + ICON[k] + counts[k] + '</span>';
       }).join('');
       var mine = p.mine && ICON[p.mine] ? p.mine : null;
-      var comments = threaded(p.comments || []).map(commentHtml).join('');
+      var comments = threaded(p.comments || []).map(function (c) { return commentHtml(c, p.id); }).join('');
+      var rt = state.replyTo[p.id];
       var form;
       if (state.canComment) {
-        form = '<form class="tl-post-form" data-form="' + esc(p.id) + '"><textarea rows="1" maxlength="' + MAX_COMMENT + '" placeholder="' + esc(tr('postCommentPlaceholder', 'Write a comment...'))
+        form = (rt ? '<p class="tl-post-replying">' + tr('postReplyingTo', 'Replying to {name}', { name: '<b>' + esc(rt.name) + '</b>' }) + '<button type="button" data-reply-cancel="' + esc(p.id) + '" aria-label="' + esc(tr('cancel', 'Cancel')) + '">&times;</button></p>' : '')
+          + '<form class="tl-post-form" data-form="' + esc(p.id) + '"><textarea rows="1" maxlength="' + MAX_COMMENT + '" placeholder="' + esc(tr('postCommentPlaceholder', 'Write a comment...'))
           + '" aria-label="' + esc(tr('postCommentPlaceholder', 'Write a comment...')) + '"></textarea><button type="submit">' + esc(tr('postSend', 'Send')) + '</button></form><p class="tl-post-err" hidden></p>';
       } else {
         form = '<p class="tl-post-note"><span>' + esc(tr('postSignInToComment', 'Sign in with a verified account to comment')) + '</span><button type="button" data-signin="1">'
@@ -283,9 +307,13 @@
       if (!text) return;
       btn.disabled = true;
       if (err) err.hidden = true;
-      request('POST', '/api/posts/' + encodeURIComponent(id) + '/comments', withId({ text: text.slice(0, MAX_COMMENT) })).then(function (r) {
+      var rt = state.replyTo[id];
+      var body = { text: text.slice(0, MAX_COMMENT) };
+      if (rt) body.replyTo = rt.id;
+      request('POST', '/api/posts/' + encodeURIComponent(id) + '/comments', withId(body)).then(function (r) {
         var b = r.body || {};
         if (b.ok && b.comment) {
+          delete state.replyTo[id];
           var p = find(id);
           if (p) replacePost(Object.assign({}, p, { comments: (p.comments || []).concat([b.comment]), commentCount: (Number(p.commentCount) || 0) + 1 }));
           render();
@@ -311,6 +339,34 @@
         // A tap on the main button likes (or undoes); hover or long-press opens the picker.
         var p = find(id);
         react(id, p && p.mine ? p.mine : 'like');
+        return;
+      }
+      var rb = e.target.closest('[data-reply-id]');
+      if (rb) {
+        var pid = rb.dataset.replyPost, nm = rb.dataset.replyName, prev = state.replyTo[pid];
+        var ta0 = inner.querySelector('[data-form="' + CSS_escape(pid) + '"] textarea');
+        var typed = ta0 ? ta0.value : '';
+        if (prev && typed.indexOf('@' + prev.name + ' ') === 0) typed = typed.slice(prev.name.length + 2);
+        state.replyTo[pid] = { id: rb.dataset.replyId, name: nm };
+        state.open[pid] = true;
+        render();
+        var ta = inner.querySelector('[data-form="' + CSS_escape(pid) + '"] textarea');
+        if (ta) {
+          ta.value = '@' + nm + ' ' + typed;
+          ta.focus();
+          try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (er) { /* ignore */ }
+        }
+        return;
+      }
+      var rc = e.target.closest('[data-reply-cancel]');
+      if (rc) {
+        var cid = rc.dataset.replyCancel, old = state.replyTo[cid];
+        delete state.replyTo[cid];
+        var t2 = inner.querySelector('[data-form="' + CSS_escape(cid) + '"] textarea');
+        var keepText = t2 && old ? t2.value.replace('@' + old.name + ' ', '') : '';
+        render();
+        var t3 = inner.querySelector('[data-form="' + CSS_escape(cid) + '"] textarea');
+        if (t3) { t3.value = keepText; t3.focus(); }
         return;
       }
       var tg = e.target.closest('[data-toggle]');

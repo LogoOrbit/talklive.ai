@@ -2647,6 +2647,9 @@
     unsend: function (id) {
       if (activeFriendChatId) socket.emit('friend-message-delete', { toClientId: activeFriendChatId, id: id });
     },
+    deleteForMe: function (id) {
+      if (activeFriendChatId) socket.emit('friend-message-hide', { friendClientId: activeFriendChatId, id: id });
+    },
   }) : null;
 
   // --- Sending: shown at once, settled by the server -------------------------
@@ -2893,6 +2896,15 @@
     socket.emit('friend-typing', { toClientId: activeFriendChatId });
   });
 
+  // Deleted for me on another of my devices (or this one): same as gone.
+  socket.on('friend-message-hidden', function (data) {
+    if (!data || !data.chatWith) return;
+    var node = data.chatWith === activeFriendChatId && friendChatMsgs.querySelector('[data-cx-id="' + (window.CSS && CSS.escape ? CSS.escape(data.id) : data.id) + '"]');
+    if (node) node.remove();
+    var p = findPerson(data.chatWith);
+    if (p && p.last && p.last.id === data.id) noteLastMessage(data.chatWith, null);
+    renderFriends();
+  });
   socket.on('friend-message-deleted', function (data) {
     if (!data || !data.chatWith) return;
     var p = findPerson(data.chatWith);

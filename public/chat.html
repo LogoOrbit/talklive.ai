@@ -34,10 +34,10 @@
   document.head.appendChild(s);
 })();
 </script>
-<link rel="stylesheet" href="/chat.css?v=3e205ab105" />
+<link rel="stylesheet" href="/chat.css?v=fc6e8be00d" />
 <link rel="stylesheet" href="/chat-extras.css?v=6cab0fb1cc" />
-<link rel="stylesheet" href="/games.css?v=2dd354f960" />
-<link rel="stylesheet" href="/ui.css?v=439264fdc4" />
+<link rel="stylesheet" href="/games.css?v=04487910cb" />
+<link rel="stylesheet" href="/ui.css?v=be84d4623e" />
 <!-- The top bar, shared with / and /call: one button language, one radius,
      one focus ring on every screen of the product. -->
 <link rel="stylesheet" href="/nav.css?v=5b17399adb" />
@@ -97,8 +97,9 @@
 <link rel="manifest" href="/site.webmanifest" />
 <!-- Mobile app only (mobile/): load the native bridge. A no-op in browsers, which never download it. -->
 <script>if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){var s=document.createElement('script');s.src='/native.js?v=7985935f24';s.async=false;document.head.appendChild(s);}</script>
-<script defer src="/pwa.js?v=81ef3ba884"></script>
+<script defer src="/pwa.js?v=117db43e70"></script>
 <script type="application/ld+json">[{"@type":"Service","@context":"https://schema.org","name":"TalkLive Chat","url":"https://talklive.app/chat","description":"TalkLive text chat - one-to-one conversations with people around the world.","brand":{"@type":"Brand","name":"TalkLive"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://talklive.app/"},"additionalType":"https://schema.org/WebApplication","serviceType":"Random voice and text chat","category":"CommunicationApplication","provider":{"@type":"Organization","name":"TalkLive","url":"https://talklive.app","logo":"https://talklive.app/favicon.svg","sameAs":["https://www.instagram.com/talklive.app/","https://www.facebook.com/people/TalkLive/61591751700039/","https://x.com/talkliveapp","https://www.tiktok.com/@talkliveapp","https://www.youtube.com/@talkliveapp","https://www.pinterest.com/talklive.app/","https://www.crunchbase.com/organization/talklive"]},"areaServed":"Worldwide","availableChannel":{"@type":"ServiceChannel","serviceUrl":"https://talklive.app/chat"}}]</script>
+<link rel="stylesheet" href="/site-chrome.css?v=3bb54b4dde" />
 </head>
 <body>
   <a href="#chatStage" class="skip-link" data-i18n="skipToContent">Skip to main content</a>
@@ -215,6 +216,10 @@
             <button type="button" id="addFriendBtn" class="nav-menu-item hidden" role="menuitem" data-i18n-aria="addFriend" aria-label="Add friend">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span data-i18n="addFriend">Add friend</span>
             </button>
+            <button type="button" id="gameBtn" class="nav-menu-item hidden" role="menuitem" data-i18n-aria="playGames" aria-label="Play a game">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.8" r="1" fill="currentColor" stroke="none"/></svg><span data-i18n="gamesTitle">Games</span>
+              <span id="gameBtnBadge" class="notif-badge hidden" aria-hidden="true">!</span>
+            </button>
             <button type="button" id="historyBtn" class="nav-menu-item" role="menuitem" data-i18n-aria="history" aria-label="History">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2"/></svg><span data-i18n="history">History</span>
             </button>
@@ -297,6 +302,12 @@
         <!-- LIVE -->
         <div id="viewLive" class="chat-view chat-view-live hidden" aria-hidden="true">
           <div id="msgs" class="msgs" aria-live="polite"></div>
+          <div id="gamePlayCard" class="game-play-card hidden">
+            <span class="game-play-text" id="gamePlayText" data-i18n="playGames">Play a game</span>
+            <button type="button" class="game-play-pill" data-game="ttt" data-i18n="gameTtt">Tic Tac Toe</button>
+            <button type="button" class="game-play-pill" data-game="dab" data-i18n="gameDab">Dots &amp; Boxes</button>
+            <button type="button" id="gamePlayDismiss" class="game-play-x" aria-label="Close">&times;</button>
+          </div>
           <p id="typing" class="typing hidden"><span data-i18n="strangerTyping">Stranger is typing</span><span class="typing-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>
           <!-- No ad slot here, deliberately.
                A 468x60 / 320x50 strip used to sit between the messages and the
@@ -780,7 +791,7 @@
   <script defer src="/config.js"></script>
   <script defer src="/vendor/socket.io.min.js?v=7bcff1b4f1"></script>
   <script defer src="/countries.js?v=30bcd7f146"></script>
-  <script defer src="/i18n.js?v=9357811251"></script>
+  <script defer src="/i18n.js?v=834e79b282"></script>
   <script defer src="/chat-time.js?v=9d4e50bcf7"></script>
   <script defer src="/avatar-motion.js?v=88c4d2f1d3"></script>
   <script defer src="/premium-avatars.js?v=adc83e0e60"></script>
@@ -789,12 +800,13 @@
   <script defer src="/characters.js?v=10afb1d3bf"></script>
   <script defer src="/social-kit.js?v=fa26a36909"></script>
   <script defer src="/error-reporter.js?v=0e5b1c5f7d"></script>
-  <script defer src="/chat-extras.js?v=fa25cc83c5"></script>
+  <script defer src="/chat-extras.js?v=a5108c1590"></script>
+  <script defer src="/translate.js?v=a204ce580d"></script>
   <script defer src="/games.js?v=d76c500018"></script>
   <script defer src="/icebreakers.js?v=42657c1791"></script>
   <script defer src="/talkguard.js?v=2b180e6471"></script>
   <script defer src="/social-links.js?v=a4e5c724ac"></script>
-  <script defer src="/chat.js?v=606c2086e2"></script>
+  <script defer src="/chat.js?v=df889f86b4"></script>
 
 <!-- Analytics tag, deliberately last: they are async, so their position
      does not change whether they run, only when they start competing with the

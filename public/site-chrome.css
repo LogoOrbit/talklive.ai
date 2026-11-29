@@ -1,0 +1,58 @@
+/* Shared header menu + footer for every page (written by scripts/migrate-chrome.js).
+   Colours inherit from each page so it sits on light and dark pages alike. */
+
+header nav.tl-hnav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+header nav.tl-hnav a {
+  color: inherit; text-decoration: none; font-size: 14px; font-weight: 500;
+  padding: 7px 11px; border-radius: 999px; opacity: .78; white-space: nowrap;
+  transition: opacity .15s, background-color .15s;
+}
+header nav.tl-hnav a:hover, header nav.tl-hnav a:focus-visible { opacity: 1; background: rgba(127,127,127,.12); }
+header nav.tl-hnav a[aria-current="page"] { opacity: 1; font-weight: 700; }
+header nav.tl-hnav a.nav-cta, header nav.tl-hnav a.c-bar-talk { opacity: 1; margin-left: 6px; }
+.site-header .wrap { gap: 12px; }
+.tl-hnav-wide { margin-left: auto; }
+.policy-page-header nav.tl-hnav { margin-left: auto; }
+
+@media (max-width: 900px) {
+  .tl-hnav-wide { display: none; }
+}
+@media (max-width: 760px) {
+  header nav.tl-hnav { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  header nav.tl-hnav::-webkit-scrollbar { display: none; }
+  header nav.tl-hnav { gap: 0; }
+  header nav.tl-hnav a { padding: 6px 7px; font-size: 13px; }
+  .page-header, .c-bar, .j-mast, .policy-page-header { flex-wrap: wrap; row-gap: 6px; }
+}
+
+/* Footer */
+.tl-foot {
+  box-sizing: border-box; width: 100%; max-width: 980px; margin: 0 auto;
+  padding: 28px 16px 22px; display: flex; flex-direction: column; align-items: center;
+  gap: 16px; text-align: center; font-size: 14px; line-height: 1.5;
+}
+.tl-foot a, header nav.tl-hnav a, .tl-foot nav a { color: inherit; text-decoration: none; margin: 0; line-height: 1.4; }
+.tl-foot nav { margin: 0; padding: 0; border: 0; }
+.tl-foot nav a { display: inline-block; padding-top: 0; padding-bottom: 0; opacity: 1; }
+.tl-foot nav.tl-foot-main { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
+.tl-foot nav.tl-foot-main a { padding: 6px 12px; border-radius: 999px; font-weight: 600; opacity: .85; }
+.tl-foot nav.tl-foot-main a:hover, .tl-foot nav.tl-foot-main a:focus-visible { opacity: 1; background: rgba(127,127,127,.12); }
+.tl-foot nav.tl-foot-main a[aria-current="page"] { opacity: 1; }
+
+.tl-foot nav.tl-social { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; }
+.tl-foot nav.tl-social a {
+  width: 40px; height: 40px; padding: 0 !important; margin: 0 !important; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; color: #8a93a3; border: 1px solid rgba(138,147,163,.35);
+  transition: color .15s, border-color .15s, background-color .15s;
+}
+.tl-foot nav.tl-social a:hover, .tl-foot nav.tl-social a:focus-visible { color: #c3c9d4; border-color: rgba(138,147,163,.7); background: rgba(138,147,163,.1); }
+.tl-foot .tl-social svg { width: 18px; height: 18px; display: block; }
+
+.tl-foot-sub:empty { display: none; }
+.tl-foot-sub form { margin: 0 auto !important; }
+.tl-foot nav.tl-foot-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-size: 13px; opacity: .65; }
+.tl-foot nav.tl-foot-more a:hover { text-decoration: underline; }
+.tl-foot p.tl-foot-copy { margin: 0; font-size: 12.5px; opacity: .6; }
+
+/* Old footers centred their children with their own rules; keep the block full width. */
+footer.page-footer, footer.j-foot, footer.site-footer, footer.policy-page-footer, footer.footer { display: block !important; }

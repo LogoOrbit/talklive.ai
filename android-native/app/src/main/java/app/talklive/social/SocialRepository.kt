@@ -317,6 +317,10 @@ class SocialRepository @Inject constructor(
             val o = a.firstOrNull() as? JSONObject ?: return@on
             scope.launch { updateThread(o.optString("chatWith")) { list -> list.filterNot { it.id == o.optString("id") } } }
         }
+        socket.on("friend-message-hidden") { a ->
+            val o = a.firstOrNull() as? JSONObject ?: return@on
+            scope.launch { updateThread(o.optString("chatWith")) { list -> list.filterNot { it.id == o.optString("id") } } }
+        }
         socket.on("friend-reaction") { a ->
             val o = a.firstOrNull() as? JSONObject ?: return@on
             scope.launch {
@@ -649,6 +653,12 @@ class SocialRepository @Inject constructor(
     fun delete(toClientId: String, id: String) = scope.launch {
         updateThread(toClientId) { list -> list.filterNot { it.id == id } }
         socket.emit("friend-message-delete", JSONObject().put("toClientId", toClientId).put("id", id))
+    }
+
+    /** Delete for me: gone from this account's copy for good; the friend keeps it. */
+    fun deleteForMe(friendClientId: String, id: String) = scope.launch {
+        updateThread(friendClientId) { list -> list.filterNot { it.id == id } }
+        socket.emit("friend-message-hide", JSONObject().put("friendClientId", friendClientId).put("id", id))
     }
 
     fun react(toClientId: String, id: String, emoji: String) = scope.launch {

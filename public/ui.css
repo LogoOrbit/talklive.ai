@@ -2071,6 +2071,23 @@ summary.tl-filter-legend::-webkit-details-marker { display: none; }
 }
 .tl-nav-promo-link:hover { text-decoration: underline; }
 
+/* Sidebar "Get the app" card (replaces the Plus promo: Plus is sold only in the app). */
+.tl-nav-app { transition: border-color .15s, transform .15s; }
+.tl-nav-app:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--tl-line)); transform: translateY(-1px); }
+.tl-nav-app-top { display: flex; align-items: center; gap: 10px; }
+.tl-nav-app-icon { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+.tl-nav-app-top strong { font-size: 14px; }
+.tl-nav-app .tl-soon-list { margin: var(--tl-s3) 0 0; }
+.tl-nav-app-badge {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: var(--tl-s3); padding: 7px 12px; border-radius: 10px;
+  background: #000; color: #fff; border: 1px solid rgba(255,255,255,.22);
+}
+.tl-nav-app-badge svg { width: 20px; height: 22px; flex: none; }
+.tl-nav-app-badge > span { display: flex; flex-direction: column; line-height: 1.1; text-align: left; }
+.tl-nav-app-badge small { font-size: 9.5px; letter-spacing: .04em; text-transform: uppercase; opacity: .85; color: #fff; margin: 0; }
+.tl-nav-app-badge b { font-size: 15px; font-weight: 700; }
+
 /* ===========================================================================
  * 11. THE PHONE DRAWER
  * ---------------------------------------------------------------------------

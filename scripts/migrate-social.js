@@ -1,7 +1,6 @@
 /*
  * Adds TalkLive's social profiles to every page in ./public:
  *
- *  - a "Follow TalkLive" row at the end of the page footer, and
  *  - <meta name="twitter:site"> next to the existing twitter:card tag, and
  *  - `sameAs` on every TalkLive Organization node in the page's JSON-LD,
  *    including hand-maintained pages and nested nodes (mainEntity, publisher).
@@ -16,13 +15,12 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { footerRow, X_HANDLE, SAME_AS } = require('./data/social');
+const { X_HANDLE, SAME_AS } = require('./data/social');
 
 const publicDir = path.join(__dirname, '..', 'public');
 // The offline page must stay self-contained; the app shell's in-call screens
 // have no site footer.
 const skipPages = new Set(['offline.html']);
-const ROW = footerRow();
 const META = `<meta name="twitter:site" content="${X_HANDLE}" />`;
 
 // TalkLive itself, not e.g. the "TalkLive Journal" author node.
@@ -72,11 +70,9 @@ let updated = 0;
 for (const file of htmlFiles(publicDir)) {
   if (skipPages.has(path.basename(file))) continue;
   const before = fs.readFileSync(file, 'utf8');
-  let html = before.replace(/\n*<nav class="tl-social"[^>]*>[\s\S]*?<\/nav>\n?/g, '');
-  html = html.replace(/\s*<meta name="twitter:site"[^>]*>/g, '');
+  // The footer's icon row is written by migrate-chrome.js.
+  let html = before.replace(/\s*<meta name="twitter:site"[^>]*>/g, '');
 
-  const end = html.lastIndexOf('</footer>');
-  if (end !== -1) html = `${html.slice(0, end)}${ROW}\n${html.slice(end)}`;
   html = html.replace(/(<meta name="twitter:card"[^>]*>)/, `$1\n${META}`);
   html = updateJsonLd(html);
 

@@ -1088,4 +1088,44 @@
     <string name="story_keep_editing">Continue editing</string>
     <string name="story_discard">Discard story</string>
     <string name="story_no_views">No one yet</string>
+    <!-- Chat translation -->
+    <string name="translate_to">Translate to %1$s</string>
+    <string name="translated_show_original">Translated · Show original</string>
+    <string name="translating">Translating…</string>
+    <string name="translate_failed">Could not translate. Tap to retry</string>
+    <string name="auto_translate_to">Auto-translate to %1$s</string>
+    <string name="auto_translate_off">Turn off auto-translate</string>
+    <!-- Delete for me -->
+    <string name="delete_for_me">Delete for me</string>
+    <string name="delete_for_me_title">Delete for you?</string>
+    <string name="delete_for_me_body">This message is removed from your chat for good. The other person will still see it.</string>
+    <!-- Comment threads -->
+    <string name="replying_to">Replying to %1$s</string>
+    <!-- About -->
+    <string name="about_title">About TalkLive</string>
+    <string name="about_row">What it is and how it started</string>
+    <string name="about_kicker">The story</string>
+    <string name="about_headline">One person. One idea. A place to actually talk.</string>
+    <string name="about_lead">TalkLive is free one-to-one voice and text chat with people around the world. No camera, no feed, no followers - just a real person on the other end. It is designed, built, run and answered by one person.</string>
+    <string name="about_founder_hi">Hi, I\'m Asad</string>
+    <string name="about_founder_1">I started TalkLive because the internet made it easy to scroll past millions of people and hard to actually talk to one. Random chat used to be fun. Then it turned into cameras, bots and people you would rather not meet. I wanted the good part back: a stranger, a voice, a real conversation.</string>
+    <string name="about_founder_2">There is no team behind the curtain. The website, this app, the matching, the safety system, the servers, the support inbox and every reply in the comments - that is me. When you report someone, I read it. When you write to support, I answer it.</string>
+    <string name="about_journey">The journey so far</string>
+    <string name="about_j1_t">2025 - The idea</string>
+    <string name="about_j1">A simple page with one button: tap, and talk to someone new by voice. No sign-up.</string>
+    <string name="about_j2_t">Real people arrive</string>
+    <string name="about_j2">Visitors from dozens of countries. Text chat joins voice, then friends, so a good conversation does not have to end.</string>
+    <string name="about_j3_t">Making it safe</string>
+    <string name="about_j3">Reports, blocks, automatic bans for the worst behaviour, a voice check and appeals, every case reviewed by hand.</string>
+    <string name="about_j4_t">Speaking everyone\'s language</string>
+    <string name="about_j4">TalkLive in 17 languages, with right-to-left support and translation inside chats.</string>
+    <string name="about_j5_t">2026 - The app</string>
+    <string name="about_j5">This native Android app, written from scratch: calls with the screen off, instant alerts, stories, games and TalkLive Plus.</string>
+    <string name="about_j6_t">Next</string>
+    <string name="about_j6">A community where you can ask and help each other, and whatever you tell me is missing.</string>
+    <string name="about_follow">Follow the build</string>
+    <string name="about_follow_sub">Updates, behind-the-scenes and what is coming next. Say hi - I read everything.</string>
+    <string name="about_website">talklive.app</string>
+    <string name="community_title">Community</string>
+    <string name="about_version">Version %1$s</string>
 </resources>

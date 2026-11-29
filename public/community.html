@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="stylesheet" href="/pages.css?v=751d1ea93a" />
+<script src="/loading.js"></script>
+<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+<title>TalkLive Community - Help, Ideas and Bug Reports</title>
+<meta name="description" content="Ask for help, report a problem, share an idea and talk with other TalkLive users and the TalkLive team." />
+<link rel="canonical" href="https://talklive.app/community" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="TalkLive" />
+<meta property="og:title" content="TalkLive Community - Help, Ideas and Bug Reports" />
+<meta property="og:description" content="Ask for help, report a problem, share an idea and talk with other TalkLive users and the TalkLive team." />
+<meta property="og:url" content="https://talklive.app/community" />
+<meta property="og:image" content="https://talklive.app/og-image.png?v=2" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="TalkLive Community forum" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@talkliveapp" />
+<meta name="twitter:title" content="TalkLive Community - Help, Ideas and Bug Reports" />
+<meta name="twitter:description" content="Ask for help, report a problem, share an idea and talk with other TalkLive users and the TalkLive team." />
+<meta name="twitter:image" content="https://talklive.app/og-image.png?v=2" />
+<meta name="twitter:image:alt" content="TalkLive Community forum" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<script defer src="/pwa.js?v=117db43e70"></script>
+<link rel="stylesheet" href="/community.css?v=bc63ebae55" />
+<link rel="stylesheet" href="/site-chrome.css?v=3bb54b4dde" />
+</head>
+<body>
+<header class="page-header">
+  <a class="brand" href="/"><img class="brand-logo" src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true" /><span class="brand-name">Talk<span class="brand-name-live">Live</span></span></a>
+  <nav class="tl-hnav page-nav" aria-label="Site"><a href="/">Home</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/pricing">Pricing</a><a class="nav-cta" href="/">Start Talking</a></nav>
+</header>
+<main class="page-main cm-main">
+  <div class="cm-hero">
+    <div>
+      <h1>Community</h1>
+      <p class="cm-lead">Ask for help, report a problem, share an idea. Other people and the TalkLive team answer here.</p>
+    </div>
+    <button type="button" class="cm-btn cm-new" id="cmNewBtn">New topic</button>
+  </div>
+  <div class="cm-tools">
+    <div class="cm-cats" role="group" aria-label="Categories" id="cmCats"></div>
+    <input type="search" id="cmSearch" class="cm-search" placeholder="Search topics" aria-label="Search topics" />
+  </div>
+  <form id="cmForm" class="cm-card cm-form" hidden>
+    <label class="cm-label" for="cmTitle">Title</label>
+    <input id="cmTitle" maxlength="120" placeholder="What is it about? e.g. I can't hear the other person" required />
+    <label class="cm-label" for="cmCat">Category</label>
+    <select id="cmCat"></select>
+    <label class="cm-label" for="cmBody">Details</label>
+    <textarea id="cmBody" rows="5" maxlength="4000" placeholder="Describe it. For a problem: your device, browser or app version, and what you tried." required></textarea>
+    <p class="cm-err" id="cmFormErr" hidden></p>
+    <div class="cm-row"><button type="submit" class="cm-btn">Post topic</button><button type="button" class="cm-btn cm-ghost" id="cmCancel">Cancel</button></div>
+  </form>
+  <p class="cm-signin" id="cmSignin" hidden>Sign in with a verified account to start a topic or reply. <a href="/login">Sign in</a></p>
+  <section id="cmList" aria-live="polite"><p class="cm-empty">Loading…</p></section>
+  <section id="cmTopic" hidden></section>
+  <p class="cm-rules">Be kind and keep it safe: the <a href="/community-guidelines">Community Guidelines</a> apply here too. Never post passwords, phone numbers or payment details.</p>
+</main>
+<footer class="page-footer">
+<div class="tl-foot">
+<nav class="tl-foot-main" aria-label="Footer"><a href="/">Home</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/pricing">Pricing</a></nav>
+<nav class="tl-social" data-social aria-label="TalkLive on social media"><a href="https://www.instagram.com/talklive.app/" rel="me noopener" target="_blank" aria-label="TalkLive on Instagram (@talklive.app)" title="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a><a href="https://www.facebook.com/people/TalkLive/61591751700039/" rel="me noopener" target="_blank" aria-label="TalkLive on Facebook (TalkLive)" title="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg></a><a href="https://x.com/talkliveapp" rel="me noopener" target="_blank" aria-label="TalkLive on X (@talkliveapp)" title="X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.5 3.5h5.2l11.8 17h-5.2z"/><path d="M19.8 3.5 4.2 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a><a href="https://www.tiktok.com/@talkliveapp" rel="me noopener" target="_blank" aria-label="TalkLive on TikTok (@talkliveapp)" title="TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M14 3.5v11.2a3.7 3.7 0 1 1-3.7-3.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M14 3.5c.4 2.7 2.3 4.6 5 4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a><a href="https://www.youtube.com/@talkliveapp" rel="me noopener" target="_blank" aria-label="TalkLive on YouTube (@talkliveapp)" title="YouTube"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M6.5 5h11A4.5 4.5 0 0 1 22 9.5v5a4.5 4.5 0 0 1-4.5 4.5h-11A4.5 4.5 0 0 1 2 14.5v-5A4.5 4.5 0 0 1 6.5 5zm3.5 3.6v6.8l5.6-3.4z"/></svg></a><a href="https://www.pinterest.com/talklive.app/" rel="me noopener" target="_blank" aria-label="TalkLive on Pinterest (@talklive.app)" title="Pinterest"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.6 8.2c2.6-.6 4.6.8 4.3 3.1-.3 2.3-2.5 3.4-4.3 2.4M11.9 9.6 9.8 20.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a><a href="mailto:info@talklive.app" aria-label="Email info@talklive.app" title="info@talklive.app"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a></nav>
+<div class="tl-foot-sub" data-subscribe-slot></div>
+<nav class="tl-foot-more" aria-label="More"><a href="/community">Community</a><a href="/community-guidelines">Community Guidelines</a><a href="/safety">Safety Center</a><a href="/refund">Refund Policy</a><a href="/blog/">Blog</a><a href="/news">News</a></nav>
+<p class="tl-foot-copy">&copy; 2026 TalkLive &middot; 18+ only &middot; <a href="mailto:info@talklive.app">info@talklive.app</a></p>
+</div>
+</footer>
+
+<!-- Analytics tag, deliberately last: they are async, so their position
+     does not change whether they run, only when they start competing with the
+     page's own assets for bandwidth on a slow mobile connection. -->
+<!-- Google tag (gtag.js) -->
+<script>(function(){var d=0;function g(){if(d)return;d=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-713E3C1RH1';document.head.appendChild(s);}function i(){setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,200);})(g,{timeout:2000});},3500);}['pointerdown','keydown','scroll'].forEach(function(e){addEventListener(e,g,{once:true,passive:true});});if(document.readyState==='complete')i();else addEventListener('load',i);})();</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied',
+    region: ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'],
+    wait_for_update: 500
+  });
+  gtag('set', 'ads_data_redaction', true);
+  gtag('js', new Date());
+
+  gtag('config', 'G-713E3C1RH1');
+  gtag('config', 'AW-18500257801');
+</script>
+<script src="/community.js?v=e2a7550995"></script>
+</body></html>

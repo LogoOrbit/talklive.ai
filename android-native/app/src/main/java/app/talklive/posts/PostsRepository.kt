@@ -19,7 +19,11 @@ import javax.inject.Singleton
 
 val REACTION_TYPES = listOf("like", "love", "haha", "wow", "sad")
 
-data class PostComment(val id: String, val name: String, val avatar: String?, val text: String, val ts: Long, val admin: Boolean)
+data class PostComment(
+    val id: String, val name: String, val avatar: String?, val text: String, val ts: Long, val admin: Boolean,
+    /** The comment this one answers, and its author's name (shown as "@Name"). */
+    val replyTo: String? = null, val replyToName: String? = null,
+)
 
 data class Post(
     val id: String,
@@ -117,8 +121,10 @@ class PostsRepository @Inject constructor(private val identity: IdentityStore) {
     }
 
     /** Returns null when posted, else the reason: verify, rate, blocked or error. */
-    suspend fun comment(postId: String, text: String): String? {
-        val res = post("/api/posts/$postId/comments", JSONObject().put("text", text)) ?: return "error"
+    suspend fun comment(postId: String, text: String, replyTo: String? = null): String? {
+        val body = JSONObject().put("text", text)
+        if (replyTo != null) body.put("replyTo", replyTo)
+        val res = post("/api/posts/$postId/comments", body) ?: return "error"
         if (!res.optBoolean("ok")) return res.optString("reason").ifBlank { "error" }
         res.optJSONObject("comment")?.let(::parseComment)?.let { c ->
             replace(postId) { it.copy(comments = it.comments + c, commentCount = it.commentCount + 1) }
@@ -171,5 +177,7 @@ class PostsRepository @Inject constructor(private val identity: IdentityStore) {
         text = o.optString("text"),
         ts = o.optLong("ts"),
         admin = o.optBoolean("admin"),
+        replyTo = o.optString("replyTo").takeIf { it.isNotBlank() && it != "null" },
+        replyToName = o.optString("replyToName").takeIf { it.isNotBlank() && it != "null" },
     )
 }

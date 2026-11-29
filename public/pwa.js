@@ -341,8 +341,10 @@
       });
     });
 
+    var slot = footer.querySelector('[data-subscribe-slot]');
     var social = footer.querySelector('[data-social]');
-    if (social) footer.insertBefore(form, social);
+    if (slot) slot.appendChild(form);
+    else if (social) footer.insertBefore(form, social);
     else footer.appendChild(form);
   }
   addSubscribeForm();

@@ -76,7 +76,7 @@ async function sendViaResend({ to, subject, text, html, fromName, replyTo }) {
 // Resolves true when the message was handed to the SMTP server, false when
 // mail is not configured or the send failed. Never rejects: no caller should
 // have to wrap a notification in a try/catch.
-async function sendMail({ to, subject, text, html, fromName, replyTo }) {
+async function sendMail({ to, subject, text, html, fromName, replyTo, headers }) {
   if (!to) return false;
   if (RESEND_API_KEY) return sendViaResend({ to, subject, text, html, fromName, replyTo });
   if (!transport) return false;
@@ -85,6 +85,7 @@ async function sendMail({ to, subject, text, html, fromName, replyTo }) {
       from: `"${fromName || FROM_NAME}" <${SMTP_USER}>`,
       to,
       ...(replyTo ? { replyTo } : {}),
+      ...(headers ? { headers } : {}),
       subject,
       text,
       ...(html ? { html } : {}),

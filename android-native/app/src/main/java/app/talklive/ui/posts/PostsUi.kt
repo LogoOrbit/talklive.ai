@@ -100,7 +100,7 @@ fun NewsScreen(vm: PostsViewModel, onBack: () -> Unit) {
                 when {
                     shown.isNotEmpty() -> LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         items(shown, key = { it.id }) { p ->
-                            PostCard(p, state.canComment, onReact = { type -> vm.react(p.id, type) }, onComment = { text -> vm.comment(p.id, text) })
+                            PostCard(p, state.canComment, onReact = { type -> vm.react(p.id, type) }, onComment = { text, replyTo -> vm.comment(p.id, text, replyTo) })
                         }
                     }
                     state.posts.isEmpty() && (state.loading || !state.loaded && !state.error) -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -235,7 +235,7 @@ private fun NewsTitle(post: Post, modifier: Modifier = Modifier) {
 
 /** One post like a Facebook card: text, picture, reactions with counts, comments, a comment box. */
 @Composable
-fun PostCard(post: Post, canComment: Boolean, onReact: (String?) -> Unit, onComment: suspend (String) -> String?) {
+fun PostCard(post: Post, canComment: Boolean, onReact: (String?) -> Unit, onComment: suspend (String, String?) -> String?) {
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             PostHeader(post)
@@ -289,15 +289,17 @@ fun PostCard(post: Post, canComment: Boolean, onReact: (String?) -> Unit, onComm
 }
 
 @Composable
-private fun CommentsSection(post: Post, canComment: Boolean, onComment: suspend (String) -> String?) {
+private fun CommentsSection(post: Post, canComment: Boolean, onComment: suspend (String, String?) -> String?) {
     var all by remember { mutableStateOf(false) }
-    val shown = if (all || post.comments.size <= 2) post.comments else post.comments.takeLast(2)
+    var replyTo by remember { mutableStateOf<PostComment?>(null) }
+    val threads = remember(post.comments) { threaded(post.comments) }
+    val shown = if (all || threads.size <= 3) threads else threads.takeLast(3)
     Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
         if (!all && post.commentCount > shown.size) {
             TextButton(onClick = { all = true }) { Text(stringResource(R.string.view_all_comments, post.commentCount)) }
         }
-        shown.forEach { CommentRow(it) }
-        if (canComment) CommentBox(onComment) else Text(
+        shown.forEach { (c, depth) -> CommentRow(c, depth, onReply = if (canComment) ({ replyTo = c }) else null) }
+        if (canComment) CommentBox(replyTo, onCancelReply = { replyTo = null }) { text -> onComment(text, replyTo?.id).also { if (it == null) replyTo = null } } else Text(
             stringResource(R.string.comment_verify),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp),
@@ -306,10 +308,11 @@ private fun CommentsSection(post: Post, canComment: Boolean, onComment: suspend 
 }
 
 @Composable
-private fun CommentRow(c: PostComment) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
-        if (c.admin) TeamAvatar(30.dp)
-        else AnimalAvatar(animalOf(c.avatar), c.name, 30.dp)
+private fun CommentRow(c: PostComment, depth: Int = 0, onReply: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(start = if (depth > 0) 38.dp else 0.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.Top) {
+        val size = if (depth > 0) 24.dp else 30.dp
+        if (c.admin) TeamAvatar(size)
+        else AnimalAvatar(animalOf(c.avatar), c.name, size)
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -317,18 +320,68 @@ private fun CommentRow(c: PostComment) {
                 if (c.admin) Text("  " + stringResource(R.string.admin_tag), style = MaterialTheme.typography.labelSmall, color = app.talklive.ui.theme.AccentText)
                 Text("  " + ago(c.ts), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
-            Text(c.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(replyText(c), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            onReply?.let {
+                Text(
+                    stringResource(R.string.reply), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp).clickable(onClick = it),
+                )
+            }
         }
     }
 }
 
+/** Each top-level comment, then every reply under it (replies to replies too), one level indented. */
+private fun threaded(list: List<PostComment>): List<Pair<PostComment, Int>> {
+    val byId = list.associateBy { it.id }
+    fun rootOf(c: PostComment): String {
+        var cur = c; var n = 0
+        while (cur.replyTo != null && byId[cur.replyTo] != null && n++ < 50) cur = byId.getValue(cur.replyTo!!)
+        return cur.id
+    }
+    val kids = list.filter { it.replyTo != null && byId[it.replyTo] != null }.groupBy { rootOf(it) }
+    return list.filter { it.replyTo == null || byId[it.replyTo] == null }.flatMap { root -> listOf(root to 0) + (kids[root.id] ?: emptyList()).map { it to 1 } }
+}
+
+/** "@Name rest of the reply", with the name in the accent colour. */
 @Composable
-private fun CommentBox(onComment: suspend (String) -> String?) {
+private fun replyText(c: PostComment): androidx.compose.ui.text.AnnotatedString {
+    val who = c.replyToName ?: return androidx.compose.ui.text.AnnotatedString(c.text)
+    val at = "@$who"
+    val rest = if (c.text.startsWith(at)) c.text.removePrefix(at).trimStart(' ', ',', ':') else c.text
+    val accent = app.talklive.ui.theme.AccentText
+    return androidx.compose.ui.text.buildAnnotatedString {
+        pushStyle(androidx.compose.ui.text.SpanStyle(color = accent, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+        append(at)
+        pop()
+        append(" ")
+        append(rest)
+    }
+}
+
+@Composable
+private fun CommentBox(replyTo: PostComment?, onCancelReply: () -> Unit, onComment: suspend (String) -> String?) {
     var text by remember { mutableStateOf("") }
+    // Replying puts "@Name " in front, so everyone sees whom it answers.
+    LaunchedEffect(replyTo?.id) {
+        val r = replyTo ?: return@LaunchedEffect
+        val name = if (r.admin) "TalkLive" else r.name
+        text = "@$name " + text.replace(Regex("^@\\S+(\\s\\S+)?\\s"), "")
+    }
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        replyTo?.let { r ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)) {
+                Text(
+                    stringResource(R.string.replying_to, if (r.admin) "TalkLive" else r.name),
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
+                )
+                Text("✕", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable { val n = if (r.admin) "TalkLive" else r.name; text = text.removePrefix("@$n "); onCancelReply() }.padding(6.dp))
+            }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = text, onValueChange = { text = it.take(500); problem = null },

@@ -130,6 +130,9 @@
   //   send(payload)          required - { text, gif, replyTo, id }
   //   react(id, emoji, on)   optional - omit to disable reactions
   //   unsend(id)             optional - offers "Unsend" on your own messages
+  //   deleteForMe(id)        optional - "Delete for me" on any message: gone from
+  //                          this side for good, the other person keeps it. Without
+  //                          it the bubble is still removed from this screen.
   //   edit(id, text)         optional - offers "Edit" on your own recent text
   //                          messages; return false to keep the composer
   //   editWindowMs           how long after sending "Edit" is offered
@@ -441,6 +444,7 @@
       item('copy', tr('copyText', 'Copy'));
       if (canEdit) item('edit', tr('editMessage', 'Edit'));
       if (canUnsend) item('unsend', tr('unsend', 'Unsend')).classList.add('cx-menu-danger');
+      item('hide', tr('deleteForMe', 'Delete for me')).classList.add('cx-menu-danger');
       menu.addEventListener('click', function (e) {
         var btn = e.target.closest('button');
         if (!btn || !menuTarget) return;
@@ -448,11 +452,21 @@
         if (act === 'reply') startReply(menuTarget);
         else if (act === 'copy') copyText(menuTarget);
         else if (act === 'unsend') opts.unsend(menuTarget);
+        else if (act === 'hide') deleteForMe(menuTarget);
         else if (act === 'edit') startEdit(menuTarget);
         else if (btn.dataset.emoji) toggleReaction(menuTarget, btn.dataset.emoji);
         hideMenu();
       });
       document.body.appendChild(menu);
+    }
+
+    function deleteForMe(id) {
+      var rec = index[id];
+      if (!rec) return;
+      if (!window.confirm(tr('deleteForMeConfirm', 'Delete this message for you? The other person will still see it.'))) return;
+      if (typeof opts.deleteForMe === 'function') opts.deleteForMe(id);
+      if (rec.el && rec.el.parentNode) rec.el.parentNode.removeChild(rec.el);
+      delete index[id];
     }
 
     function copyText(id) {

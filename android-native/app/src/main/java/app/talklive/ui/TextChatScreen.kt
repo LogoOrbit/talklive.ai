@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -79,6 +80,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
@@ -136,6 +138,10 @@ fun TextChatScreen(
     val scope = rememberCoroutineScope()
     LaunchedEffect(messages.size, state.partnerTyping) { if (messages.isNotEmpty()) listState.animateScrollToItem(0) }
     LaunchedEffect(partner?.clientId) { draft = ""; replyTo = null }
+    // "Delete for me": a stranger chat lives only on this screen, so it goes from here.
+    val hiddenIds = remember(partner?.clientId) { androidx.compose.runtime.mutableStateListOf<String>() }
+    val shownMessages = if (hiddenIds.isEmpty()) messages else messages.filterNot { it.id in hiddenIds }
+    val translations = app.talklive.chat.rememberChatTranslations(shownMessages)
 
     // Covers Home completely: taps on empty space must not reach the buttons underneath.
     Column(Modifier.fillMaxSize().clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {}.background(MaterialTheme.colorScheme.background).imePadding()) {
@@ -202,7 +208,10 @@ fun TextChatScreen(
             Searching(Modifier.weight(1f), myAnimal, (state.phase as? CallPhase.Searching)?.etaSeconds)
         } else {
             val byId = remember(messages) { messages.associateBy { it.id } }
-            val newestFirst = messages.asReversed()
+            val newestFirst = shownMessages.asReversed()
+            androidx.compose.runtime.CompositionLocalProvider(app.talklive.chat.LocalChatTranslations provides translations) {
+                app.talklive.chat.AutoTranslateRow(Modifier.fillMaxWidth().padding(top = 4.dp))
+            }
             var jumpedTo by remember { mutableStateOf<String?>(null) }
             LazyColumn(
                 state = listState,
@@ -218,6 +227,7 @@ fun TextChatScreen(
                     Box(Modifier.animateItem().jumpHighlight(m.id == jumpedTo)) {
                         MessageBubble(
                             m,
+                            translations = translations,
                             quoted = m.replyTo?.let { byId[it] },
                             firstInGroup = older == null || older.mine != m.mine,
                             lastInGroup = newer == null || newer.mine != m.mine,
@@ -333,6 +343,11 @@ fun TextChatScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { replyTo = m; reactingTo = null }) { Text(stringResource(R.string.reply)) } },
+            dismissButton = {
+                TextButton(onClick = { hiddenIds.add(m.id); if (replyTo?.id == m.id) replyTo = null; reactingTo = null }) {
+                    Text(stringResource(R.string.delete_for_me), color = app.talklive.ui.theme.DangerText)
+                }
+            },
         )
     }
 
@@ -360,26 +375,85 @@ fun TextChatScreen(
     }
 }
 
+/**
+ * Looking for someone: your face in the middle, other people's faces drifting
+ * on two orbits, and a soft scanner sweep that lights each face up as it
+ * passes - as if the app were looking through who is online right now.
+ */
 @Composable
 private fun Searching(modifier: Modifier, myAnimal: String?, eta: Int?) {
-    val t = rememberInfiniteTransition(label = "radar")
-    val rings = (0 until 3).map { i ->
-        t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart, StartOffset(i * 800)), label = "r$i")
-    }
+    val still = app.talklive.ui.theme.LocalReduceMotion.current
+    val t = rememberInfiniteTransition(label = "orbit")
+    val spin by t.animateFloat(0f, 1f, infiniteRepeatable(tween(14000, easing = LinearEasing)), label = "spin")
+    val sweep by t.animateFloat(0f, 360f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "sweep")
+    val breathe by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse), label = "breathe")
+    val accent = BrandBlue
+    val cyan = Color(0xFF00C6FF)
+    val faces = remember { listOf("fox", "panda", "owl", "cat", "koala", "penguin", "tiger", "rabbit").filter { it != myAnimal }.take(7) }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(
-            Modifier.size(220.dp).drawBehind {
-                val base = 52.dp.toPx()
-                rings.forEach { r ->
-                    drawCircle(BrandBlue.copy(alpha = (1f - r.value) * 0.35f), radius = base + (size.minDimension / 2 - base) * r.value, style = Stroke(2.dp.toPx()))
-                }
-            },
-            contentAlignment = Alignment.Center,
-        ) { AnimalAvatar(myAnimal, null, 104.dp) }
-        Spacer(Modifier.height(20.dp))
+        Box(Modifier.size(260.dp), contentAlignment = Alignment.Center) {
+            // Glow, orbits and the scanner sweep.
+            Box(
+                Modifier.matchParentSize().drawBehind {
+                    val c = center
+                    val r = size.minDimension / 2
+                    val glow = if (still) 0.5f else breathe
+                    drawCircle(
+                        androidx.compose.ui.graphics.Brush.radialGradient(listOf(accent.copy(alpha = 0.22f + 0.10f * glow), Color.Transparent), c, r * (0.62f + 0.06f * glow)),
+                        radius = r, center = c,
+                    )
+                    listOf(0.60f, 0.94f).forEach { k ->
+                        drawCircle(accent.copy(alpha = 0.16f), radius = r * k, center = c, style = Stroke(1.dp.toPx()))
+                    }
+                    if (!still) {
+                        rotate(sweep, c) {
+                            drawArc(
+                                androidx.compose.ui.graphics.Brush.sweepGradient(
+                                    0f to Color.Transparent, 0.78f to Color.Transparent, 0.97f to cyan.copy(alpha = 0.35f), 1f to Color.Transparent, center = c,
+                                ),
+                                startAngle = 0f, sweepAngle = 360f, useCenter = true,
+                                topLeft = androidx.compose.ui.geometry.Offset(c.x - r * 0.94f, c.y - r * 0.94f),
+                                size = androidx.compose.ui.geometry.Size(r * 1.88f, r * 1.88f),
+                            )
+                        }
+                    }
+                },
+            )
+            // Faces on two orbits, turning opposite ways; each brightens as the sweep passes it.
+            faces.forEachIndexed { i, id ->
+                val outer = i % 2 == 0
+                val count = if (outer) (faces.size + 1) / 2 else faces.size / 2
+                val slot = i / 2
+                val base = 360f * slot / count.coerceAtLeast(1) + if (outer) 0f else 30f
+                val angle = base + (if (still) 0f else spin * 360f * (if (outer) 1f else -1.4f))
+                val diff = ((sweep - angle) % 360f + 360f) % 360f
+                val lit = if (still) 0.7f else (1f - (diff / 120f)).coerceIn(0f, 1f)
+                val radius = if (outer) 122.dp else 78.dp
+                val size = if (outer) 34.dp else 28.dp
+                Box(
+                    Modifier
+                        .offset {
+                            val rad = Math.toRadians(angle.toDouble())
+                            val rr = radius.toPx()
+                            androidx.compose.ui.unit.IntOffset((kotlin.math.cos(rad) * rr).toInt(), (kotlin.math.sin(rad) * rr).toInt())
+                        }
+                        .graphicsLayer {
+                            alpha = 0.35f + 0.65f * lit
+                            val sc = 0.86f + 0.22f * lit
+                            scaleX = sc; scaleY = sc
+                        },
+                ) { AnimalAvatar(id, null, size) }
+            }
+            // You, breathing gently in the middle.
+            Box(
+                Modifier.graphicsLayer { val sc = if (still) 1f else 0.97f + 0.05f * breathe; scaleX = sc; scaleY = sc }
+                    .clip(CircleShape).background(MaterialTheme.colorScheme.background).padding(4.dp),
+            ) { AnimalAvatar(myAnimal, null, 96.dp) }
+        }
+        Spacer(Modifier.height(18.dp))
         Text(stringResource(R.string.searching_chat), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
-        Spacer(Modifier.height(14.dp))
-        SearchingBubbles()
+        Spacer(Modifier.height(8.dp))
+        SearchingHint(still)
         Spacer(Modifier.height(6.dp))
         eta?.takeIf { it > 0 }?.let {
             Text(stringResource(R.string.searching_eta, it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -387,32 +461,23 @@ private fun Searching(modifier: Modifier, myAnimal: String?, eta: Int?) {
     }
 }
 
-/** Two chat bubbles that take turns "typing" with pulsing dots: a conversation is being looked for. */
+/** One line under the title that changes every few seconds, with three dots that wave. */
 @Composable
-private fun SearchingBubbles() {
-    val still = app.talklive.ui.theme.LocalReduceMotion.current
-    val t = rememberInfiniteTransition(label = "bubbles")
-    val phase = t.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart), label = "turn")
-    Column(Modifier.width(150.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(false, true).forEachIndexed { i, mine ->
-            Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
-                Box(
-                    Modifier.graphicsLayer {
-                        // Each bubble is lit for half of the cycle, the other half dimmed.
-                        val p = phase.value
-                        val lit = if (still) 1f else if (i == 0) (if (p < 0.5f) 1f else 0.35f) else (if (p < 0.5f) 0.35f else 1f)
-                        alpha = lit
-                        val s = 0.96f + 0.04f * lit
-                        scaleX = s; scaleY = s
-                    }
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(if (mine) BrandBlue.copy(alpha = 0.85f) else MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(horizontal = 14.dp, vertical = 11.dp),
-                ) {
-                    app.talklive.ui.components.PulsingDots(color = if (mine) Color.White else MaterialTheme.colorScheme.onSurfaceVariant, dot = 6.dp)
-                }
-            }
-        }
+private fun SearchingHint(still: Boolean) {
+    val lines = listOf(R.string.searching, R.string.searching_2, R.string.searching_3)
+    var i by remember { mutableStateOf(0) }
+    LaunchedEffect(still) { if (!still) while (true) { kotlinx.coroutines.delay(3200); i = (i + 1) % lines.size } }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        AnimatedContent(
+            i,
+            transitionSpec = {
+                (fadeIn(tween(350)) + androidx.compose.animation.slideInVertically(tween(350)) { it / 2 }) togetherWith
+                    (fadeOut(tween(250)) + androidx.compose.animation.slideOutVertically(tween(250)) { -it / 2 })
+            },
+            label = "hint",
+        ) { k -> Text(stringResource(lines[k]), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Spacer(Modifier.width(6.dp))
+        app.talklive.ui.components.PulsingDots(color = MaterialTheme.colorScheme.onSurfaceVariant, dot = 4.dp)
     }
 }
 
