@@ -58,7 +58,7 @@
       const t = raw.replace(/\s+/g, ' ').trim();
       return t ? { ok: true, value: t.slice(0, MAX_LEN), error: null } : { ok: false, value: '', error: 'nickEmpty' };
     }
-    let s = raw.normalize('NFKC')          // 𝓐𝓼𝓪𝓭 / Ａｓａｄ -> Asad
+    let s = raw.normalize('NFKC')          // 𝓐𝓶𝓲𝓻 / Ａｍｉｒ -> Amir
       .replace(INVISIBLE, '')
       .replace(/\s+/g, ' ')
       .trim();

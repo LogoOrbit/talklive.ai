@@ -7,7 +7,7 @@ const Nick = require('../public/nickname-rules.js');
 let failed = 0;
 const ok = (n, c) => { if (!c) failed++; console.log(c ? 'PASS' : 'FAIL', n); };
 
-for (const name of ['Asad', 'Kenji', 'Mohammed Ali', 'Essex Boy', 'Analyst Ana', 'Dickens', 'Sussex', 'Scunthorpe', 'Cocktail', 'Title', 'José', 'Анна', '佐藤']) {
+for (const name of ['Amir', 'Kenji', 'Mohammed Ali', 'Essex Boy', 'Analyst Ana', 'Dickens', 'Sussex', 'Scunthorpe', 'Cocktail', 'Title', 'José', 'Анна', '佐藤']) {
   ok(`allowed: ${name}`, Nick.check(name).ok);
 }
 for (const name of ['Führer', 'Fuehrer', 'H1tler', 'Nazi', 'nigga', 'f.u.c.k', 'Sexy Girl', 'Porn Star', 'TalkLive Support', 'Admin', 'Moderator', 'onlyfans gal', 'retard']) {

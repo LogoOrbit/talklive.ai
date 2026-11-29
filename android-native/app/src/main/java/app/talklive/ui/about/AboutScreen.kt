@@ -119,44 +119,18 @@ fun AboutScreen(onBack: () -> Unit) {
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding()) {
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.about_kicker).uppercase(), style = MaterialTheme.typography.labelMedium, color = app.talklive.ui.theme.AccentText, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.about_headline), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
-            Spacer(Modifier.height(10.dp))
-            Text(stringResource(R.string.about_lead), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            Spacer(Modifier.height(20.dp))
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
-                Column(Modifier.padding(18.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(48.dp).clip(CircleShape).background(BrandGradient), contentAlignment = Alignment.Center) {
-                            Text("A", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Text(stringResource(R.string.about_founder_hi), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.about_founder_1), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(Modifier.height(10.dp))
-                    Text(stringResource(R.string.about_founder_2), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                }
-            }
-
-            Spacer(Modifier.height(24.dp))
-            Text(stringResource(R.string.about_journey), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
-            Spacer(Modifier.height(12.dp))
-            listOf(
-                R.string.about_j1_t to R.string.about_j1, R.string.about_j2_t to R.string.about_j2, R.string.about_j3_t to R.string.about_j3,
-                R.string.about_j4_t to R.string.about_j4, R.string.about_j5_t to R.string.about_j5, R.string.about_j6_t to R.string.about_j6,
-            ).forEachIndexed { i, (t, b) -> JourneyStep(stringResource(t), stringResource(b), last = i == 5) }
-
-            Spacer(Modifier.height(20.dp))
-            Text(stringResource(R.string.about_follow), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+            Para(stringResource(R.string.about_p1))
+            Para(stringResource(R.string.about_p2))
+            Heading(stringResource(R.string.about_why))
+            Para(stringResource(R.string.about_why_p))
+            Heading(stringResource(R.string.about_now))
+            Para(stringResource(R.string.about_now_p))
+            Heading(stringResource(R.string.about_money))
+            Para(stringResource(R.string.about_money_p))
+            Heading(stringResource(R.string.about_contact))
+            Para(stringResource(R.string.about_contact_p))
             Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.about_follow_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(14.dp))
             SocialLinksRow(Modifier.fillMaxWidth())
-
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 LinkChip(stringResource(R.string.about_website), Modifier.weight(1f)) { open("${app.talklive.net.ServerConfig.url}/about") }
@@ -174,19 +148,13 @@ fun AboutScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun JourneyStep(title: String, body: String, last: Boolean) {
-    Row {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(20.dp)) {
-            Box(Modifier.padding(top = 4.dp).size(12.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
-            if (!last) Box(Modifier.width(2.dp).height(64.dp).background(MaterialTheme.colorScheme.outlineVariant))
-        }
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.padding(bottom = 14.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-            Spacer(Modifier.height(2.dp))
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+private fun Heading(text: String) {
+    Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.padding(top = 18.dp, bottom = 6.dp))
+}
+
+@Composable
+private fun Para(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 10.dp))
 }
 
 @Composable

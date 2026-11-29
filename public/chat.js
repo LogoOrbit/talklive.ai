@@ -1620,7 +1620,7 @@
       // server enforces them either way), so they can arrive late too.
       if (!window.TalkLiveNickname) {
         var n = document.createElement('script');
-        n.src = '/nickname-rules.js?v=077c943b4d';
+        n.src = '/nickname-rules.js?v=0cf3a6a606';
         n.async = true;
         document.head.appendChild(n);
       }
