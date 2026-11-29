@@ -25,6 +25,7 @@ Allow: /
 # Not public pages: owner dashboard, admin and the JSON/socket endpoints.
 Disallow: /owner
 Disallow: /admin
+Allow: /api/community
 Disallow: /api/
 Disallow: /config.js
 Disallow: /socket.io/

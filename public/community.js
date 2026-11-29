@@ -56,7 +56,7 @@
   function renderList() {
     var el = $('cmList');
     if (!state.topics.length) {
-      el.innerHTML = '<p class="cm-empty">' + (state.q ? 'No topics match that search.' : 'No topics here yet. Start the first one.') + '</p>';
+      el.innerHTML = '<p class="cm-empty">' + (state.q ? 'No topics match that search.' : 'Be the first to start a topic. The answers to the most common questions are below.') + '</p>';
       return;
     }
     el.innerHTML = state.topics.map(function (t) {
@@ -71,7 +71,8 @@
   function loadList() {
     var extra = (state.cat ? 'category=' + encodeURIComponent(state.cat) : '') + (state.q ? (state.cat ? '&' : '') + 'q=' + encodeURIComponent(state.q) : '');
     return send('GET', '/api/community?' + qs(extra)).then(function (r) {
-      if (r.status !== 200) { $('cmList').innerHTML = '<p class="cm-empty">The community could not be loaded. Please try again.</p>'; return; }
+      // Keep what the server already wrote into the page if the list cannot be fetched.
+      if (r.status !== 200) return;
       state.topics = r.body.topics || [];
       state.categories = r.body.categories || state.categories;
       state.canPost = !!r.body.canPost;
@@ -136,7 +137,7 @@
       state.replyTo = null;
       if (push) history.pushState({ t: id }, '', '/community/' + encodeURIComponent(id));
       document.title = state.topic.title + ' - TalkLive Community';
-      ['cmList', 'cmForm', 'cmSignin', 'cmAbout'].forEach(function (k) { $(k).hidden = true; });
+      ['cmList', 'cmForm', 'cmSignin', 'cmAbout', 'cmFaq'].forEach(function (k) { $(k).hidden = true; });
       document.querySelector('.cm-tools').hidden = true;
       document.querySelector('.cm-hero').hidden = true;
       $('cmTopic').hidden = false;
@@ -151,6 +152,7 @@
     $('cmTopic').hidden = true;
     $('cmList').hidden = false;
     $('cmAbout').hidden = false;
+    $('cmFaq').hidden = false;
     document.querySelector('.cm-tools').hidden = false;
     document.querySelector('.cm-hero').hidden = false;
     loadList();
@@ -251,5 +253,5 @@
     return m ? m[1] : new URLSearchParams(location.search).get('t');
   }
   var first = topicFromUrl();
-  loadList().then(function () { if (first) openTopic(first, false); });
+  loadList().then(function () { if (first) openTopic(first, false); }, function () { /* offline or blocked: the server-rendered page stays */ });
 }());

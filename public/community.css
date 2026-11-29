@@ -52,3 +52,4 @@
 @media (max-width:560px){.cm-search{flex:1 1 100%}.cm-r.sub{margin-inline-start:28px}.cm-topic-title{font-size:20px}}
 .cm-about{margin-top:28px;padding:18px 20px;border-radius:16px;background:var(--bg-2);border:1px solid rgba(127,127,127,.2)}
 .cm-about h2{margin:0 0 8px;font-size:20px}.cm-about h3{margin:14px 0 4px;font-size:15px}.cm-about p{margin:0;color:var(--muted);line-height:1.6}
+.cm-faq{margin-top:16px}.cm-faq details{border-top:1px solid rgba(127,127,127,.2);padding:10px 0}.cm-faq details:first-of-type{border-top:0}.cm-faq summary{cursor:pointer;font-weight:700;color:var(--text)}.cm-faq details p{margin-top:6px}

@@ -225,7 +225,7 @@ function createCommunity({ store, httpRateLimit, validIdentityToken, isVerifiedC
 
   function listHtml() {
     const rows = publicTopics().slice(0, 100);
-    if (!rows.length) return '<p class="cm-empty">No topics here yet. Start the first one.</p>';
+    if (!rows.length) return '<p class="cm-empty">Be the first to start a topic. The answers to the most common questions are below.</p>';
     return rows.map((t) => {
       const n = visibleReplies(t).length;
       return `<a class="cm-card cm-item" href="/community/${esc(t.id)}"><div class="cm-item-main"><p class="cm-item-title">${esc(t.title)}</p>`
@@ -268,7 +268,9 @@ function createCommunity({ store, httpRateLimit, validIdentityToken, isVerifiedC
         .replace('</head>', `<script type="application/ld+json">${ld}</script>\n</head>`)
         .replace('<section id="cmTopic" hidden></section>', `<section id="cmTopic">${topicHtml(t)}</section>`)
         .replace('<section id="cmList" aria-live="polite">', '<section id="cmList" aria-live="polite" hidden>')
-        .replace('<section id="cmAbout" class="cm-about"', '<section id="cmAbout" class="cm-about" hidden');
+        .replace('<section id="cmAbout" class="cm-about"', '<section id="cmAbout" class="cm-about" hidden')
+        .replace('<section id="cmFaq" class="cm-about cm-faq"', '<section id="cmFaq" class="cm-about cm-faq" hidden')
+        .replace(/<script type="application\/ld\+json">\{"@context":"https:\/\/schema.org","@type":"FAQPage"[\s\S]*?<\/script>\n/, '');
     } else {
       html = html.replace('<p class="cm-empty">Loading…</p>', listHtml());
     }
