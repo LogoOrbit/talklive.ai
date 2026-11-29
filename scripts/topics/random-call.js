@@ -71,6 +71,10 @@ body{font-family:"Inter",system-ui,sans-serif;background:var(--paper)}
     { q: 'Do I need to install an app?', a: 'No. TalkLive works in any modern browser on Android, iPhone, Windows, Mac and Linux. You can add it to your home screen if you want an app-like icon.' },
     { q: 'Are random calls recorded?', a: 'TalkLive does not record or store call audio. The other participant could record on their own device, so avoid sharing sensitive information.' },
     { q: 'Can I choose who I call?', a: 'Not for a random call - that is the point. You can set preferences such as country, and you can call friends you have added directly.' },
+    { q: 'Can I call online for free with no sign-up?', a: 'Yes. Open TalkLive, tap Place a random call and allow the microphone. There is no account, no email and no phone number to give. An account is optional, for keeping friends.' },
+    { q: 'Is a random call anonymous?', a: 'Yes. The other person sees only the display name and animal you pick, never your number, email or location beyond the country. Either of you can hang up, skip or report at any time.' },
+    { q: 'Can I call a random phone number for free?', a: 'TalkLive does not dial phone numbers. It connects you to another adult who is online on TalkLive right now, which is safer: nobody is called who did not ask to be, and no number is shown to anyone.' },
+    { q: 'How long can a random call last?', a: 'As long as you both want. There is no time limit and no per-minute charge; tap Next for someone new or hang up to stop.' },
   ],
   body: (c) => `<main id="story">
 <section class="rc-hero">

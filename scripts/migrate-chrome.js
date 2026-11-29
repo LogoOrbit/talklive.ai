@@ -17,7 +17,7 @@ const { footerRow, EMAIL } = require('./data/social');
 
 const publicDir = path.join(__dirname, '..', 'public');
 const skipPages = new Set(['offline.html']);
-const CSS_LINK = '<link rel="stylesheet" href="/site-chrome.css?v=3bb54b4dde" />';
+const CSS_LINK = '<link rel="stylesheet" href="/site-chrome.css?v=bdf16dcf4a" />';
 
 const MAIN = [
   ['/', 'Home', ''],

@@ -1,12 +1,12 @@
 {
   "/": {
-    "hash": "f5e945022f833b52",
-    "date": "2026-11-23",
+    "hash": "9b491af8c6d9b069",
+    "date": "2026-11-29",
     "v": 3
   },
   "/about": {
-    "hash": "3e48a37902d5db56",
-    "date": "2026-11-22",
+    "hash": "3f1ddcb433a09af8",
+    "date": "2026-11-29",
     "v": 3
   },
   "/anonymous-chat": {
@@ -139,14 +139,19 @@
     "date": "2026-11-22",
     "v": 3
   },
+  "/community": {
+    "hash": "b354090c203aca3a",
+    "date": "2026-11-29",
+    "v": 3
+  },
   "/community-guidelines": {
-    "hash": "8d0d34c0ad42c76b",
-    "date": "2026-11-22",
+    "hash": "312f4d3cd5d79600",
+    "date": "2026-11-29",
     "v": 3
   },
   "/contact": {
-    "hash": "754d060cb1338928",
-    "date": "2026-11-22",
+    "hash": "a6c8af31c554ddd8",
+    "date": "2026-11-29",
     "v": 3
   },
   "/countries/afghanistan": {
@@ -335,8 +340,8 @@
     "v": 3
   },
   "/delete-account": {
-    "hash": "f23a7cf849bc3e39",
-    "date": "2026-11-22",
+    "hash": "c5a2505459271134",
+    "date": "2026-11-29",
     "v": 3
   },
   "/emerald-chat-alternative": {
@@ -420,8 +425,8 @@
     "v": 3
   },
   "/news": {
-    "hash": "af1f055564241e4f",
-    "date": "2026-11-23",
+    "hash": "31b1f4e3597c5bb8",
+    "date": "2026-11-29",
     "v": 3
   },
   "/omegle-alternative": {
@@ -440,13 +445,13 @@
     "v": 3
   },
   "/pricing": {
-    "hash": "ec6ba5b211c64928",
-    "date": "2026-11-23",
+    "hash": "1ca2a6931750ccb5",
+    "date": "2026-11-29",
     "v": 3
   },
   "/privacy": {
-    "hash": "e11624589de9a0ad",
-    "date": "2026-11-22",
+    "hash": "1b8c8482af2c0069",
+    "date": "2026-11-29",
     "v": 3
   },
   "/pt/": {
@@ -455,8 +460,8 @@
     "v": 3
   },
   "/random-call": {
-    "hash": "93cc885850d1a731",
-    "date": "2026-11-22",
+    "hash": "e21e33c195adf819",
+    "date": "2026-11-29",
     "v": 3
   },
   "/random-text-chat": {
@@ -470,8 +475,8 @@
     "v": 3
   },
   "/refund": {
-    "hash": "882c40e2d32604e3",
-    "date": "2026-11-22",
+    "hash": "296ab0b2706b4f54",
+    "date": "2026-11-29",
     "v": 3
   },
   "/regions/africa": {
@@ -530,8 +535,8 @@
     "v": 3
   },
   "/terms": {
-    "hash": "f439e263cf42bc9c",
-    "date": "2026-11-22",
+    "hash": "ffb553a9cfb91def",
+    "date": "2026-11-29",
     "v": 3
   },
   "/tr/": {
@@ -550,8 +555,8 @@
     "v": 3
   },
   "/what-is-talklive": {
-    "hash": "6aaf3351d6d93333",
-    "date": "2026-11-22",
+    "hash": "9605788bf4fca456",
+    "date": "2026-11-29",
     "v": 3
   },
   "/zh/": {

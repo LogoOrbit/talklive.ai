@@ -22,6 +22,9 @@ header nav.tl-hnav a.nav-cta, header nav.tl-hnav a.c-bar-talk { opacity: 1; marg
   header nav.tl-hnav::-webkit-scrollbar { display: none; }
   header nav.tl-hnav { gap: 0; }
   header nav.tl-hnav a { padding: 6px 7px; font-size: 13px; }
+  /* Some page templates hid nav items on phones by position; every link shows, on a row of its own. */
+  header nav.tl-hnav a { display: inline-block !important; }
+  .c-bar nav.tl-hnav, .j-mast nav.tl-hnav { flex: 1 1 100%; order: 3; justify-content: flex-start; flex-wrap: nowrap !important; }
   .page-header, .c-bar, .j-mast, .policy-page-header { flex-wrap: wrap; row-gap: 6px; }
 }
 

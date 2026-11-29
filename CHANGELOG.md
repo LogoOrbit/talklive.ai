@@ -9,8 +9,8 @@
 - **Chat translation** (`server/translate.js`, `public/translate.js`,
   `android-native/.../chat/Translator.kt`): every incoming message gets
   "Translate to <device language>", plus an auto-translate switch, in the text
-  chat, in-call chat and friend chats (web and Android). Claude
-  (`TRANSLATE_MODEL`, default `claude-haiku-5-5`) with a public fallback.
+  chat, in-call chat and friend chats (web and Android),
+  via Google's free public translate endpoint (no key, no cost).
 - **Comment threads**: anyone verified can reply to a comment; replies sit under
   it and start with "@Name" (owner replies too). Web, Android and dashboard.
 - **Delete for me** on any message (web and Android): gone from your copy for
