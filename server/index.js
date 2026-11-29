@@ -678,7 +678,7 @@ app.post('/subscribe', httpRateLimit('subscribe', 5, 10 * 60000), express.json({
   }
   // "Notify me" sign-ups are waiting for one launch; say so, so the email
   // they get makes sense.
-  const launch = /^notify:/.test(source) ? ({ 'notify:shop': 'TalkLive match passes', 'notify:plus': 'TalkLive Plus' }[source] || 'TalkLive Premium') : '';
+  const launch = /^notify:/.test(source) ? ({ 'notify:shop': 'TalkLive match passes', 'notify:plus': 'TalkLive Plus', 'notify:app': 'the TalkLive Android app' }[source] || 'TalkLive Premium') : '';
   if (launch) {
     const sentLaunch = await mail.sendMail({
       to: email,
