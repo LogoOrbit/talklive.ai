@@ -300,6 +300,10 @@ function defaults() {
     subscriberSent: {},
     // Community forum threads (server/community.js).
     community: [],
+    // Premium bundles (server/bundles.js).
+    bundleOwners: {},
+    bundleEquipped: {},
+    bundleGrants: {},
     // "Who liked you": clientId (the one hearted) -> [{ from, username,
     // country, at }], newest first, at most LIKES_MAX and LIKES_TTL_MS old.
     likes: {},
@@ -398,6 +402,9 @@ function applyParsed(parsed) {
   data.subscriberCampaigns = Array.isArray(parsed.subscriberCampaigns) ? parsed.subscriberCampaigns : [];
   data.subscriberSent = parsed.subscriberSent && typeof parsed.subscriberSent === 'object' ? parsed.subscriberSent : {};
   data.community = Array.isArray(parsed.community) ? parsed.community : [];
+  data.bundleOwners = parsed.bundleOwners && typeof parsed.bundleOwners === 'object' ? parsed.bundleOwners : {};
+  data.bundleEquipped = parsed.bundleEquipped && typeof parsed.bundleEquipped === 'object' ? parsed.bundleEquipped : {};
+  data.bundleGrants = parsed.bundleGrants && typeof parsed.bundleGrants === 'object' ? parsed.bundleGrants : {};
   for (const [id, c] of Object.entries(data.contactConsent)) {
     if (!c || c.on !== true) delete data.contactConsent[id];
   }

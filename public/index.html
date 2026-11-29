@@ -150,7 +150,7 @@ if (/^\/(login|signup)\/?$/.test(location.pathname)) document.documentElement.cl
 <link rel="manifest" href="/site.webmanifest" />
 <!-- Mobile app only (mobile/): load the native bridge. A no-op in browsers, which never download it. -->
 <script>if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){var s=document.createElement('script');s.src='/native.js?v=7985935f24';s.async=false;document.head.appendChild(s);}</script>
-<script defer src="/pwa.js?v=1ec3b6b46d"></script>
+<script defer src="/pwa.js?v=6caf146da7"></script>
 <link rel="preconnect" href="https://flagcdn.com" crossorigin />
 <link rel="dns-prefetch" href="https://flagcdn.com" />
 
@@ -959,6 +959,13 @@ if (/^\/(login|signup)\/?$/.test(location.pathname)) document.documentElement.cl
           <span data-i18n="myProfile">My profile</span>
         </button>
 
+        <a class="tl-drawer-item" href="/bundles">
+          <span class="tl-drawer-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg>
+          </span>
+          <span data-i18n="navBundles">Bundles</span>
+        </a>
+
         <button type="button" class="tl-drawer-item" data-opens="appSettingsBtn">
           <span class="tl-drawer-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1050,6 +1057,13 @@ if (/^\/(login|signup)\/?$/.test(location.pathname)) document.documentElement.cl
             </span>
             <span class="tl-nav-label" data-i18n="myProfile">My profile</span>
           </button>
+
+          <a href="/bundles" class="tl-nav-item tl-nav-item-desk" style="text-decoration:none">
+            <span class="tl-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg>
+            </span>
+            <span class="tl-nav-label" data-i18n="navBundles">Bundles</span>
+          </a>
 
           <button id="appSettingsBtn" class="tl-nav-item tl-nav-item-desk" data-i18n-title="settings" data-i18n-aria="menuAria" title="Settings" aria-label="Open settings menu">
             <span class="tl-nav-icon" aria-hidden="true">
@@ -2454,7 +2468,7 @@ if (/^\/(login|signup)\/?$/.test(location.pathname)) document.documentElement.cl
        browser finish parsing and paint the page first. -->
   <script defer src="/vendor/socket.io.min.js?v=7bcff1b4f1"></script>
   <script defer src="countries.js?v=30bcd7f146"></script>
-  <script defer src="i18n.js?v=e620f65f64"></script>
+  <script defer src="i18n.js?v=5aa46afeae"></script>
   <script defer src="chat-time.js?v=9d4e50bcf7"></script>
   <script defer src="avatar-motion.js?v=88c4d2f1d3"></script>
   <script defer src="premium-avatars.js?v=adc83e0e60"></script>
@@ -2470,7 +2484,7 @@ if (/^\/(login|signup)\/?$/.test(location.pathname)) document.documentElement.cl
   <script defer src="games.js?v=d76c500018"></script>
   <script defer src="nickname-rules.js?v=0cf3a6a606"></script>
   <script defer src="social-links.js?v=a4e5c724ac"></script>
-  <script defer src="app.js?v=6e8e6c468e"></script>
+  <script defer src="app.js?v=67e6956fa0"></script>
 
 <!-- Analytics tag, deliberately last: they are async, so their position
      does not change whether they run, only when they start competing with the

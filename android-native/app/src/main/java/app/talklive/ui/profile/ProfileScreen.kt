@@ -68,6 +68,7 @@ import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -267,6 +268,7 @@ fun ProfileScreen(
                     SettingRow(Icons.Rounded.SupportAgent, stringResource(R.string.settings_help), null) { page = ProfilePage.Help }
                     SettingRow(Icons.Rounded.Feedback, stringResource(R.string.news_title), null) { youSheet = "news" }
                     SettingRow(Icons.Rounded.CardGiftcard, stringResource(R.string.invite_title), null) { youSheet = "invite" }
+                    SettingRow(Icons.Rounded.AutoAwesome, stringResource(R.string.bundles_title), stringResource(R.string.bundles_row)) { youSheet = "bundles" }
                     SettingRow(Icons.Rounded.Info, stringResource(R.string.about_title), stringResource(R.string.about_row)) { youSheet = "about" }
                 }
             }
@@ -459,6 +461,10 @@ fun ProfileScreen(
                     onDismissRequest = { youSheet = null },
                     properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
                 ) { app.talklive.ui.components.SlideInPage { app.talklive.ui.posts.NewsScreen(hiltViewModel(), onBack = { youSheet = null }) } }
+                "bundles" -> androidx.compose.ui.window.Dialog(
+                    onDismissRequest = { youSheet = null },
+                    properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+                ) { app.talklive.ui.components.SlideInPage { app.talklive.ui.bundles.BundlesScreen(onBack = { youSheet = null }) } }
                 "about" -> androidx.compose.ui.window.Dialog(
                     onDismissRequest = { youSheet = null },
                     properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -671,6 +677,7 @@ private fun settingColor(icon: ImageVector): androidx.compose.ui.graphics.Color 
         Icons.Rounded.PrivacyTip -> androidx.compose.ui.graphics.Color(0xFF0EA5E9)
         Icons.Rounded.Gavel -> androidx.compose.ui.graphics.Color(0xFF64748B)
         Icons.Rounded.Info -> androidx.compose.ui.graphics.Color(0xFF2A6FE8)
+        Icons.Rounded.AutoAwesome -> androidx.compose.ui.graphics.Color(0xFFA855F7)
         else -> androidx.compose.ui.graphics.Color(0xFF2A6FE8)
     }
 }

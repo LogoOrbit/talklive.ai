@@ -1030,6 +1030,9 @@ private fun MainScreen(vm: TalkViewModel, onSignIn: () -> Unit) {
         contentAlignment = androidx.compose.ui.Alignment.TopCenter,
     ) { app.talklive.ui.call.MiniNote(miniNote) }
 
+    // Premium bundles: the connection effect when a call or chat connects, for both people.
+    app.talklive.ui.bundles.BundleConnectionHost(state.phase)
+
     // This account is open on another device and this phone stepped aside.
     val elsewhere by vm.elsewhere.collectAsStateWithLifecycle()
     if (elsewhere) androidx.compose.foundation.layout.Box(

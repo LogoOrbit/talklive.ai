@@ -916,6 +916,8 @@ const I18N_STRINGS = Object.assign(window.I18N_STRINGS || {}, {
     "pageContact": "Contact",
     "pageTerms": "Terms",
     "pagePricing": "Pricing",
+    "navBundles": "Bundles",
+    "bundleLabel": "Premium bundle",
     "getAppTitle": "Get the app",
     "getAppSub": "Calls, friends and Plus on Android.",
     "getAppB1": "Calls keep going with the screen off",
