@@ -60,7 +60,7 @@
       return;
     }
     el.innerHTML = state.topics.map(function (t) {
-      return '<a class="cm-card cm-item" href="/community?t=' + encodeURIComponent(t.id) + '" data-topic="' + esc(t.id) + '">' + av(t.name)
+      return '<a class="cm-card cm-item" href="/community/' + encodeURIComponent(t.id) + '" data-topic="' + esc(t.id) + '">' + av(t.name)
         + '<div class="cm-item-main"><p class="cm-item-title">' + (t.pinned ? '📌 ' : '') + esc(t.title) + '</p>'
         + '<p class="cm-item-ex">' + esc(t.excerpt) + '</p>'
         + '<div class="cm-meta">' + tag(t.category) + (t.solved ? '<span class="cm-tag cm-tag-solved">Solved</span>' : '') + (t.adminReplied ? '<span class="cm-tag cm-tag-team">Team replied</span>' : '')
@@ -134,9 +134,9 @@
       state.topic = r.body.topic;
       state.canPost = !!r.body.canPost;
       state.replyTo = null;
-      if (push) history.pushState({ t: id }, '', '/community?t=' + encodeURIComponent(id));
+      if (push) history.pushState({ t: id }, '', '/community/' + encodeURIComponent(id));
       document.title = state.topic.title + ' - TalkLive Community';
-      ['cmList', 'cmForm', 'cmSignin'].forEach(function (k) { $(k).hidden = true; });
+      ['cmList', 'cmForm', 'cmSignin', 'cmAbout'].forEach(function (k) { $(k).hidden = true; });
       document.querySelector('.cm-tools').hidden = true;
       document.querySelector('.cm-hero').hidden = true;
       $('cmTopic').hidden = false;
@@ -150,6 +150,7 @@
     document.title = 'TalkLive Community - Help, Ideas and Bug Reports';
     $('cmTopic').hidden = true;
     $('cmList').hidden = false;
+    $('cmAbout').hidden = false;
     document.querySelector('.cm-tools').hidden = false;
     document.querySelector('.cm-hero').hidden = false;
     loadList();
@@ -241,10 +242,14 @@
     }, function () { btn.disabled = false; });
   });
   window.addEventListener('popstate', function () {
-    var id = new URLSearchParams(location.search).get('t');
+    var id = topicFromUrl();
     if (id) openTopic(id, false); else showList(false);
   });
 
-  var first = new URLSearchParams(location.search).get('t');
+  function topicFromUrl() {
+    var m = /^\/community\/([A-Za-z0-9_-]+)/.exec(location.pathname);
+    return m ? m[1] : new URLSearchParams(location.search).get('t');
+  }
+  var first = topicFromUrl();
   loadList().then(function () { if (first) openTopic(first, false); });
 }());

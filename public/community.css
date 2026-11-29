@@ -50,3 +50,5 @@
 .cm-replying button{background:none;border:0;color:var(--muted);font-size:17px;cursor:pointer;line-height:1}
 .cm-rules{color:var(--muted);font-size:13px;margin-top:24px}
 @media (max-width:560px){.cm-search{flex:1 1 100%}.cm-r.sub{margin-inline-start:28px}.cm-topic-title{font-size:20px}}
+.cm-about{margin-top:28px;padding:18px 20px;border-radius:16px;background:var(--bg-2);border:1px solid rgba(127,127,127,.2)}
+.cm-about h2{margin:0 0 8px;font-size:20px}.cm-about h3{margin:14px 0 4px;font-size:15px}.cm-about p{margin:0;color:var(--muted);line-height:1.6}

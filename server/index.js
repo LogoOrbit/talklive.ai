@@ -644,6 +644,9 @@ app.use('/api/posts', posts.router);
 // Community forum: same identity, verification and text checks as post comments.
 const community = require('./community').createCommunity(postDeps);
 app.use('/api/community', community.router);
+// The forum's pages carry their topics in the HTML so search engines can read them.
+app.get(['/community', '/community/:id'], community.page);
+app.get('/sitemap-community.xml', community.sitemap);
 // Chat translation for the website and the app (server/translate.js).
 app.use('/api/translate', require('./translate').createTranslate({ httpRateLimit, validIdentityToken }).router);
 // Photos uploaded with posts and news from the dashboard.

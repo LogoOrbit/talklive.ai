@@ -133,6 +133,13 @@ const id = (st) => ({ clientId: st.clientId, identityToken: st.token });
     const searched = await api('/api/community?q=chrome');
     ok('search finds it', (searched.body.topics || []).length === 1);
 
+    // Search engines get the topics in the HTML itself (the API is off limits to them).
+    const pageHtml = await (await fetch(`${BASE}/community`)).text();
+    ok('the community page lists topics in its HTML', pageHtml.includes('No sound on Chrome') && pageHtml.includes(`/community/${tid}`), pageHtml.slice(0, 80));
+    const topicHtml = await (await fetch(`${BASE}/community/${tid}`)).text();
+    ok('a topic has its own crawlable page with replies', topicHtml.includes('Check permissions') && topicHtml.includes(`canonical" href="https://talklive.app/community/${tid}"`) && topicHtml.includes('DiscussionForumPosting'));
+    ok('an unknown topic page is a 404', (await fetch(`${BASE}/community/tnope`)).status === 404);
+
     // --- Owner dashboard -----------------------------------------------------------
     const setup = await (await fetch(BASE + '/owner/api/setup', { method: 'POST', headers: json, body: JSON.stringify({ password: 'correct horse battery', setupToken: 'tok' }) })).json();
     const conf = await fetch(BASE + '/owner/api/setup-confirm', { method: 'POST', headers: json, body: JSON.stringify({ code: totp.totpCode(setup.secret), setupToken: 'tok' }) });
@@ -145,6 +152,7 @@ const id = (st) => ({ clientId: st.clientId, identityToken: st.token });
     ok('the answer shows as Admin', pub.body.topic.replies.some((r) => r.admin && r.name === 'TalkLive' && r.replyTo === rid), pub.body);
     await api(`/owner/api/community/${tid}/hide`, { method: 'POST', headers: owner, body: JSON.stringify({ on: true }) });
     ok('a hidden topic is gone from the public', (await api(`/api/community/${tid}`)).code === 404);
+    ok('...and its page is a 404 too', (await fetch(`${BASE}/community/${tid}`)).status === 404);
 
     // Subscribers: sign-up (dev prints the link), confirm, list, unsubscribe.
     const sub = await api('/subscribe', { method: 'POST', body: JSON.stringify({ email: 'fan@example.com', source: 'notify:plus' }) });

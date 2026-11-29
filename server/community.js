@@ -214,7 +214,75 @@ function createCommunity({ store, httpRateLimit, validIdentityToken, isVerifiedC
     });
   }
 
-  return { router, mountOwner };
+  // --- Server-rendered pages (what search engines read) ------------------------
+  // The page's script fills itself in from /api/community, which robots.txt
+  // keeps crawlers out of, so the topics are also written into the HTML here,
+  // each on its own URL: /community and /community/<id>.
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SITE = `https://${process.env.CANONICAL_HOST || 'talklive.app'}`;
+  const ago = (ts) => new Date(Number(ts)).toISOString().slice(0, 10);
+  const publicTopics = () => list().filter((t) => !t.hidden).sort(order);
+
+  function listHtml() {
+    const rows = publicTopics().slice(0, 100);
+    if (!rows.length) return '<p class="cm-empty">No topics here yet. Start the first one.</p>';
+    return rows.map((t) => {
+      const n = visibleReplies(t).length;
+      return `<a class="cm-card cm-item" href="/community/${esc(t.id)}"><div class="cm-item-main"><p class="cm-item-title">${esc(t.title)}</p>`
+        + `<p class="cm-item-ex">${esc(String(t.body || '').slice(0, 180))}</p>`
+        + `<div class="cm-meta"><span class="cm-tag cm-tag-${esc(t.category)}">${esc(CATEGORIES[t.category] || t.category)}</span>${t.solved ? '<span class="cm-tag cm-tag-solved">Solved</span>' : ''}`
+        + `<span>${esc(t.name || 'Someone')} · ${ago(t.lastAt || t.ts)}</span><span class="cm-count">${n} ${n === 1 ? 'reply' : 'replies'}</span></div></div></a>`;
+    }).join('');
+  }
+  function topicHtml(t) {
+    const reps = visibleReplies(t).map((r) => {
+      const who = r.admin ? 'TalkLive' : (r.name || 'Someone');
+      const at = r.replyTo ? `<span class="cm-at">@${esc(r.replyToName || 'someone')}</span> ` : '';
+      const text = r.replyTo && String(r.text).startsWith('@' + (r.replyToName || '')) ? String(r.text).slice(1 + (r.replyToName || '').length).replace(/^[\s,:]+/, '') : r.text;
+      return `<div class="cm-r"><div class="cm-r-body"><div class="cm-r-head"><b>${esc(who)}</b>${r.admin ? '<span class="cm-tag cm-tag-team">Admin</span>' : ''}<span class="cm-meta">${ago(r.ts)}</span></div><div class="cm-r-text">${at}${esc(text)}</div></div></div>`;
+    }).join('');
+    return `<a class="cm-back" href="/community" style="text-decoration:none;display:inline-block">&larr; All topics</a><article class="cm-card"><div class="cm-meta"><span class="cm-tag cm-tag-${esc(t.category)}">${esc(CATEGORIES[t.category] || t.category)}</span>${t.solved ? '<span class="cm-tag cm-tag-solved">Solved</span>' : ''}</div>`
+      + `<h2 class="cm-topic-title">${esc(t.title)}</h2><div class="cm-meta"><b>${esc(t.name || 'Someone')}</b><span>${ago(t.ts)}</span></div><p class="cm-body">${esc(t.body)}</p>`
+      + `<div class="cm-replies">${reps || '<p class="cm-meta">No replies yet.</p>'}</div></article>`;
+  }
+
+  // Both pages are the static community.html with the content written in.
+  function page(req, res) {
+    const fs = require('fs');
+    const path = require('path');
+    let html;
+    try { html = fs.readFileSync(path.join(__dirname, '..', 'public', 'community.html'), 'utf8'); } catch (_) { return res.status(500).end(); }
+    const id = req.params.id;
+    const t = id ? find(id) : null;
+    if (id && (!t || t.hidden)) { res.status(404); res.setHeader('X-Robots-Tag', 'noindex'); return res.type('html').send(html.replace('<p class="cm-empty">Loading…</p>', '<p class="cm-empty">This topic is not available. <a href="/community">See all topics</a></p>')); }
+    if (t) {
+      const title = `${t.title} - TalkLive Community`;
+      const desc = String(t.body || '').replace(/\s+/g, ' ').slice(0, 155);
+      const url = `${SITE}/community/${t.id}`;
+      const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'DiscussionForumPosting', headline: t.title, text: String(t.body || '').slice(0, 500), datePublished: ago(t.ts), url, author: { '@type': 'Person', name: t.name || 'TalkLive user' }, commentCount: visibleReplies(t).length, interactionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/CommentAction', userInteractionCount: visibleReplies(t).length } }).replace(/</g, '\\u003c');
+      html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+        .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(desc)}"`)
+        .replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url}"`)
+        .replace(/<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${esc(title)}"`)
+        .replace(/<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${url}"`)
+        .replace('</head>', `<script type="application/ld+json">${ld}</script>\n</head>`)
+        .replace('<section id="cmTopic" hidden></section>', `<section id="cmTopic">${topicHtml(t)}</section>`)
+        .replace('<section id="cmList" aria-live="polite">', '<section id="cmList" aria-live="polite" hidden>')
+        .replace('<section id="cmAbout" class="cm-about"', '<section id="cmAbout" class="cm-about" hidden');
+    } else {
+      html = html.replace('<p class="cm-empty">Loading…</p>', listHtml());
+    }
+    res.setHeader('Cache-Control', 'no-cache');
+    res.type('html').send(html);
+  }
+  router.pageHandler = page;
+
+  function sitemap(req, res) {
+    const rows = publicTopics().map((t) => `  <url><loc>${SITE}/community/${esc(t.id)}</loc><lastmod>${ago(t.lastAt || t.ts)}</lastmod></url>`).join('\n');
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</urlset>\n`);
+  }
+
+  return { router, mountOwner, page, sitemap };
 }
 
 module.exports = { createCommunity, CATEGORIES };
