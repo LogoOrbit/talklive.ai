@@ -3659,3 +3659,20 @@ button.tl-filter-summary:focus-visible { outline: 2px solid var(--accent-2); out
 .avatar-option.tl-special-face.is-locked .avatar-animal { filter: grayscale(0.85) brightness(0.8); }
 .animal-option.tl-special-face::after,
 .avatar-option.tl-special-face::after { content: attr(data-lock); position: absolute; top: 4px; right: 6px; font-size: 12px; }
+
+/* Site pages in the phone drawer and under the desktop rail (the top bar
+   carries them from 1240px, so the rail copy steps aside there). */
+.tl-drawer-pages, .tl-rail-pages {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  padding: var(--tl-s3) 0 0; margin-top: var(--tl-s3); border-top: 1px solid var(--tl-line);
+}
+.tl-drawer-pages a, .tl-rail-pages a {
+  padding: 8px 6px; border-radius: 10px; text-align: center; text-decoration: none;
+  color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tl-drawer-pages a:hover, .tl-rail-pages a:hover, .tl-drawer-pages a:focus-visible, .tl-rail-pages a:focus-visible {
+  color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.tl-rail-pages { display: none; }
+@media (min-width: 861px) and (max-width: 1239px) { .tl-rail-pages { display: grid; } }
+@media (max-width: 860px) { .tl-rail-pages { display: none !important; } }

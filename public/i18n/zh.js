@@ -1,6 +1,11 @@
 // TalkLive translations: zh. Loaded on demand (and preloaded from the page
 // <head>), so it may run before i18n.js - hence the guard on I18N_STRINGS.
 (window.I18N_STRINGS = window.I18N_STRINGS || {})["zh"] = {
+  "pageAbout": "关于",
+  "pagePrivacy": "隐私",
+  "pageContact": "联系",
+  "pageTerms": "条款",
+  "pagePricing": "价格",
   "hcH2": "TalkLive 速览：它是什么、要花多少钱、如何保持安全",
   "hcWhatH": "TalkLive 是什么？",
   "hcWhatP": "TalkLive 是一种免费方式，让你直接在浏览器里用语音或文字和随机的人聊天。点击“说话”开始实时语音通话，点击“聊天”进行文字对话。没有视频，也不需要账号。",

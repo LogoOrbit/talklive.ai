@@ -37,10 +37,10 @@
 <link rel="stylesheet" href="/chat.css?v=fc6e8be00d" />
 <link rel="stylesheet" href="/chat-extras.css?v=6cab0fb1cc" />
 <link rel="stylesheet" href="/games.css?v=04487910cb" />
-<link rel="stylesheet" href="/ui.css?v=be84d4623e" />
+<link rel="stylesheet" href="/ui.css?v=cfbd47abf7" />
 <!-- The top bar, shared with / and /call: one button language, one radius,
      one focus ring on every screen of the product. -->
-<link rel="stylesheet" href="/nav.css?v=5b17399adb" />
+<link rel="stylesheet" href="/nav.css?v=d40dfbba81" />
 <style>
   .skip-link {
     position: fixed;
@@ -179,6 +179,8 @@
       </div>
 
       <div class="nav-actions">
+        <!-- The site pages, on wide screens; phones find them in the menu. -->
+        <nav class="nav-pages" aria-label="Site"><a href="/" class="nav-page" data-i18n="navHome">Home</a><a href="/about" class="nav-page" data-i18n="pageAbout">About</a><a href="/privacy" class="nav-page" data-i18n="pagePrivacy">Privacy</a><a href="/contact" class="nav-page" data-i18n="pageContact">Contact</a><a href="/terms" class="nav-page" data-i18n="pageTerms">Terms</a><a href="/pricing" class="nav-page" data-i18n="pagePricing">Pricing</a></nav>
         <button type="button" id="chatSettingsBtn" class="nav-btn nav-btn-soft is-icon settings-btn" data-i18n-title="settings" data-i18n-aria="settings" aria-label="Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3.2"/>
@@ -202,6 +204,8 @@
             <span id="moreDot" class="nav-dot hidden" aria-hidden="true"></span>
           </button>
           <div id="topMenu" class="nav-menu hidden" role="menu" aria-labelledby="moreBtn">
+            <nav class="nav-menu-pages" aria-label="Site"><a href="/" class="" data-i18n="navHome">Home</a><a href="/about" class="" data-i18n="pageAbout">About</a><a href="/privacy" class="" data-i18n="pagePrivacy">Privacy</a><a href="/contact" class="" data-i18n="pageContact">Contact</a><a href="/terms" class="" data-i18n="pageTerms">Terms</a><a href="/pricing" class="" data-i18n="pagePricing">Pricing</a></nav>
+            <div class="nav-menu-sep nav-menu-pages-sep" role="separator"></div>
             <!-- Auto-connect on/off. Short label; the full meaning lives in the
                  tooltip and in the chat message shown when it is toggled. -->
             <button type="button" id="autoBtn" class="nav-menu-item nav-menu-switch" role="menuitemcheckbox" aria-checked="false" data-i18n-title="chatAutoHint" title="Auto-connect me to a new person when a chat ends">
@@ -791,7 +795,7 @@
   <script defer src="/config.js"></script>
   <script defer src="/vendor/socket.io.min.js?v=7bcff1b4f1"></script>
   <script defer src="/countries.js?v=30bcd7f146"></script>
-  <script defer src="/i18n.js?v=834e79b282"></script>
+  <script defer src="/i18n.js?v=e620f65f64"></script>
   <script defer src="/chat-time.js?v=9d4e50bcf7"></script>
   <script defer src="/avatar-motion.js?v=88c4d2f1d3"></script>
   <script defer src="/premium-avatars.js?v=adc83e0e60"></script>

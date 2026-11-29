@@ -1,6 +1,11 @@
 // TalkLive translations: ar. Loaded on demand (and preloaded from the page
 // <head>), so it may run before i18n.js - hence the guard on I18N_STRINGS.
 (window.I18N_STRINGS = window.I18N_STRINGS || {})["ar"] = {
+  "pageAbout": "حول",
+  "pagePrivacy": "الخصوصية",
+  "pageContact": "اتصل بنا",
+  "pageTerms": "الشروط",
+  "pagePricing": "الأسعار",
   "hcH2": "TalkLive باختصار: ما هو وكم يكلّف وكيف تبقى آمنًا",
   "hcWhatH": "ما هو TalkLive؟",
   "hcWhatP": "TalkLive طريقة مجانية للتحدث مع شخص عشوائي بالصوت أو النص مباشرة في متصفحك. اضغط تحدّث لمكالمة صوتية مباشرة أو دردشة لمحادثة نصية. لا يوجد فيديو ولا تحتاج إلى حساب.",

@@ -1,6 +1,11 @@
 // TalkLive translations: it. Loaded on demand (and preloaded from the page
 // <head>), so it may run before i18n.js - hence the guard on I18N_STRINGS.
 (window.I18N_STRINGS = window.I18N_STRINGS || {})["it"] = {
+  "pageAbout": "Chi siamo",
+  "pagePrivacy": "Privacy",
+  "pageContact": "Contatti",
+  "pageTerms": "Termini",
+  "pagePricing": "Prezzi",
   "hcH2": "TalkLive in breve: cos'è, quanto costa, come restare al sicuro",
   "hcWhatH": "Che cos'è TalkLive?",
   "hcWhatP": "TalkLive è un modo gratuito per parlare con una persona a caso a voce o per iscritto, direttamente nel browser. Tocca Parla per una chiamata vocale dal vivo o Chatta per una conversazione di testo. Non c'è video e non serve un account.",

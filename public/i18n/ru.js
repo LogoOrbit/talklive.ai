@@ -1,6 +1,11 @@
 // TalkLive translations: ru. Loaded on demand (and preloaded from the page
 // <head>), so it may run before i18n.js - hence the guard on I18N_STRINGS.
 (window.I18N_STRINGS = window.I18N_STRINGS || {})["ru"] = {
+  "pageAbout": "О нас",
+  "pagePrivacy": "Конфиденциальность",
+  "pageContact": "Контакты",
+  "pageTerms": "Условия",
+  "pagePricing": "Цены",
   "hcH2": "TalkLive коротко: что это, сколько стоит и как оставаться в безопасности",
   "hcWhatH": "Что такое TalkLive?",
   "hcWhatP": "TalkLive - бесплатный способ поговорить со случайным человеком голосом или текстом прямо в браузере. Нажмите Говорить для голосового звонка или Чат для переписки. Видео нет, аккаунт не нужен.",

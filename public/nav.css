@@ -883,3 +883,27 @@ html.perf-lite .nav-btn-primary { box-shadow: none; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
 }
 .tl-site-toast[hidden] { display: none; }
+
+/* --- Site pages (Home, About, Privacy, Contact, Terms, Pricing) ------------
+   Plain text links at the start of the right-hand group on wide screens.
+   Narrower screens have them in the left rail (index), the phone drawer and
+   the /chat More menu instead, so the bar never crowds. */
+.nav-pages { display: none; align-items: center; gap: 2px; margin-inline-end: 6px; }
+.nav-pages .nav-page {
+  padding: 7px 10px; border-radius: var(--nav-radius);
+  color: var(--muted); font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: color .15s ease, background .15s ease;
+}
+.nav-pages .nav-page:hover, .nav-pages .nav-page:focus-visible { color: var(--text); background: var(--nav-surface); }
+@media (min-width: 1240px) {
+  .nav-pages { display: flex; }
+  .nav-search { max-width: 360px; }
+}
+
+/* /chat More menu: the pages as a compact two-column grid on top. */
+.nav-menu-pages { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 4px; }
+.nav-menu-pages a {
+  padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600;
+}
+.nav-menu-pages a:hover, .nav-menu-pages a:focus-visible { background: var(--nav-surface, rgba(127,127,127,.12)); }
+@media (min-width: 1240px) { .nav-menu-pages, .nav-menu-pages-sep { display: none; } }

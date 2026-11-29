@@ -1,6 +1,11 @@
 // TalkLive translations: fa. Loaded on demand (and preloaded from the page
 // <head>), so it may run before i18n.js - hence the guard on I18N_STRINGS.
 (window.I18N_STRINGS = window.I18N_STRINGS || {})["fa"] = {
+  "pageAbout": "درباره",
+  "pagePrivacy": "حریم خصوصی",
+  "pageContact": "تماس",
+  "pageTerms": "شرایط",
+  "pagePricing": "قیمت‌ها",
   "hcH2": "TalkLive در یک نگاه: چیست، چقدر هزینه دارد، چطور امن بمانید",
   "hcWhatH": "TalkLive چیست؟",
   "hcWhatP": "TalkLive راهی رایگان برای صحبت با یک فرد تصادفی با صدا یا متن، مستقیم در مرورگر شماست. برای تماس صوتی زنده روی صحبت و برای گفتگوی متنی روی چت بزنید. ویدیو ندارد و نیازی به حساب نیست.",

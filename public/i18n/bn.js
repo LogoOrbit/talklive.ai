@@ -1,6 +1,11 @@
 // TalkLive translations: bn. Loaded on demand (and preloaded from the page
 // <head>), so it may run before i18n.js - hence the guard on I18N_STRINGS.
 (window.I18N_STRINGS = window.I18N_STRINGS || {})["bn"] = {
+  "pageAbout": "সম্পর্কে",
+  "pagePrivacy": "গোপনীয়তা",
+  "pageContact": "যোগাযোগ",
+  "pageTerms": "শর্তাবলী",
+  "pagePricing": "মূল্য",
   "hcH2": "TalkLive এক নজরে: এটি কী, খরচ কত, কীভাবে নিরাপদ থাকবেন",
   "hcWhatH": "TalkLive কী?",
   "hcWhatP": "TalkLive হলো ব্রাউজারেই কণ্ঠ বা টেক্সটে অচেনা কারও সঙ্গে কথা বলার বিনামূল্যের উপায়। লাইভ ভয়েস কলের জন্য কথা বলুন এবং টেক্সট কথোপকথনের জন্য চ্যাটে ট্যাপ করুন। ভিডিও নেই, অ্যাকাউন্টও লাগে না।",

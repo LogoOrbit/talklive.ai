@@ -1,6 +1,11 @@
 // TalkLive translations: ko. Loaded on demand (and preloaded from the page
 // <head>), so it may run before i18n.js - hence the guard on I18N_STRINGS.
 (window.I18N_STRINGS = window.I18N_STRINGS || {})["ko"] = {
+  "pageAbout": "소개",
+  "pagePrivacy": "개인정보",
+  "pageContact": "문의",
+  "pageTerms": "약관",
+  "pagePricing": "요금",
   "hcH2": "TalkLive 한눈에: 무엇인지, 비용은 얼마인지, 안전하게 쓰는 법",
   "hcWhatH": "TalkLive란?",
   "hcWhatP": "TalkLive는 브라우저에서 바로 낯선 사람과 음성이나 텍스트로 이야기할 수 있는 무료 서비스입니다. 실시간 음성 통화는 말하기, 텍스트 대화는 채팅을 누르세요. 영상은 없고 계정도 필요 없습니다.",

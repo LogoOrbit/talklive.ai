@@ -1,6 +1,11 @@
 // TalkLive translations: ja. Loaded on demand (and preloaded from the page
 // <head>), so it may run before i18n.js - hence the guard on I18N_STRINGS.
 (window.I18N_STRINGS = window.I18N_STRINGS || {})["ja"] = {
+  "pageAbout": "概要",
+  "pagePrivacy": "プライバシー",
+  "pageContact": "お問い合わせ",
+  "pageTerms": "利用規約",
+  "pagePricing": "料金",
   "hcH2": "TalkLive の概要：何か、料金、安全に使うには",
   "hcWhatH": "TalkLive とは？",
   "hcWhatP": "TalkLive は、ブラウザだけで見知らぬ人と音声またはテキストで話せる無料のサービスです。「話す」をタップするとライブ音声通話、「チャット」をタップするとテキストの会話が始まります。ビデオはなく、アカウントも不要です。",
