@@ -267,7 +267,6 @@ const callBackDeclineBtn = document.getElementById('callBackDeclineBtn');
 const headerAuth = document.getElementById('headerAuth');
 const headerSettingsBtn = document.getElementById('headerSettingsBtn');
 const headerLoginBtn = document.getElementById('headerLoginBtn');
-const headerSignupBtn = document.getElementById('headerSignupBtn');
 const headerAccountBtn = document.getElementById('headerAccountBtn');
 const headerLinkProfileBtn = document.getElementById('headerLinkProfileBtn');
 const linkProfileBanner = document.getElementById('linkProfileBanner');
@@ -3812,7 +3811,6 @@ signupUsername.addEventListener('input', () => {
 // anywhere in the app instead of behind the settings menu. The page opens on
 // top of whatever is on screen, Settings included, and Back returns to it.
 headerLoginBtn.addEventListener('click', () => openAuthPage('login'));
-headerSignupBtn.addEventListener('click', () => openAuthPage('signup'));
 sidePanelSignInBtn.addEventListener('click', () => openAuthPage('login'));
 sidePanelRegisterBtn.addEventListener('click', () => openAuthPage('signup'));
 // Your face in the corner goes to your profile - not to a dialog on top of
