@@ -897,7 +897,10 @@ html.perf-lite .nav-btn-primary { box-shadow: none; }
 .nav-pages .nav-page:hover, .nav-pages .nav-page:focus-visible { color: var(--text); background: var(--nav-surface); }
 @media (min-width: 1240px) {
   .nav-pages { display: flex; }
-  .nav-search { max-width: 360px; }
+  /* Search sits next to the logo (left cluster); links and sign-in stay together on the right. */
+  .nav-search { max-width: 380px; margin: 0 auto 0 8px; }
+  .nav-pages { gap: 0; }
+  .nav-pages .nav-page { padding: 7px 11px; }
 }
 
 /* /chat More menu: the pages as a compact two-column grid on top. */
