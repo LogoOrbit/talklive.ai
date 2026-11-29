@@ -1,12 +1,12 @@
 {
   "pages": {
     "index.html": {
-      "jsKb": 308,
+      "jsKb": 310,
       "cssKb": 102,
       "htmlKb": 50
     },
     "chat.html": {
-      "jsKb": 193,
+      "jsKb": 195,
       "cssKb": 72,
       "htmlKb": 16
     },
