@@ -61,7 +61,7 @@ if (/^\/(login|signup)\/?$/.test(location.pathname)) document.documentElement.cl
 <!-- The redesigned panels and dialogs. Loaded last on purpose: it owns the
      side-panel shell, Settings, Friends/History and the account dialog, and it
      does so with its own `tl-` class names so nothing above can reach it. -->
-<link rel="stylesheet" href="ui.css?v=cfbd47abf7" />
+<link rel="stylesheet" href="ui.css?v=06547df0ee" />
 <link rel="stylesheet" href="auth.css?v=aae37ee102" />
 <!-- The top bar, shared with /chat. Loaded after everything else because it
      owns the header outright: one button language, one radius, one focus ring
@@ -1152,9 +1152,11 @@ if (/^\/(login|signup)\/?$/.test(location.pathname)) document.documentElement.cl
                mic looked like Tap to Talk silently doing nothing. -->
           <p id="setupErrorText" class="error-text hidden" role="alert"></p>
           <!-- "From TalkLive": posts from the team, straight under the two
-               buttons. public/posts.js is fetched once the page is idle; the
-               section stays hidden until there is something to show. -->
-          <section id="tlPosts" class="tl-posts" aria-label="From TalkLive" hidden>
+               buttons. public/posts.js is fetched once the page is idle. Until then
+               .tl-posts-wait holds the space the posts take (two cards), so
+               they do not push the rest of the page down when they arrive
+               (that jump was the home page's whole CLS, 0.126 on phones). -->
+          <section id="tlPosts" class="tl-posts tl-posts-wait" aria-label="From TalkLive">
             <div class="tl-posts-inner"></div>
           </section>
           <!-- Streak, countries and likes: one compact row of small chips,
@@ -2468,11 +2470,20 @@ if (/^\/(login|signup)\/?$/.test(location.pathname)) document.documentElement.cl
   <script defer src="games.js?v=d76c500018"></script>
   <script defer src="nickname-rules.js?v=0cf3a6a606"></script>
   <script defer src="social-links.js?v=a4e5c724ac"></script>
-  <script defer src="app.js?v=0b31d93d05"></script>
+  <script defer src="app.js?v=6e8e6c468e"></script>
 
 <!-- Analytics tag, deliberately last: they are async, so their position
      does not change whether they run, only when they start competing with the
      page's own assets for bandwidth on a slow mobile connection. -->
+<script>
+/* Internal CTA links carry utm_source=seo|blog|app for the server's own
+   acquisition counters (server/traffic.js INTERNAL_SOURCES), which read it on
+   the page request. GA4 would read the same tag as a new campaign and start a
+   new session, replacing the visitor's real source (organic search) with
+   "seo / (not set)". The server has already counted it, so drop it here,
+   before gtag runs. Other parameters (talk, go, mode...) are kept. */
+(function(){try{var u=new URL(location.href),s=(u.searchParams.get('utm_source')||'').toLowerCase();if(s==='seo'||s==='blog'||s==='app'){['utm_source','utm_medium','utm_campaign'].forEach(function(k){u.searchParams.delete(k);});history.replaceState(history.state,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')+u.hash);}}catch(e){}})();
+</script>
 <script>(function(){var d=0;function g(){if(d)return;d=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-713E3C1RH1';document.head.appendChild(s);}function i(){setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,200);})(g,{timeout:2000});},3500);}['pointerdown','keydown','scroll'].forEach(function(e){addEventListener(e,g,{once:true,passive:true});});if(document.readyState==='complete')i();else addEventListener('load',i);})();</script>
 <script>
   window.dataLayer = window.dataLayer || [];

@@ -3676,3 +3676,10 @@ button.tl-filter-summary:focus-visible { outline: 2px solid var(--accent-2); out
 .tl-rail-pages { display: none; }
 @media (min-width: 861px) and (max-width: 1239px) { .tl-rail-pages { display: grid; } }
 @media (max-width: 860px) { .tl-rail-pages { display: none !important; } }
+
+/* Home: room for the "From TalkLive" posts until posts.js fills them in, so the
+   two cards arriving after load do not push the page down (CLS). Two quiet
+   card shapes, the height the two posts take. */
+.tl-posts.tl-posts-wait{display:block;width:100%;margin:18px auto 0;min-height:920px;border-radius:16px;
+  background:linear-gradient(var(--bg-2),var(--bg-2)) 0 0/100% 452px no-repeat,linear-gradient(var(--bg-2),var(--bg-2)) 0 468px/100% 452px no-repeat;opacity:.55}
+@media (min-width:900px){.tl-posts.tl-posts-wait{min-height:1000px;background-size:100% 492px,100% 492px;background-position:0 0,0 508px}}

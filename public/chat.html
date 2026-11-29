@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="/chat.css?v=fc6e8be00d" />
 <link rel="stylesheet" href="/chat-extras.css?v=6cab0fb1cc" />
 <link rel="stylesheet" href="/games.css?v=04487910cb" />
-<link rel="stylesheet" href="/ui.css?v=cfbd47abf7" />
+<link rel="stylesheet" href="/ui.css?v=06547df0ee" />
 <!-- The top bar, shared with / and /call: one button language, one radius,
      one focus ring on every screen of the product. -->
 <link rel="stylesheet" href="/nav.css?v=dbcadb62a7" />
@@ -810,12 +810,21 @@
   <script defer src="/icebreakers.js?v=42657c1791"></script>
   <script defer src="/talkguard.js?v=2b180e6471"></script>
   <script defer src="/social-links.js?v=a4e5c724ac"></script>
-  <script defer src="/chat.js?v=1aac3942cd"></script>
+  <script defer src="/chat.js?v=10c4bb6103"></script>
 
 <!-- Analytics tag, deliberately last: they are async, so their position
      does not change whether they run, only when they start competing with the
      page's own assets for bandwidth on a slow mobile connection. -->
 <!-- Google tag (gtag.js) -->
+<script>
+/* Internal CTA links carry utm_source=seo|blog|app for the server's own
+   acquisition counters (server/traffic.js INTERNAL_SOURCES), which read it on
+   the page request. GA4 would read the same tag as a new campaign and start a
+   new session, replacing the visitor's real source (organic search) with
+   "seo / (not set)". The server has already counted it, so drop it here,
+   before gtag runs. Other parameters (talk, go, mode...) are kept. */
+(function(){try{var u=new URL(location.href),s=(u.searchParams.get('utm_source')||'').toLowerCase();if(s==='seo'||s==='blog'||s==='app'){['utm_source','utm_medium','utm_campaign'].forEach(function(k){u.searchParams.delete(k);});history.replaceState(history.state,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')+u.hash);}}catch(e){}})();
+</script>
 <script>(function(){var d=0;function g(){if(d)return;d=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-713E3C1RH1';document.head.appendChild(s);}function i(){setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,200);})(g,{timeout:2000});},3500);}['pointerdown','keydown','scroll'].forEach(function(e){addEventListener(e,g,{once:true,passive:true});});if(document.readyState==='complete')i();else addEventListener('load',i);})();</script>
 <script>
   window.dataLayer = window.dataLayer || [];

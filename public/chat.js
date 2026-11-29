@@ -3736,6 +3736,7 @@
   }
 
   socket.on('matched', function (data) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', 'match_found', { mode: 'text' }); } catch (e) { /* analytics never breaks chat */ }
     if (data.mode && data.mode !== 'chat') return; // safety: ignore stray voice matches
     if (!searching && Date.now() - searchCancelledAt < 3000) return;
     pairIdNow = typeof data.pairId === 'string' ? data.pairId : null;

@@ -126,6 +126,7 @@ function emitFindPartner() {
   // waits on the network for them (a no-op while the cached list is fresh).
   try { refreshIceConfigIfStale(); } catch (_) { /* the call refetches if it must */ }
   socket.emit('find-partner', findPartnerPayload());
+  gaEvent('search_start');
 }
 function markSearchAcked() {
   searchAcked = true;
@@ -8521,6 +8522,7 @@ let consecutiveMediaFailures = 0;
 const MEDIA_FAILURES_BEFORE_NOTICE = 2;
 
 function noteMediaFailure() {
+  gaEvent('call_failed');
   consecutiveMediaFailures += 1;
   trackGrowthEvent('call_media_failed');
   if (consecutiveMediaFailures === MEDIA_FAILURES_BEFORE_NOTICE) {
@@ -8547,6 +8549,7 @@ function stopMediaFlowWatch() {
 function confirmMediaFlowing() {
   if (mediaConnected) return;
   mediaConnected = true;
+  gaEvent('call_connected');
   // A working call disproves the "your network blocks calls" notice, so retract
   // it rather than leaving a stale warning over a live conversation.
   if (consecutiveMediaFailures >= MEDIA_FAILURES_BEFORE_NOTICE) clearError();
@@ -11121,6 +11124,14 @@ socket.on('search-status', (info = {}) => {
   if (keepFiltersBtn) keepFiltersBtn.classList.toggle('hidden', !(info.relaxed && info.relaxed.length));
 });
 
+// GA4 funnel: search -> match -> audio flowing (or failed). Before this, GA4
+// had no product events at all, so landing pages could not be compared on
+// whether visitors actually reached a call. No ids or partner data: only the
+// step and the mode. gtag queues into dataLayer until gtag.js loads.
+function gaEvent(name, params) {
+  try { if (typeof window.gtag === 'function') window.gtag('event', name, Object.assign({ mode: 'voice' }, params || {})); } catch (_) { /* never break the call */ }
+}
+
 // Google Ads conversion: a visitor actually connected to someone. Once per
 // page load, so a long session of calls counts as one converted visitor.
 let adsConversionSent = false;
@@ -11142,6 +11153,7 @@ socket.on('matched', async ({ initiator, partner, rematched, callback, samePerso
   matchedByGenderFilter = !!filtered;
   hideKeepFilters();
   sendAdsConversion();
+  gaEvent('match_found');
   endedNoticeUntil = 0;
   currentCallIsCallback = !!callback;
   clearOutgoingCallBack();
@@ -12456,7 +12468,7 @@ window.addEventListener('load', () => {
 function mountCallPosts() {
   const section = document.getElementById('tlCallPosts');
   if (!section || section.dataset.mounted) return;
-  loadLazyScript('posts', '/posts.js?v=a464e3b75d').then(() => window.TalkLivePosts.mount(section, { poll: false, kind: 'post' }), () => {});
+  loadLazyScript('posts', '/posts.js?v=a26153fb95').then(() => window.TalkLivePosts.mount(section, { poll: false, kind: 'post' }), () => {});
 }
 
 // A reply notification: load the home feed now if it is not yet, then open
@@ -12464,7 +12476,7 @@ function mountCallPosts() {
 function openPostFromNotice(postId) {
   const section = document.getElementById('tlPosts');
   if (!section || !postId) return;
-  loadLazyScript('posts', '/posts.js?v=a464e3b75d').then(() => {
+  loadLazyScript('posts', '/posts.js?v=a26153fb95').then(() => {
     window.TalkLivePosts.mount(section, { kind: 'post' });
     if (section.tlOpenPost) section.tlOpenPost(postId);
   }, () => {});
@@ -12475,7 +12487,7 @@ function openPostFromNotice(postId) {
 {
   const section = document.getElementById('tlPosts');
   if (section) {
-    const go = () => loadLazyScript('posts', '/posts.js?v=a464e3b75d').then(() => window.TalkLivePosts.mount(section, { kind: 'post' }), () => {});
+    const go = () => loadLazyScript('posts', '/posts.js?v=a26153fb95').then(() => window.TalkLivePosts.mount(section, { kind: 'post' }), () => { section.classList.remove('tl-posts-wait'); section.hidden = true; });
     window.addEventListener('load', () => { (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(go, { timeout: 2500 }); });
   }
 }

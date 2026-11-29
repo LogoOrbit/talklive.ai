@@ -25,19 +25,19 @@ const SNIPPETS = {
   // Product pages and hubs (scripts/topics/)
   '/talk-to-strangers': {
     title: 'Talk to Strangers Online - Free Voice & Text Chat | TalkLive',
-    description: 'Talk to strangers online by voice or text, free and with no account. What the first five minutes with someone new are really like, and what research says.',
+    description: 'Talk to strangers now: one tap pairs you with a random adult for a free voice call or text chat. No camera, no sign-up. Skip, block or report anytime.',
   },
   '/random-voice-chat': {
-    title: 'Random Voice Chat - Free Audio Chat with Strangers',
-    description: 'Free random voice chat with strangers: one tap to talk to someone new, audio only, no camera or account. Why a voice carries more than text or video.',
+    title: 'Random Voice Chat - Talk to Strangers Free, No Camera',
+    description: 'Random voice chat with strangers in one tap: free, audio only, no camera and no account. Talk to someone new, skip anytime, block or report in one tap.',
   },
   '/random-text-chat': {
-    title: 'Random Text Chat with Strangers - Free, No Sign-Up',
-    description: 'Free one-to-one text chat with people worldwide. Tap to chat and get paired with someone new: no microphone, no sign-up, adults 18+ only.',
+    title: 'Random Text Chat - Chat with Strangers Free, No Sign-Up',
+    description: 'Chat with a random stranger by text, free and anonymous: no sign-up, no mic, no camera. Tap Chat to get paired one-to-one with an adult. Skip anytime.',
   },
   '/anonymous-chat': {
-    title: 'Anonymous Chat - Free Online Chat, No Account | TalkLive',
-    description: 'Free anonymous chat online with strangers by voice or text: no account, phone number or camera. What the other person sees, and what TalkLive keeps.',
+    title: 'Anonymous Chat with Strangers - Free, No Account | TalkLive',
+    description: 'Chat anonymously with strangers by voice or text. Free, with no account, phone number or camera, and no real name shown.',
   },
   '/random-call': {
     title: 'Random Call App - Free Live Calls with Strangers',
@@ -72,8 +72,8 @@ const SNIPPETS = {
     description: 'Omegle closed in November 2023. Six checks to judge any Omegle alternative, and how TalkLive, free voice and text chat for adults with no camera, measures up.',
   },
   '/how-it-works': {
-    title: 'How TalkLive Works - Matching, Voice and Text Chat',
-    description: 'How TalkLive connects two strangers: live queues, matching preferences, encrypted WebRTC audio, how text is delivered and what "not recorded" means.',
+    title: 'How TalkLive Works - Random Voice & Text Chat Explained',
+    description: 'Open TalkLive, tap Talk or Chat and get paired with a random adult. How matching, filters, private audio, and skip, block and report work.',
   },
   '/safety': {
     title: 'TalkLive Safety Center - Privacy, Reporting, Blocking',
@@ -94,8 +94,8 @@ const SNIPPETS = {
 
   // Country guides (scripts/countries/)
   '/countries/india': {
-    title: 'Talk to Strangers in India - Hindi & English Voice Chat',
-    description: 'Free voice and text chat with people in India in Hindi, English or Hinglish. No sign-up, no camera. How India talks to strangers, and when it is online (IST).',
+    title: 'Random Call India - Talk to Strangers in Hindi, Free',
+    description: 'Free random voice call and chat with strangers in India, in Hindi, English or Hinglish. No sign-up, no camera, no number. When India is online (IST).',
   },
   '/countries/pakistan': {
     title: 'Talk to Strangers in Pakistan - Urdu Voice Chat, Free',
@@ -106,8 +106,8 @@ const SNIPPETS = {
     description: 'Free voice and text chat with people in Bangladesh and Bangla speakers worldwide, with a Bangla interface. No sign-up, no camera. Adda, and when BD is online.',
   },
   '/countries/united-states': {
-    title: 'Talk to Strangers in the USA - Free Voice Chat | TalkLive',
-    description: "Free voice and text chat with people in the United States. No sign-up, camera or phone number. America's love of talking to strangers, and when it is online.",
+    title: 'Talk to Strangers in the USA - Free Random Voice Chat',
+    description: 'Free random voice and text chat with people in the United States. No sign-up, camera or phone number: tap Talk and meet someone new. When the US is online.',
   },
   '/countries/united-kingdom': {
     title: 'Talk to Strangers in the UK - Free Voice Chat | TalkLive',

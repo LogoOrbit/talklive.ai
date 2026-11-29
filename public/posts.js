@@ -457,13 +457,14 @@
         + (opts && opts.kind ? '&kind=' + encodeURIComponent(opts.kind) : '');
       return request('GET', '/api/posts' + qs).then(function (r) {
         loading = false;
+        root.classList.remove('tl-posts-wait');
         var b = r.body;
-        if (r.status !== 200 || !b || !Array.isArray(b.posts)) return;
+        if (r.status !== 200 || !b || !Array.isArray(b.posts)) { if (!state.posts.length) root.hidden = true; return; }
         state.posts = b.posts.filter(function (p) { return p && p.id; });
         state.canComment = !!b.canComment;
         render();
         reveal();
-      }, function () { loading = false; });
+      }, function () { loading = false; root.classList.remove('tl-posts-wait'); root.hidden = !state.posts.length; });
     }
     load();
     // Reactions and comments from other people show up without a reload, while
