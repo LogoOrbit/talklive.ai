@@ -952,6 +952,13 @@ if (/^\/(login|signup)\/?$/.test(location.pathname)) document.documentElement.cl
         </button>
 
 
+        <button type="button" class="tl-drawer-item" data-opens="navProfileBtn">
+          <span class="tl-drawer-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>
+          </span>
+          <span data-i18n="myProfile">My profile</span>
+        </button>
+
         <button type="button" class="tl-drawer-item" data-opens="appSettingsBtn">
           <span class="tl-drawer-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1034,6 +1041,14 @@ if (/^\/(login|signup)\/?$/.test(location.pathname)) document.documentElement.cl
               <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>
             </span>
             <span class="tl-nav-label" data-i18n="more">More</span>
+          </button>
+
+          <!-- Your own profile, for guests and accounts alike. -->
+          <button type="button" id="navProfileBtn" class="tl-nav-item tl-nav-item-desk" data-i18n-title="myProfile" data-i18n-aria="myProfile" title="My profile" aria-label="My profile">
+            <span class="tl-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>
+            </span>
+            <span class="tl-nav-label" data-i18n="myProfile">My profile</span>
           </button>
 
           <button id="appSettingsBtn" class="tl-nav-item tl-nav-item-desk" data-i18n-title="settings" data-i18n-aria="menuAria" title="Settings" aria-label="Open settings menu">
@@ -2453,7 +2468,7 @@ if (/^\/(login|signup)\/?$/.test(location.pathname)) document.documentElement.cl
   <script defer src="games.js?v=d76c500018"></script>
   <script defer src="nickname-rules.js?v=0cf3a6a606"></script>
   <script defer src="social-links.js?v=a4e5c724ac"></script>
-  <script defer src="app.js?v=4797031d4a"></script>
+  <script defer src="app.js?v=0b31d93d05"></script>
 
 <!-- Analytics tag, deliberately last: they are async, so their position
      does not change whether they run, only when they start competing with the

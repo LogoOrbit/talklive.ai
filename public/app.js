@@ -3821,6 +3821,12 @@ headerAccountBtn.addEventListener('click', () => {
   renderAccountState();
   openMyProfile();
 });
+// The same sheet from the sidebar and the phone drawer, so a guest (no face in
+// the header) can always reach their profile.
+{
+  const navProfileBtn = document.getElementById('navProfileBtn');
+  if (navProfileBtn) navProfileBtn.addEventListener('click', () => { renderAccountState(); openMyProfile(); });
+}
 // The one entry in Settings for everything about how you appear.
 {
   const myProfileEntry = document.getElementById('settingsMyProfileBtn');
