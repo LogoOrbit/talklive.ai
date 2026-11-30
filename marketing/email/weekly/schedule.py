@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from emails import EMAILS  # noqa: E402
 
 SITE = "https://talklive.app"
-FROM = "Asad from TalkLive <info@talklive.app>"
+FROM = "TalkLive <info@talklive.app>"
 REPLY_TO = "info@talklive.app"
 WA = "https://wa.me/?text=" + urllib.parse.quote("Found this - tap once and you're talking to someone new. Free, no camera: https://talklive.app")
 # (label, Resend segment id, time zone, local send time)
