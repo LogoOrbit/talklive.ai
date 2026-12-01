@@ -7,9 +7,9 @@
 //     comments: [{ id, clientId, name, avatar, handle, text, ts, admin?, hidden?,
 //       liked? (the owner liked it), replyTo?, replyToName? (a reply to one comment, by anyone) }] }]
 //
-// Anyone with a valid identity token may react. Only a signed-in account whose
-// email is verified (or that signed in with Google) may comment, and comments
-// pass the same checks as chat.
+// Anyone with a valid identity token may react and comment, guests included.
+// Comments pass the same checks as chat (spam, links, abuse) and a rate limit,
+// and banned profiles can do neither.
 
 const crypto = require('crypto');
 const fs = require('fs');
@@ -130,13 +130,12 @@ const order = (list) => list.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinn
 //   store                         the shared store
 //   httpRateLimit(route,max,ms)   express middleware factory (index.js)
 //   validIdentityToken(cid, tok)  identity check (index.js)
-//   isVerifiedClient(cid)         signed-in account with Google or a verified email
 //   identify(cid)                 { name, avatar, handle } shown beside a comment
 //   textCheck(cid, text)          null to allow, or a reason string to refuse
 //   isBanned(cid)                 true for a banned profile (cannot react or comment)
 //   resolveAvatar(cid, stored)    the author's current, allowed face
 //   notifyReply(cid, info)        tell a commenter someone replied ({ postId, commentId, text, username? })
-function createPosts({ store, httpRateLimit, validIdentityToken, isVerifiedClient, identify, textCheck, isBanned, resolveAvatar, notifyReply, now = () => Date.now() }) {
+function createPosts({ store, httpRateLimit, validIdentityToken, identify, textCheck, isBanned, resolveAvatar, notifyReply, now = () => Date.now() }) {
   const list = () => {
     if (!Array.isArray(store.data.posts)) store.data.posts = [];
     return store.data.posts;
@@ -169,7 +168,7 @@ function createPosts({ store, httpRateLimit, validIdentityToken, isVerifiedClien
     const kind = KINDS.includes(req.query.kind) ? req.query.kind : null;
     res.json({
       posts: order(list()).filter((p) => !kind || kindOf(p) === kind).map((p) => publicPost(p, cid, resolveAvatar)),
-      canComment: !!cid && !!isVerifiedClient(cid),
+      canComment: !!cid,
     });
   });
 
@@ -198,7 +197,6 @@ function createPosts({ store, httpRateLimit, validIdentityToken, isVerifiedClien
     const post = find(req.params.id);
     if (!post) return res.status(404).json({ ok: false, reason: 'missing' });
     if (isBanned && isBanned(b.clientId)) return res.status(403).json({ ok: false, reason: 'banned' });
-    if (!isVerifiedClient(b.clientId)) return res.status(403).json({ ok: false, reason: 'verify' });
     const text = cleanText(b.text, MAX_COMMENT + 1);
     if (!text || text.length > MAX_COMMENT) return res.status(400).json({ ok: false, reason: 'invalid' });
     // The same words twice in a row on one post are spam, not a conversation.
