@@ -382,7 +382,7 @@ function canonicalUrlForFile(absFile) {
 // Pages that must never be submitted. chat.html carries a noindex robots tag,
 // and landing.html is only ever served on the marketing subdomain.
 // community.html is listed by sitemap-community.xml, with the forum's topics.
-const SITEMAP_EXCLUDE = new Set(['chat.html', 'landing.html', 'community.html']);
+const SITEMAP_EXCLUDE = new Set(['chat.html', 'landing.html', 'community.html', 'launch.html']);
 
 function walkHtml(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
