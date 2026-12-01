@@ -42,6 +42,63 @@
     place-items: center;
   }
   canvas#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .ghost {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    display: grid; place-items: center;
+  }
+  .ghost img {
+    width: min(78vmin, 640px); height: auto;
+    filter: blur(22px) grayscale(.35) brightness(1.1);
+    opacity: .2; mix-blend-mode: screen;
+    animation: ghost 14s ease-in-out infinite;
+  }
+  @keyframes ghost {
+    0%,100% { opacity: .16; transform: scale(1); filter: blur(16px) grayscale(.35) brightness(1.1); }
+    50% { opacity: .28; transform: scale(1.04); filter: blur(9px) grayscale(.2) brightness(1.25); }
+  }
+  .clouds { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .clouds i {
+    position: absolute; inset: -30% -60%; display: block;
+    filter: blur(50px); opacity: .9; will-change: transform;
+  }
+  .clouds .c1 {
+    background:
+      radial-gradient(22% 16% at 30% 45%, rgba(120,110,190,.20), transparent 70%),
+      radial-gradient(18% 14% at 62% 58%, rgba(90,100,170,.18), transparent 70%),
+      radial-gradient(26% 12% at 48% 30%, rgba(140,130,210,.12), transparent 70%);
+    animation: drift1 70s linear infinite alternate;
+  }
+  .clouds .c2 {
+    background:
+      radial-gradient(20% 14% at 55% 50%, rgba(70,150,200,.12), transparent 70%),
+      radial-gradient(24% 18% at 38% 62%, rgba(110,100,180,.16), transparent 70%);
+    animation: drift2 90s linear infinite alternate;
+  }
+  .clouds .c3 {
+    background:
+      radial-gradient(30% 12% at 50% 40%, rgba(160,150,220,.10), transparent 70%),
+      radial-gradient(16% 12% at 70% 35%, rgba(100,90,170,.14), transparent 70%);
+    animation: drift3 55s ease-in-out infinite alternate;
+  }
+  @keyframes drift1 { from { transform: translateX(-12%) } to { transform: translateX(12%) } }
+  @keyframes drift2 { from { transform: translateX(10%) translateY(2%) } to { transform: translateX(-10%) translateY(-2%) } }
+  @keyframes drift3 { from { transform: translateX(-6%) scale(1) } to { transform: translateX(8%) scale(1.1) } }
+
+  .sound {
+    position: fixed; z-index: 5; top: calc(12px + env(safe-area-inset-top)); right: 12px;
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    font: 500 10px/1 var(--mono); letter-spacing: .24em; text-transform: uppercase; color: var(--dim);
+    padding: 10px 12px; border-radius: 999px; border: 1px solid var(--faint); background: rgba(255,255,255,.03);
+    transition: color .3s, border-color .3s;
+  }
+  .sound:hover, .sound[aria-pressed="true"] { color: var(--ink); border-color: rgba(139,123,255,.5); }
+  .sound .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+  .sound .bars b { width: 2px; height: 3px; background: currentColor; border-radius: 1px; transition: height .3s; }
+  .sound[aria-pressed="true"] .bars b { animation: eq 1.1s ease-in-out infinite; }
+  .sound[aria-pressed="true"] .bars b:nth-child(2) { animation-delay: -.4s; }
+  .sound[aria-pressed="true"] .bars b:nth-child(3) { animation-delay: -.7s; }
+  @keyframes eq { 0%,100% { height: 3px } 50% { height: 12px } }
+
   .vignette {
     position: fixed; inset: 0; z-index: 1; pointer-events: none;
     background:
@@ -210,13 +267,15 @@
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<div class="ghost" aria-hidden="true"><img src="/talklive-icon-512.png" alt="" width="512" height="512" /></div>
+<div class="clouds" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>
 <div class="vignette" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 
 <a class="brand" href="/" aria-label="TalkLive home"><img src="/favicon.svg" alt="" width="18" height="18" />TalkLive</a>
 
 <main>
-  <div class="eyebrow"><span class="dot" aria-hidden="true"></span><span id="eyebrow">Transmission incoming · Android</span></div>
+  <div class="eyebrow"><span class="dot" aria-hidden="true"></span><span id="eyebrow">Coming to Google Play</span></div>
 
   <h1 id="headline" aria-live="polite">Something is coming.</h1>
   <p class="sub" id="sub">Not everything is meant to be seen yet.</p>
@@ -233,7 +292,7 @@
 
   <div class="pulse" aria-hidden="true"><i id="pulse"></i></div>
 
-  <p class="when" id="when">09 · 12 · 2026 — <b>00:00</b> your time</p>
+  <p class="when" id="when">09 · 12 · 2026 — <b>00:00</b> your local time</p>
 
   <div class="actions">
     <button class="btn" id="share" type="button">Pass it on</button>
@@ -241,7 +300,10 @@
   </div>
 </main>
 
+<button class="sound" id="sound" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><b></b><b></b><b></b></span><span id="soundLabel">Sound</span></button>
+
 <div class="toast" id="toast" role="status"></div>
+<script src="/launch-audio.js"></script>
 
 <script>
 (function () {
@@ -350,23 +412,12 @@
     setTimeout(function () { sub.textContent = lines[li][1]; sub.style.opacity = 1; }, 600);
   }
 
-  /* ---------- When (localized) ---------- */
-  try {
-    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (tz) {
-      var city = tz.split('/').pop().replace(/_/g, ' ');
-      document.getElementById('when').innerHTML =
-        '09 · 12 · 2026 — <b>00:00</b> in ' + escapeText(city);
-    }
-  } catch (e) {}
-  function escapeText(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-
   /* ---------- Launch ---------- */
   function goLive() {
     if (live) return; live = true;
     if (rotator) clearInterval(rotator);
     document.body.classList.add('live');
-    document.getElementById('eyebrow').textContent = 'Signal received · Android';
+    document.getElementById('eyebrow').textContent = 'Now on Google Play';
     scramble(headline, 'It’s here.');
     sub.textContent = 'TalkLive is now on Google Play. Go say hello to the world.';
     document.getElementById('when').textContent = 'Launched 09 · 12 · 2026';
@@ -386,6 +437,24 @@
       navigator.clipboard.writeText(data.url).then(function () { showToast('Link copied. Spread the signal.'); },
         function () { showToast(data.url); });
     } else showToast(data.url);
+  });
+
+  /* ---------- Ambient score ---------- */
+  var soundBtn = document.getElementById('sound');
+  function setSound(on) { soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  soundBtn.addEventListener('click', function () {
+    if (!window.TalkLiveAmbient) return;
+    setSound(!window.TalkLiveAmbient.playing);
+    window.TalkLiveAmbient.toggle().then(setSound, function () { setSound(false); });
+  });
+  // Browsers block audio until a tap, so the first tap anywhere starts it.
+  addEventListener('pointerdown', function first(e) {
+    removeEventListener('pointerdown', first);
+    if (e.target.closest && e.target.closest('#sound, a')) return;
+    if (window.TalkLiveAmbient && !window.TalkLiveAmbient.playing) {
+      setSound(true);
+      window.TalkLiveAmbient.start().then(setSound, function () { setSound(false); });
+    }
   });
 
   /* ---------- Starfield + drifting signal particles ---------- */

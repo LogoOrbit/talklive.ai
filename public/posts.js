@@ -266,6 +266,7 @@
         keep = { id: form && form.dataset.form, value: focus.value, start: focus.selectionStart };
       }
       inner.innerHTML = (opts && opts.kind === 'news' ? '' : '<h2 class="tl-posts-title">' + esc(tr('postsTitle', 'From TalkLive')) + '</h2>') + state.posts.map(postHtml).join('');
+      if (opts && opts.launchCard) placeLaunchCard(inner);
       if (keep && keep.id) {
         var ta = inner.querySelector('[data-form="' + CSS_escape(keep.id) + '"] textarea');
         if (ta) { ta.value = keep.value; try { ta.focus({ preventScroll: true }); ta.setSelectionRange(keep.start, keep.start); } catch (e) { /* ignore */ } }
@@ -479,6 +480,238 @@
     }, REFRESH_MS);
     // Signing in changes whether comments are open.
     global.addEventListener('i18n-changed', render);
+  }
+
+  // ---- Android launch countdown: a card right after the pinned post. -------
+  // Counts down to midnight on 9 Dec 2026 in the visitor's own timezone. One
+  // node lives for the page's lifetime and is moved back in after every
+  // render, so the clock and its animation never restart.
+  var LAUNCH_AT = new Date(2026, 11, 9, 0, 0, 0, 0).getTime();
+  var LC_CSS = '.tl-lc{position:relative;overflow:hidden;margin:0 0 16px;border-radius:16px;padding:22px 16px 20px;text-align:center;color:#eef0ff;'
+    + 'background:radial-gradient(120% 90% at 50% 0%,#1b1640 0%,#0a0b16 55%,#05060b 100%);border:1px solid rgba(139,123,255,.28);box-shadow:0 10px 40px -18px rgba(110,90,255,.6);text-decoration:none;display:block;cursor:pointer;isolation:isolate}'
+    + '.tl-lc canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}'
+    + '.tl-lc-ghost{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}'
+    + '.tl-lc-ghost img{width:min(70%,300px);height:auto;opacity:.18;mix-blend-mode:screen;filter:blur(9px) grayscale(.3);animation:tlLcGhost 14s ease-in-out infinite}'
+    + '@keyframes tlLcGhost{50%{opacity:.3;transform:scale(1.05);filter:blur(5px) grayscale(.15)}}'
+    + '.tl-lc-fog{position:absolute;inset:-20% -60%;pointer-events:none;filter:blur(30px)}'
+    + '.tl-lc-fog.a{background:radial-gradient(24% 20% at 32% 45%,rgba(120,110,190,.22),transparent 70%),radial-gradient(20% 18% at 64% 60%,rgba(90,100,170,.2),transparent 70%);animation:tlLcFogA 60s linear infinite alternate}'
+    + '.tl-lc-fog.b{background:radial-gradient(22% 16% at 55% 40%,rgba(70,150,200,.13),transparent 70%),radial-gradient(26% 20% at 40% 65%,rgba(140,130,210,.15),transparent 70%);animation:tlLcFogB 80s linear infinite alternate}'
+    + '@keyframes tlLcFogA{from{transform:translateX(-12%)}to{transform:translateX(12%)}}'
+    + '@keyframes tlLcFogB{from{transform:translateX(10%)}to{transform:translateX(-10%)}}'
+    + '.tl-lc-snd{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:rgba(238,240,255,.7);cursor:pointer;padding:0}'
+    + '.tl-lc-snd[aria-pressed="true"]{color:#fff;border-color:rgba(139,123,255,.6)}'
+    + '.tl-lc-snd .bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px}'
+    + '.tl-lc-snd .bars b{width:2px;height:3px;background:currentColor;border-radius:1px}'
+    + '.tl-lc-snd[aria-pressed="true"] .bars b{animation:tlLcEq 1.1s ease-in-out infinite}'
+    + '.tl-lc-snd[aria-pressed="true"] .bars b:nth-child(2){animation-delay:-.4s}'
+    + '.tl-lc-snd[aria-pressed="true"] .bars b:nth-child(3){animation-delay:-.7s}'
+    + '@keyframes tlLcEq{50%{height:12px}}'
+    + '.tl-lc>*:not(canvas):not(.tl-lc-ghost):not(.tl-lc-fog):not(.tl-lc-snd){position:relative}'
+    + '.tl-lc-eye{display:inline-flex;align-items:center;gap:8px;font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.28em;text-transform:uppercase;color:rgba(238,240,255,.6);padding:7px 11px;border:1px solid rgba(255,255,255,.12);border-radius:999px}'
+    + '.tl-lc-dot{width:6px;height:6px;border-radius:50%;background:#ff3d6e;box-shadow:0 0 8px #ff3d6e;animation:tlLcBlink 1.6s ease-in-out infinite}'
+    + '@keyframes tlLcBlink{50%{opacity:.15}}'
+    + '.tl-lc-h{margin:14px 0 4px;font-size:clamp(20px,5.4vw,28px);font-weight:300;letter-spacing:-.01em;line-height:1.2;color:#fff;min-height:1.2em}'
+    + '.tl-lc-h .s{color:#3ee0ff}'
+    + '.tl-lc-sub{margin:0;font:400 12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:rgba(238,240,255,.5);transition:opacity .6s}'
+    + '.tl-lc-clock{display:flex;justify-content:center;gap:clamp(8px,3vw,18px);margin:18px 0 0}'
+    + '.tl-lc-u{display:flex;flex-direction:column;align-items:center}'
+    + '.tl-lc-d{display:flex;gap:3px}'
+    + '.tl-lc-slot{position:relative;overflow:hidden;width:clamp(26px,7.4vw,40px);height:clamp(40px,11vw,58px);border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08)}'
+    + '.tl-lc-slot:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45)}'
+    + '.tl-lc-slot span{position:absolute;inset:0;display:grid;place-items:center;font-weight:200;font-size:clamp(24px,6.6vw,36px);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 16px rgba(139,123,255,.6)}'
+    + '.tl-lc-slot span.in{animation:tlLcIn .7s cubic-bezier(.2,.8,.2,1) both}'
+    + '.tl-lc-slot span.out{animation:tlLcOut .7s cubic-bezier(.4,0,.2,1) both}'
+    + '@keyframes tlLcIn{from{transform:translateY(-70%) scale(.9);opacity:0;filter:blur(6px)}}'
+    + '@keyframes tlLcOut{to{transform:translateY(70%) scale(.9);opacity:0;filter:blur(6px)}}'
+    + '.tl-lc-l{margin-top:8px;font:600 9px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.26em;text-transform:uppercase;color:rgba(238,240,255,.5)}'
+    + '.tl-lc-bar{height:1px;margin:16px auto 0;width:80%;background:rgba(255,255,255,.12);overflow:hidden}'
+    + '.tl-lc-bar i{display:block;height:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,transparent,#8b7bff,#3ee0ff)}'
+    + '.tl-lc-when{margin:12px 0 0;font:400 11px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:rgba(238,240,255,.55)}'
+    + '.tl-lc-when b{color:#fff;font-weight:600}'
+    + '.tl-lc-cta{display:inline-block;margin-top:14px;padding:11px 18px;border-radius:999px;font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:#05060b;background:linear-gradient(90deg,#8b7bff,#3ee0ff)}'
+    + '.tl-lc:not(.live) .tl-lc-cta,.tl-lc.live .tl-lc-clock,.tl-lc.live .tl-lc-bar{display:none}'
+    + '@media (prefers-reduced-motion:reduce){.tl-lc *{animation:none!important;transition:none!important}}';
+  var LC_LINES = [
+    ['Something is coming.', 'Not everything is meant to be seen yet.'],
+    ['Strangers are waiting.', 'Somewhere, a voice is about to find yours.'],
+    ['It fits in your pocket.', 'Android only. For now.'],
+    ['One tap. Anywhere.', 'The world gets a little smaller soon.'],
+    ['Are you ready to be heard?', 'Mark the date. Tell no one. Or tell everyone.']
+  ];
+  var lcNode = null;
+
+  function placeLaunchCard(inner) {
+    var card = launchCard();
+    if (!card) return;
+    var posts = inner.querySelectorAll('.tl-post');
+    var after = null;
+    for (var i = 0; i < posts.length; i++) {
+      if (posts[i].querySelector('.tl-post-pin')) after = posts[i];
+      else if (after) break;
+    }
+    after = after || posts[0];
+    if (after) after.parentNode.insertBefore(card, after.nextSibling);
+    else inner.appendChild(card);
+  }
+
+  function launchCard() {
+    if (lcNode) return lcNode;
+    var reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var st = document.createElement('style');
+    st.textContent = LC_CSS;
+    document.head.appendChild(st);
+
+    var el = document.createElement('div');
+    el.className = 'tl-lc';
+    el.setAttribute('role', 'link');
+    el.tabIndex = 0;
+    el.setAttribute('aria-label', 'TalkLive for Android launches 9 December 2026');
+    var href = '/launch';
+    var unit = function (id, label) { return '<div class="tl-lc-u"><div class="tl-lc-d" data-u="' + id + '"></div><div class="tl-lc-l">' + label + '</div></div>'; };
+    el.innerHTML = '<canvas aria-hidden="true"></canvas>'
+      + '<div class="tl-lc-ghost" aria-hidden="true"><img src="/talklive-icon-512.png" alt="" width="512" height="512" loading="lazy"></div>'
+      + '<div class="tl-lc-fog a" aria-hidden="true"></div><div class="tl-lc-fog b" aria-hidden="true"></div>'
+      + '<button type="button" class="tl-lc-snd" aria-pressed="false" aria-label="Play ambient music"><span class="bars" aria-hidden="true"><b></b><b></b><b></b></span></button>'
+      + '<span class="tl-lc-eye"><span class="tl-lc-dot" aria-hidden="true"></span><span class="tl-lc-eyet">Coming to Google Play</span></span>'
+      + '<div class="tl-lc-h">' + LC_LINES[0][0] + '</div><p class="tl-lc-sub">' + LC_LINES[0][1] + '</p>'
+      + '<div class="tl-lc-clock" role="timer">' + unit('d', 'Days') + unit('h', 'Hours') + unit('m', 'Mins') + unit('s', 'Secs') + '</div>'
+      + '<div class="tl-lc-bar" aria-hidden="true"><i></i></div>'
+      + '<p class="tl-lc-when">09 · 12 · 2026 — <b>00:00</b> your local time</p>'
+      + '<span class="tl-lc-cta">Get it on Google Play</span>';
+    lcNode = el;
+
+    function open() { if (href.charAt(0) === '/') location.href = href; else global.open(href, '_blank', 'noopener'); }
+    el.addEventListener('click', function (e) { if (!e.target.closest('.tl-lc-snd')) open(); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target === el) open(); });
+    var snd = el.querySelector('.tl-lc-snd');
+    function setSnd(on) { snd.setAttribute('aria-pressed', on ? 'true' : 'false'); snd.setAttribute('aria-label', on ? 'Mute ambient music' : 'Play ambient music'); }
+    snd.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var go = function () {
+        if (!global.TalkLiveAmbient) return;
+        setSnd(!global.TalkLiveAmbient.playing);
+        global.TalkLiveAmbient.toggle().then(setSnd, function () { setSnd(false); });
+      };
+      go();
+    });
+    // Loaded up front (it is small) so the tap itself starts the audio: Safari
+    // only allows it inside the tap handler.
+    if (!global.TalkLiveAmbient) {
+      var sc = document.createElement('script');
+      sc.src = '/launch-audio.js';
+      sc.async = true;
+      document.head.appendChild(sc);
+    }
+
+    var groups = {}, shown = {};
+    ['d', 'h', 'm', 's'].forEach(function (k) { groups[k] = el.querySelector('[data-u="' + k + '"]'); shown[k] = ''; });
+    var bar = el.querySelector('.tl-lc-bar i');
+    var head = el.querySelector('.tl-lc-h'), sub = el.querySelector('.tl-lc-sub');
+    var visible = true, live = false, rot = null;
+
+    function setGroup(k, v) {
+      if (shown[k] === v) return;
+      var g = groups[k];
+      while (g.children.length < v.length) { var s = document.createElement('div'); s.className = 'tl-lc-slot'; g.insertBefore(s, g.firstChild); }
+      while (g.children.length > v.length) g.removeChild(g.firstChild);
+      var prev = shown[k];
+      while (prev.length < v.length) prev = ' ' + prev;
+      for (var i = 0; i < v.length; i++) {
+        if (prev[i] === v[i]) continue;
+        var slot = g.children[i], old = slot.querySelector('span:not(.out)');
+        if (old) { old.className = 'out'; setTimeout(function (o) { return function () { if (o.parentNode) o.parentNode.removeChild(o); }; }(old), 750); }
+        var n = document.createElement('span');
+        n.textContent = v[i];
+        if (shown[k] && !reduced) n.className = 'in';
+        slot.appendChild(n);
+      }
+      shown[k] = v;
+    }
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+    function update() {
+      var diff = LAUNCH_AT - Date.now();
+      if (diff <= 0) { goLive(); return; }
+      var s = Math.floor(diff / 1000);
+      setGroup('d', pad(Math.floor(s / 86400)));
+      setGroup('h', pad(Math.floor(s % 86400 / 3600)));
+      setGroup('m', pad(Math.floor(s % 3600 / 60)));
+      setGroup('s', pad(s % 60));
+      if (!reduced) bar.style.transform = 'scaleX(' + ((diff % 1000) / 1000).toFixed(3) + ')';
+    }
+    function goLive() {
+      if (live) return;
+      live = true;
+      if (rot) clearInterval(rot);
+      el.classList.add('live');
+      href = 'https://play.google.com/store/apps/details?id=app.talklive';
+      el.querySelector('.tl-lc-eyet').textContent = 'Now on Google Play';
+      head.textContent = 'It’s here.';
+      sub.textContent = 'TalkLive is now on Google Play.';
+      el.querySelector('.tl-lc-when').textContent = 'Launched 09 · 12 · 2026';
+    }
+
+    var GLYPHS = '!<>-_\\/[]{}=+*^?#01';
+    function scramble(text) {
+      if (reduced) { head.textContent = text; return; }
+      var from = head.textContent, len = Math.max(from.length, text.length), q = [], frame = 0;
+      for (var i = 0; i < len; i++) { var a = Math.floor(Math.random() * 24); q.push({ f: from[i] || '', t: text[i] || '', a: a, b: a + 10 + Math.floor(Math.random() * 24), c: '' }); }
+      (function step() {
+        var out = '', done = 0;
+        for (var j = 0; j < q.length; j++) {
+          var x = q[j];
+          if (frame >= x.b) { done++; out += esc(x.t); } else if (frame >= x.a) {
+            if (!x.c || Math.random() < .28) x.c = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+            out += '<span class="s">' + esc(x.c) + '</span>';
+          } else out += esc(x.f);
+        }
+        head.innerHTML = out;
+        if (done < q.length) { frame++; requestAnimationFrame(step); }
+      })();
+    }
+    var li = 0;
+    rot = setInterval(function () {
+      if (!visible || live) return;
+      li = (li + 1) % LC_LINES.length;
+      scramble(LC_LINES[li][0]);
+      sub.style.opacity = 0;
+      setTimeout(function () { sub.textContent = LC_LINES[li][1]; sub.style.opacity = 1; }, 600);
+    }, 6000);
+
+    // Faint drifting "signals" behind the clock; paused while off screen.
+    var cv = el.querySelector('canvas'), cx = cv.getContext && cv.getContext('2d'), W = 0, H = 0, DPR = 1, motes = [];
+    function size() {
+      var r = el.getBoundingClientRect();
+      if (!r.width) return;
+      DPR = Math.min(global.devicePixelRatio || 1, 2);
+      W = cv.width = Math.floor(r.width * DPR); H = cv.height = Math.floor(r.height * DPR);
+      motes = [];
+      for (var i = 0; i < 26; i++) motes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .15 * DPR, vy: (Math.random() - .5) * .15 * DPR, r: (Math.random() * 1.1 + .5) * DPR });
+    }
+    function draw() {
+      if (!cx || !W) return;
+      cx.clearRect(0, 0, W, H);
+      var L = 90 * DPR;
+      for (var m = 0; m < motes.length; m++) {
+        var p = motes[m];
+        if (!reduced) { p.x = (p.x + p.vx + W) % W; p.y = (p.y + p.vy + H) % H; }
+        for (var n = m + 1; n < motes.length; n++) {
+          var o = motes[n], dx = p.x - o.x, dy = p.y - o.y, d = Math.sqrt(dx * dx + dy * dy);
+          if (d < L) { cx.strokeStyle = 'rgba(139,123,255,' + (.18 * (1 - d / L)) + ')'; cx.lineWidth = .6 * DPR; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(o.x, o.y); cx.stroke(); }
+        }
+        cx.fillStyle = 'rgba(160,220,255,.6)';
+        cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+      }
+    }
+    function frame() {
+      if (visible) { update(); if (W !== Math.floor(el.getBoundingClientRect().width * DPR)) size(); draw(); }
+      requestAnimationFrame(frame);
+    }
+    if ('IntersectionObserver' in global) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(el);
+    }
+    update();
+    requestAnimationFrame(frame);
+    return el;
   }
 
   global.TalkLivePosts = { mount: mount };
