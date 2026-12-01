@@ -10976,6 +10976,7 @@ function warnIfStorageIsEphemeral() {
 store.ready.then(() => {
   // Built-in news items (server/news-seed.js): after the store has loaded, or the load would replace them.
   try { require('./news-seed').seedNews(store); } catch (e) { console.error('[news-seed]', e.message); }
+  try { require('./news-seed').seedLaunchPost(store); } catch (e) { console.error('[launch-post]', e.message); }
   // Durable identity secret before anything can register.
   if (!process.env.IDENTITY_SECRET) IDENTITY_SECRET = store.getOrCreateSecret('identity');
   else {

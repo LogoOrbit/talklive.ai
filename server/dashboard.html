@@ -3714,7 +3714,7 @@ function pstCard(p){
   const long=String(p.text||'').length>420||String(p.text||'').split('\n').length>8;
   const more=pstMore.has(p.id);
   return `<div class="card anim pst" data-id="${esc(p.id)}">
-    <div class="pst-top"><div class="pst-meta">${p.kind==='news'?`<span class="pill good">News${p.tag?' · '+esc(PST_TAGS[p.tag]||p.tag):''}</span>`:'<span class="pill">Post</span>'}${p.pinned?'<span class="pill info">📌 Pinned</span>':''}<span class="muted">${new Date(p.createdAt).toLocaleString()}${p.editedAt?' · edited '+ago(p.editedAt):''}</span></div>
+    <div class="pst-top"><div class="pst-meta">${p.kind==='news'?`<span class="pill good">News${p.tag?' · '+esc(PST_TAGS[p.tag]||p.tag):''}</span>`:'<span class="pill">Post</span>'}${p.pinned?'<span class="pill info">📌 Pinned</span>':''}${p.countdown?'<span class="pill info">⏳ Launch countdown (home page)</span>':''}<span class="muted">${new Date(p.createdAt).toLocaleString()}${p.editedAt?' · edited '+ago(p.editedAt):''}</span></div>
       <div class="pst-tools"><button class="btn ghost sm" data-act="edit" data-p="${esc(p.id)}">Edit</button><button class="btn ghost sm" data-act="pin" data-p="${esc(p.id)}" data-v="${p.pinned?0:1}">${p.pinned?'Unpin':'Pin'}</button><button class="btn ghost sm danger" data-act="delp" data-p="${esc(p.id)}">Delete</button></div></div>
     <div class="pst-main">${p.image?`<img class="pst-img" src="${esc(p.image)}" alt="">`:''}<div class="pst-copy">
       ${p.title?`<div class="pst-title">${esc(p.title)}</div>`:''}<div class="pst-t pst-text${long&&!more?' clamp':''}">${esc(p.text)}</div>${long?`<button class="lnk" data-act="more" data-p="${esc(p.id)}">${more?'Show less':'Show more'}</button>`:''}</div></div>

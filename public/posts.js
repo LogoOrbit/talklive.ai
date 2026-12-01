@@ -235,8 +235,9 @@
         + '<div class="tl-post-head"><span class="tl-post-av">' + LOGO + '</span><span class="tl-post-who"><strong>TalkLive <span class="tl-post-tag">' + esc(tr('adminBadge', 'Admin')) + '</span>'
         + (p.pinned ? '<span class="tl-post-pin" role="img" title="' + esc(tr('postPinned', 'Pinned')) + '" aria-label="' + esc(tr('postPinned', 'Pinned')) + '">' + PIN + '</span>' : '') + '</strong><small>' + esc(when(p.createdAt)) + '</small></span></div>'
         + (p.kind === 'news' && p.title ? '<h3 class="tl-news-title">' + (p.tag && TAGS[p.tag] ? '<span class="tl-news-tag tl-news-tag-' + esc(p.tag) + '">' + esc(tr('newsTag_' + p.tag, TAGS[p.tag])) + '</span>' : '') + esc(p.title) + '</h3>' : '')
-        + (p.text ? '<p class="tl-post-text">' + textHtml(p.text) + '</p>' : '')
-        + (img ? '<img class="tl-post-img" src="' + esc(img) + '" alt="" loading="lazy" decoding="async">' : '')
+        + (p.countdown ? '<div class="tl-lc-host"></div>' : '')
+        + (p.text && !p.countdown ? '<p class="tl-post-text">' + textHtml(p.text) + '</p>' : '')
+        + (img && !p.countdown ? '<img class="tl-post-img" src="' + esc(img) + '" alt="" loading="lazy" decoding="async">' : '')
         + '<div class="tl-post-stats"><div class="tl-post-reacts">' + reacts + (total ? '<span class="tl-post-total">' + total + '</span>' : '') + '</div>'
         + '<button type="button" class="tl-post-cc" data-toggle="' + esc(p.id) + '">' + esc(tr('postComments', '{n} comments', { n: cc })) + '</button></div>'
         + '<div class="tl-post-bar">'
@@ -249,7 +250,9 @@
         + (mine ? ICON[mine] : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11h-3v9h3zM7 11l4-7c1.700 0 2.600 1.300 2.200 2.800L12.600 10H19c1.200 0 2 1.100 1.700 2.200l-1.500 6c-.3 1-1.100 1.800-2.200 1.800H7"/></svg>')
         + '<span>' + esc(mine ? typeName(mine) : typeName('like')) + '</span></button>'
         + '<button type="button" class="tl-post-act" data-toggle="' + esc(p.id) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a7.500 7.500 0 0 1-11 6.600L4 20l1.400-4.600A7.500 7.500 0 1 1 20 12z"/></svg><span>'
-        + esc(tr('postComment', 'Comment')) + '</span></button></div>'
+        + esc(tr('postComment', 'Comment')) + '</span></button>'
+        + (p.countdown ? '<button type="button" class="tl-post-act" data-share="' + esc(p.id) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 13.500l6.800 4M15.400 6.500l-6.800 4"/></svg><span>' + esc(tr('postShare', 'Share')) + '</span></button>' : '')
+        + '</div>'
         + '<div class="tl-post-comments"' + (open ? '' : ' hidden') + '>' + comments + form + '</div></article>';
     }
 
@@ -265,12 +268,22 @@
         var form = focus.closest('[data-form]');
         keep = { id: form && form.dataset.form, value: focus.value, start: focus.selectionStart };
       }
-      inner.innerHTML = (opts && opts.kind === 'news' ? '' : '<h2 class="tl-posts-title">' + esc(tr('postsTitle', 'From TalkLive')) + '</h2>') + state.posts.map(postHtml).join('');
+      inner.innerHTML = (opts && opts.kind === 'news' ? '' : '<h2 class="tl-posts-title">' + esc(tr('postsTitle', 'From TalkLive')) + '</h2>') + shownPosts().map(postHtml).join('');
       if (opts && opts.launchCard) placeLaunchCard(inner);
       if (keep && keep.id) {
         var ta = inner.querySelector('[data-form="' + CSS_escape(keep.id) + '"] textarea');
         if (ta) { ta.value = keep.value; try { ta.focus({ preventScroll: true }); ta.setSelectionRange(keep.start, keep.start); } catch (e) { /* ignore */ } }
       }
+    }
+    // The countdown post sits right after the pinned post(s), and only where
+    // the countdown card is drawn (the home feed); elsewhere it is left out.
+    function shownPosts() {
+      var cd = state.posts.filter(function (p) { return p.countdown; });
+      var rest = state.posts.filter(function (p) { return !p.countdown; });
+      if (!(opts && opts.launchCard) || !cd.length) return rest;
+      var at = 0;
+      while (at < rest.length && rest[at].pinned) at++;
+      return rest.slice(0, at).concat(cd.slice(0, 1), rest.slice(at));
     }
     function CSS_escape(s) { return String(s).replace(/["\\]/g, '\\$&'); }
 
@@ -370,6 +383,8 @@
         if (t3) { t3.value = keepText; t3.focus(); }
         return;
       }
+      var sh = e.target.closest('[data-share]');
+      if (sh) { sharePost(sh); return; }
       var tg = e.target.closest('[data-toggle]');
       if (tg && id) { state.open[id] = !state.open[id]; state.pickFor = null; render(); return; }
       if (e.target.closest('[data-signin]')) {
@@ -489,6 +504,7 @@
   var LAUNCH_AT = new Date(2026, 11, 9, 0, 0, 0, 0).getTime();
   var LC_CSS = '.tl-lc{position:relative;overflow:hidden;margin:0 0 16px;border-radius:16px;padding:22px 16px 20px;text-align:center;color:#eef0ff;'
     + 'background:radial-gradient(120% 90% at 50% 0%,#1b1640 0%,#0a0b16 55%,#05060b 100%);border:1px solid rgba(139,123,255,.28);box-shadow:0 10px 40px -18px rgba(110,90,255,.6);text-decoration:none;display:block;cursor:pointer;isolation:isolate}'
+    + '.tl-lc-host{padding:2px 12px 12px}.tl-lc-host .tl-lc{margin:0}'
     + '.tl-lc canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}'
     + '.tl-lc-ghost{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}'
     + '.tl-lc-ghost img{width:min(70%,300px);height:auto;opacity:.18;mix-blend-mode:screen;filter:blur(9px) grayscale(.3);animation:tlLcGhost 14s ease-in-out infinite}'
@@ -501,6 +517,7 @@
     + '.tl-lc-snd{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:rgba(238,240,255,.7);cursor:pointer;padding:0}'
     + '.tl-lc-snd[aria-pressed="true"]{color:#fff;border-color:rgba(139,123,255,.6)}'
     + '.tl-lc-snd .bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px}'
+    + '.tl-lc-snd .bars,.tl-lc-snd[aria-pressed="true"] .spk{display:none}.tl-lc-snd[aria-pressed="true"] .bars{display:inline-flex}'
     + '.tl-lc-snd .bars b{width:2px;height:3px;background:currentColor;border-radius:1px}'
     + '.tl-lc-snd[aria-pressed="true"] .bars b{animation:tlLcEq 1.1s ease-in-out infinite}'
     + '.tl-lc-snd[aria-pressed="true"] .bars b:nth-child(2){animation-delay:-.4s}'
@@ -542,9 +559,26 @@
   ];
   var lcNode = null;
 
+  function sharePost(btn) {
+    var url = 'https://talklive.app/launch';
+    var data = { title: 'TalkLive for Android', text: 'Something is coming to Google Play. 9 December 2026, midnight your time.', url: url };
+    var label = btn.querySelector('span');
+    var done = function (msg) {
+      if (!label) return;
+      var was = label.textContent;
+      label.textContent = msg;
+      setTimeout(function () { label.textContent = was; }, 1800);
+    };
+    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { done(tr('postLinkCopied', 'Link copied')); }, function () { done(url); });
+    else done(url);
+  }
+
   function placeLaunchCard(inner) {
     var card = launchCard();
     if (!card) return;
+    var host = inner.querySelector('.tl-lc-host');
+    if (host) { host.appendChild(card); return; }
     var posts = inner.querySelectorAll('.tl-post');
     var after = null;
     for (var i = 0; i < posts.length; i++) {
@@ -573,7 +607,7 @@
     el.innerHTML = '<canvas aria-hidden="true"></canvas>'
       + '<div class="tl-lc-ghost" aria-hidden="true"><img src="/talklive-icon-512.png" alt="" width="512" height="512" loading="lazy"></div>'
       + '<div class="tl-lc-fog a" aria-hidden="true"></div><div class="tl-lc-fog b" aria-hidden="true"></div>'
-      + '<button type="button" class="tl-lc-snd" aria-pressed="false" aria-label="Play ambient music"><span class="bars" aria-hidden="true"><b></b><b></b><b></b></span></button>'
+      + '<button type="button" class="tl-lc-snd" aria-pressed="false" aria-label="Play ambient music"><svg class="spk" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.500l4 5M21 9.500l-4 5"/></svg><span class="bars" aria-hidden="true"><b></b><b></b><b></b></span></button>'
       + '<span class="tl-lc-eye"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="tlLcPg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#3ee0ff"/></linearGradient></defs><path d="M6 3.8v16.4c0 .7.8 1.2 1.400 .8l13-8.200c.6-.4.6-1.200 0-1.600l-13-8.200C6.800 2.600 6 3.100 6 3.800z" fill="none" stroke="url(#tlLcPg)" stroke-width="1.500" stroke-linejoin="round"/></svg><span class="tl-lc-eyet">Soon on Google Play</span></span>'
       + '<div class="tl-lc-h">' + LC_LINES[0][0] + '</div><p class="tl-lc-sub">' + LC_LINES[0][1] + '</p>'
       + '<div class="tl-lc-clock" role="timer">' + unit('d', 'Days') + unit('h', 'Hours') + unit('m', 'Mins') + unit('s', 'Secs') + '</div>'

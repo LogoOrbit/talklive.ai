@@ -138,4 +138,26 @@ function seedNews(store) {
   if (changed) store.save();
 }
 
-module.exports = { seedNews, SEEDS };
+// The Android launch countdown is a real post, so people can react, comment
+// and share under it and the owner replies from the dashboard's Posts tab.
+// The website draws the countdown card in place of its text; the Android app
+// shows the text. Added once (store.data.launchPostSeeded), so deleting it
+// from the dashboard keeps it gone.
+const LAUNCH_POST_ID = 'plaunch20261209';
+function seedLaunchPost(store, now = Date.now()) {
+  const d = store.data;
+  if (!Array.isArray(d.posts)) d.posts = [];
+  if (d.launchPostSeeded) return;
+  d.launchPostSeeded = true;
+  if (!d.posts.some((p) => p.id === LAUNCH_POST_ID)) {
+    d.posts.push({
+      id: LAUNCH_POST_ID, countdown: true,
+      text: 'TalkLive for Android lands on Google Play on 9 December 2026, at midnight your local time. What do you want to see in the app? Tell us below.',
+      createdAt: now, pinned: false,
+      reactions: { like: [], love: [], haha: [], wow: [], sad: [] }, comments: [],
+    });
+  }
+  store.save();
+}
+
+module.exports = { seedNews, seedLaunchPost, LAUNCH_POST_ID, SEEDS };
