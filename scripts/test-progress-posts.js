@@ -394,7 +394,9 @@ async function server_tests() {
 
   const comment = (st, text) => api('/api/posts/pseed1/comments', { method: 'POST', body: JSON.stringify({ clientId: st.clientId, identityToken: st.token, text }) });
   const gc = await comment(guest, 'hello there');
-  ok('a guest can comment', gc.code === 200 && gc.body.ok === true && gc.body.comment.text === 'hello there' && gc.body.comment.name, gc);
+  ok('a guest cannot comment', gc.code === 403 && gc.body.reason === 'verify', gc);
+  const gl = await api('/api/posts/plaunch20261209/comments', { method: 'POST', body: JSON.stringify({ clientId: guest.clientId, identityToken: guest.token, text: 'cannot wait' }) });
+  ok('a guest can comment on the launch countdown post', gl.code === 200 && gl.body.ok === true, gl);
   const oc = await comment(owner, 'Nice update');
   ok('a verified account can comment', oc.code === 200 && oc.body.ok === true && oc.body.comment.text === 'Nice update' && oc.body.comment.name, oc);
   const link = await comment(owner, 'visit scam-site.com now');
@@ -406,7 +408,7 @@ async function server_tests() {
   ok('comments are rate limited per person', last.code === 429 && last.body.reason === 'rate', last);
   const view = await api('/api/posts');
   const p1 = view.body.posts.find((p) => p.id === 'pseed1');
-  ok('comment counts update', p1.commentCount >= 2 && p1.comments[0].text === 'hello there' && p1.comments[1].text === 'Nice update', p1);
+  ok('comment counts update', p1.commentCount >= 2 && p1.comments[0].text === 'Nice update', p1);
 
   // --- The dashboard routes are not public -------------------------------------
   const adm = await api('/owner/api/posts');

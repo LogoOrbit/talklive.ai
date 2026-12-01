@@ -174,7 +174,7 @@
         + '<p class="tl-cm-text">' + replyText(c) + '</p>'
         + (c.liked ? '<div class="tl-cm-liked">\u2764\ufe0f ' + esc(tr('postLikedByTalkLive', 'Liked by TalkLive')) + '</div>' : '')
         + '</div>'
-        + (state.canComment ? '<div class="tl-cm-acts"><button type="button" data-reply-post="' + esc(postId) + '" data-reply-id="' + esc(c.id) + '" data-reply-name="' + esc(name) + '">' + esc(tr('postReply', 'Reply')) + '</button></div>' : '')
+        + (canCommentOn(find(postId)) ? '<div class="tl-cm-acts"><button type="button" data-reply-post="' + esc(postId) + '" data-reply-id="' + esc(c.id) + '" data-reply-name="' + esc(name) + '">' + esc(tr('postReply', 'Reply')) + '</button></div>' : '')
         + '</div></div>';
     }
 
@@ -223,7 +223,7 @@
       var comments = threaded(p.comments || []).map(function (c) { return commentHtml(c, p.id); }).join('');
       var rt = state.replyTo[p.id];
       var form;
-      if (state.canComment) {
+      if (canCommentOn(p)) {
         form = (rt ? '<p class="tl-post-replying">' + tr('postReplyingTo', 'Replying to {name}', { name: '<b>' + esc(rt.name) + '</b>' }) + '<button type="button" data-reply-cancel="' + esc(p.id) + '" aria-label="' + esc(tr('cancel', 'Cancel')) + '">&times;</button></p>' : '')
           + '<form class="tl-post-form" data-form="' + esc(p.id) + '"><textarea rows="1" maxlength="' + MAX_COMMENT + '" placeholder="' + esc(tr('postCommentPlaceholder', 'Write a comment...'))
           + '" aria-label="' + esc(tr('postCommentPlaceholder', 'Write a comment...')) + '"></textarea><button type="submit">' + esc(tr('postSend', 'Send')) + '</button></form><p class="tl-post-err" hidden></p>';
@@ -285,6 +285,8 @@
       while (at < rest.length && rest[at].pinned) at++;
       return rest.slice(0, at).concat(cd.slice(0, 1), rest.slice(at));
     }
+    // Verified accounts comment anywhere; guests only on the countdown post.
+    function canCommentOn(p) { return state.canComment || !!(p && p.countdown && state.canCommentOpen); }
     function CSS_escape(s) { return String(s).replace(/["\\]/g, '\\$&'); }
 
     function replacePost(updated) {
@@ -478,6 +480,7 @@
         if (r.status !== 200 || !b || !Array.isArray(b.posts)) { if (!state.posts.length) root.hidden = true; return; }
         state.posts = b.posts.filter(function (p) { return p && p.id; });
         state.canComment = !!b.canComment;
+        state.canCommentOpen = !!b.canCommentOpen;
         render();
         reveal();
       }, function () { loading = false; root.classList.remove('tl-posts-wait'); root.hidden = !state.posts.length; });
