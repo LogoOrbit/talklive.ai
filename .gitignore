@@ -23,3 +23,6 @@ node_modules/
 # Local build outputs handed to the owner (release bundles). Never committed.
 /out/
 apk-dl/
+
+# Firebase config (contains API key) - provided via GOOGLE_SERVICES_JSON secret in CI
+google-services.json
