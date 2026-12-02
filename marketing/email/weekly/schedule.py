@@ -81,14 +81,18 @@ def planned():
                    "scheduled_at": at.strftime("%Y-%m-%dT%H:%M:%SZ")}, at
 
 
-def existing_names():
+def existing_names(stale=None):
+    """Names of existing broadcasts. If stale is a dict, also collect unsent ones whose sender differs from FROM."""
     names, after = set(), None
     while True:
         q = "?limit=100" + (f"&after={after}" if after else "")
         code, d = api("GET", "/broadcasts" + q)
         if code != 200:
             sys.exit(f"listing broadcasts failed: {code} {d}")
-        names.update(b.get("name") for b in d.get("data", []))
+        for b in d.get("data", []):
+            names.add(b.get("name"))
+            if stale is not None and b.get("status") != "sent" and b.get("from") not in (None, FROM):
+                stale[b["name"]] = b["id"]
         if not d.get("has_more") or not d.get("data"):
             return names
         after = d["data"][-1]["id"]
@@ -97,7 +101,17 @@ def existing_names():
 def main():
     dry = "--dry-run" in sys.argv
     now = datetime.datetime.now(datetime.timezone.utc)
-    have = existing_names()
+    stale = {}
+    have = existing_names(stale)
+    # Re-create unsent broadcasts still carrying an old sender/body so edits to FROM/emails.py take effect.
+    for name, bid in stale.items():
+        if dry:
+            print("would delete stale", name, bid)
+            continue
+        code, d = api("DELETE", f"/broadcasts/{bid}")
+        print("deleted stale" if code == 200 else "FAILED delete", name, bid, "" if code == 200 else d)
+        if code == 200:
+            have.discard(name)
     made = failed = 0
     for body, at in planned():
         if body["name"] in have or at <= now + datetime.timedelta(minutes=10) or at > now + HORIZON:
