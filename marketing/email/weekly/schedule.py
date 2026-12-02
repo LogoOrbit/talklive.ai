@@ -52,48 +52,86 @@ def api(method, path, body=None):
 
 
 BTN = re.compile(r"\{btn:(call|chat|wa)\|([^}]+)\}")
+# Brand tokens (public/chat.css).
+INK, CARD, LINE, ACCENT, CYAN, RED, GREEN, MUTED = "#0b0f1a", "#111729", "#1c2240", "#2a6fe8", "#00d4ff", "#ff5470", "#2ed47a", "#8a90a8"
+FONT = "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+# (name, flag, place, avatar gradient). One is picked per email.
+PEOPLE = [("Maya", "🇧🇷", "São Paulo", "#ff8a5b,#ff5470"), ("Leo", "🇮🇹", "Milan", "#2a6fe8,#00d4ff"),
+          ("Aisha", "🇳🇬", "Lagos", "#a66bff,#ff5fa2"), ("Kenji", "🇯🇵", "Osaka", "#00b4d8,#2ed47a"),
+          ("Sofia", "🇲🇽", "Guadalajara", "#ffa94d,#ff6b6b"), ("Omar", "🇪🇬", "Cairo", "#2ed47a,#00b4d8"),
+          ("Priya", "🇮🇳", "Pune", "#ff5fa2,#ffa94d"), ("Noah", "🇨🇦", "Toronto", "#4f7cff,#a66bff"),
+          ("Lena", "🇩🇪", "Berlin", "#00d4ff,#4f7cff"), ("Yusuf", "🇹🇷", "Izmir", "#ff6b6b,#a66bff")]
+STATUS = ["Missed call · 2 min ago", "Missed call · just now", "Sent you a message", "Tried to call you"]
 
 
-def render(paras):
+def btn(url, label, bg, fg="#ffffff"):
+    return (f'<a href="{url}" style="display:inline-block;background:{bg};color:{fg};text-decoration:none;font-family:{FONT};'
+            f'font-weight:700;font-size:15px;line-height:20px;padding:13px 22px;border-radius:999px;margin:0 6px 8px 0">{label}</a>')
+
+
+def render(paras, seed=0):
     urls = {"call": SITE + "/call", "chat": SITE + "/chat", "wa": WA}
-    links = {"{call}": f'<a href="{urls["call"]}">talklive.app/call</a>',
-             "{chat}": f'<a href="{urls["chat"]}">talklive.app/chat</a>',
-             "{wa}": f'<a href="{WA}">share on WhatsApp</a>'}
-    html_p, text_p = [], []
+    links = {"{call}": f'<a href="{urls["call"]}" style="color:{ACCENT}">talklive.app/call</a>',
+             "{chat}": f'<a href="{urls["chat"]}" style="color:{ACCENT}">talklive.app/chat</a>',
+             "{wa}": f'<a href="{WA}" style="color:{ACCENT}">share on WhatsApp</a>'}
+    name, flag, place, grad = PEOPLE[seed % len(PEOPLE)]
+    status = STATUS[seed % len(STATUS)]
+    c1, c2 = grad.split(",")
+    head, body, extra, text_p = "", [], [], []
     for i, p in enumerate(paras):
         btns = BTN.findall(p)
         if btns and not BTN.sub("", p).strip():
-            cells = "".join(
-                f'<a href="{urls[k]}" style="display:inline-block;background:#6c47ff;color:#ffffff;text-decoration:none;'
-                f'font-weight:bold;font-size:16px;padding:14px 26px;border-radius:999px;margin:0 8px 10px 0">{label}</a>'
-                for k, label in btns)
-            html_p.append(f'<div style="margin:22px 0 12px">{cells}</div>')
-            text_p.append("\n".join(f"{label}: {urls[k]}" for k, label in btns))
+            # Call/chat are covered by the call card; keep other buttons (e.g. WhatsApp).
+            extra += [btn(urls[k], l, "#25d366") for k, l in btns if k == "wa"]
+            text_p.append("\n".join(f"{l}: {urls[k]}" for k, l in btns))
             continue
         h = p
         for k, v in links.items():
             h = h.replace(k, v)
         if i == 0:
-            html_p.append(f'<h1 style="font-size:26px;line-height:1.25;margin:0 0 16px;color:#111">{h}</h1>')
+            head = h
         else:
-            html_p.append(f'<p style="margin:0 0 14px">{h}</p>')
+            body.append(f'<p style="margin:0 0 14px;font-size:16px;line-height:25px;color:#3a4157">{h}</p>')
         text_p.append(p.replace("<br>", "\n").replace("{call}", urls["call"])
                       .replace("{chat}", urls["chat"]).replace("{wa}", WA))
-    html = ('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
-            '<body style="margin:0;padding:0;background:#f4f2fb"><div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;'
-            'font-size:16px;line-height:1.55;color:#222">'
-            '<div style="background:#6c47ff;color:#fff;padding:16px 24px;font-size:20px;font-weight:bold;border-radius:12px 12px 0 0">TalkLive</div>'
-            '<div style="background:#fff;padding:28px 24px 12px">' + "".join(html_p) + '</div>'
-            '<div style="background:#fff;padding:0 24px 24px;border-radius:0 0 12px 12px;color:#888;font-size:12px">'
-            "You're getting this because you have a TalkLive account. "
-            '<a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#888">Unsubscribe</a></div></div></body></html>')
-    text = "\n\n".join(text_p) + "\n\n--\nYou're getting this because you have a TalkLive account.\nUnsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}"
+    card = f"""
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{CARD};background-image:linear-gradient(160deg,{LINE},{INK});border-radius:22px;border:1px solid #232b47">
+<tr><td style="padding:22px 22px 6px;font-family:{FONT};font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:{MUTED}">
+<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{RED};margin-right:6px;vertical-align:1px"></span>TalkLive · now</td></tr>
+<tr><td align="center" style="padding:18px 22px 4px">
+ <div style="width:94px;margin:0 auto;text-align:left">
+  <div style="float:right;position:relative;z-index:2;margin-bottom:-26px;min-width:14px;height:22px;padding:0 5px;border-radius:13px;background:{RED};
+   border:3px solid {CARD};color:#fff;font-family:{FONT};font-size:12px;font-weight:800;line-height:22px;text-align:center">1</div>
+  <a href="{urls['call']}" style="text-decoration:none;display:block;clear:both"><div style="width:88px;height:88px;border-radius:50%;background:{c1};background-image:linear-gradient(135deg,{c1},{c2});
+   text-align:center;line-height:88px;font-family:{FONT};font-size:36px;font-weight:800;color:#ffffff;border:3px solid {GREEN}">{name[0]}</div></a>
+ </div>
+</td></tr>
+<tr><td align="center" style="padding:10px 22px 0;font-family:{FONT};font-size:22px;font-weight:800;color:#f2f4ff">{name} {flag}</td></tr>
+<tr><td align="center" style="padding:4px 22px 0;font-family:{FONT};font-size:14px;color:{MUTED}">{place} · <span style="color:{RED};font-weight:700">{status}</span></td></tr>
+<tr><td align="center" style="padding:22px 16px 18px">{btn(urls['call'], '📞&nbsp; Call back', GREEN, INK)}{btn(urls['chat'], '💬&nbsp; Message', ACCENT)}</td></tr>
+</table>"""
+    html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet"></head>
+<body style="margin:0;padding:0;background:#eef1f9">
+<div style="display:none;max-height:0;overflow:hidden">{name} {flag} · {status}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f9"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+<tr><td style="padding:0 6px 14px;font-family:{FONT};font-size:18px;font-weight:800;color:{INK}">Talk<span style="color:{ACCENT}">Live</span></td></tr>
+<tr><td>{card}</td></tr>
+<tr><td style="padding:26px 8px 4px;font-family:{FONT}">
+<h1 style="margin:0 0 12px;font-size:24px;line-height:30px;font-weight:800;color:{INK}">{head}</h1>
+{''.join(body)}{''.join(extra)}</td></tr>
+<tr><td style="padding:18px 8px 0;border-top:1px solid #dde4f5;font-family:{FONT};font-size:12px;line-height:18px;color:#5a617a">
+No camera. No real names. Skip anyone, anytime.<br>You're getting this because you have a TalkLive account. <a href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}" style="color:#5a617a">Unsubscribe</a></td></tr>
+</table></td></tr></table></body></html>"""
+    text = (f"{name} {flag} ({place}) - {status}\nCall back: {urls['call']}\nMessage: {urls['chat']}\n\n"
+            + "\n\n".join(text_p) + "\n\n--\nYou're getting this because you have a TalkLive account.\nUnsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}")
     return html, text
 
 
 def planned():
     for i, (day, subject, paras) in enumerate(EMAILS, 1):
-        html, text = render(paras)
+        html, text = render(paras, i)
         y, m, d = map(int, day.split("-"))
         for label, seg, tz, (hh, mm) in REGIONS:
             at = datetime.datetime(y, m, d, hh, mm, tzinfo=ZoneInfo(tz)).astimezone(datetime.timezone.utc)
