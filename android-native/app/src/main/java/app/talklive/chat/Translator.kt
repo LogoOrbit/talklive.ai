@@ -35,6 +35,7 @@ import app.talklive.net.ServerConfig
 import app.talklive.social.ChatMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -52,7 +53,8 @@ import java.util.Locale
  * when auto-translate is on. Results are cached for the app's lifetime.
  */
 object Translator {
-    private val http by lazy { Http.withTimeout(25) }
+    private val http by lazy { Http.withTimeout(20) }
+    private const val ATTEMPTS = 3
     private val cache = java.util.concurrent.ConcurrentHashMap<String, String>()
     private val _auto = MutableStateFlow<Boolean?>(null)
     private const val PREFS = "chat_translate"
@@ -84,22 +86,35 @@ object Translator {
             .put("identityToken", identity.identityToken ?: "")
             .put("to", to)
             .put("texts", JSONArray(missing.map { texts[it].take(1000) }))
-        runCatching {
-            http.newCall(
-                Request.Builder().url("${ServerConfig.url}/api/translate")
-                    .post(body.toString().toRequestBody("application/json".toMediaType())).build(),
-            ).execute().use { res ->
-                val j = JSONObject(res.body?.string().orEmpty())
-                if (!j.optBoolean("ok")) return@runCatching null
-                val arr = j.optJSONArray("translations") ?: return@runCatching null
+        // Retried with backoff on network errors, 429 and 5xx: mobile
+        // connections drop, and the server answers 503 while Google is busy.
+        repeat(ATTEMPTS) { attempt ->
+            var waitMs = 1500L shl attempt
+            val arr = try {
+                http.newCall(
+                    Request.Builder().url("${ServerConfig.url}/api/translate")
+                        .post(body.toString().toRequestBody("application/json".toMediaType())).build(),
+                ).execute().use { res ->
+                    val j = runCatching { JSONObject(res.body?.string().orEmpty()) }.getOrNull()
+                    val a = j?.takeIf { res.isSuccessful && it.optBoolean("ok") }?.optJSONArray("translations")
+                    if (a != null && a.length() == missing.size) a
+                    else if (res.code == 429 || res.code >= 500) {
+                        res.header("Retry-After")?.toLongOrNull()?.let { waitMs = it.coerceIn(1, 20) * 1000 }
+                        null
+                    } else return@withContext null
+                }
+            } catch (_: java.io.IOException) { null }
+            if (arr != null) {
                 missing.forEachIndexed { k, i ->
-                    val t = arr.optString(k, texts[i])
+                    val t = if (arr.isNull(k)) texts[i] else arr.optString(k, texts[i])
                     out[i] = t
                     cache["$to:${texts[i]}"] = t
                 }
-                out.map { it ?: "" }
+                return@withContext out.map { it ?: "" }
             }
-        }.getOrNull()
+            if (attempt < ATTEMPTS - 1) delay(waitMs)
+        }
+        null
     }
 }
 

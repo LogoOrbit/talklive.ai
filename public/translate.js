@@ -34,27 +34,75 @@
     } catch (e) { return {}; }
   }
 
-  // Batches requests made in the same moment into one call.
+  // Batches requests made in the same moment into one call. Each call has a
+  // timeout and is retried with backoff on network errors, 429 and 5xx (a
+  // flaky mobile connection or a busy server), and waits for the device to be
+  // back online. Results are cached, so a message is fetched once.
+  var cache = Object.create(null);
+  var pending = Object.create(null); // text -> [resolve, ...]
   var queue = [];
   var timer = null;
+  var TIMEOUT_MS = 20000;
+  var RETRIES = 3;
   function request(text) {
+    if (cache[text] != null) return Promise.resolve(cache[text]);
     return new Promise(function (resolve) {
-      queue.push({ text: text, resolve: resolve });
+      if (pending[text]) { pending[text].push(resolve); return; }
+      pending[text] = [resolve];
+      queue.push(text);
       if (!timer) timer = setTimeout(flush, 60);
+    });
+  }
+  function settle(text, out) {
+    if (out != null) cache[text] = out;
+    var list = pending[text] || [];
+    delete pending[text];
+    list.forEach(function (r) { r(out); });
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function online() {
+    if (navigator.onLine !== false) return Promise.resolve();
+    return new Promise(function (r) {
+      function go() { window.removeEventListener('online', go); r(); }
+      window.addEventListener('online', go);
+      setTimeout(go, 30000);
+    });
+  }
+  function post(texts) {
+    var id = ident();
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var kill = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
+    return fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId: id.clientId, identityToken: id.identityToken, to: LANG, texts: texts }),
+      signal: ctrl ? ctrl.signal : undefined,
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        var retryAfter = parseInt(r.headers.get('Retry-After'), 10);
+        return { status: r.status, body: j, retryAfter: retryAfter > 0 ? Math.min(retryAfter, 20) * 1000 : 0 };
+      });
+    }, function () { return { status: 0, body: null, retryAfter: 0 }; }).then(function (res) {
+      if (kill) clearTimeout(kill);
+      return res;
+    });
+  }
+  function attempt(texts, n) {
+    return online().then(function () { return post(texts); }).then(function (res) {
+      var j = res.body;
+      if (res.status === 200 && j && j.ok && Array.isArray(j.translations) && j.translations.length === texts.length) return j.translations;
+      var retryable = res.status === 0 || res.status === 429 || res.status >= 500;
+      if (!retryable || n + 1 >= RETRIES) return null;
+      return wait(res.retryAfter || (1500 * Math.pow(2, n) + Math.random() * 500)).then(function () { return attempt(texts, n + 1); });
     });
   }
   function flush() {
     timer = null;
     var batch = queue.splice(0, 20);
     if (queue.length) timer = setTimeout(flush, 60);
-    var id = ident();
-    fetch('/api/translate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ clientId: id.clientId, identityToken: id.identityToken, to: LANG, texts: batch.map(function (b) { return b.text; }) }),
-    }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
-      batch.forEach(function (b, i) { b.resolve(j && j.ok && j.translations ? j.translations[i] : null); });
-    }, function () { batch.forEach(function (b) { b.resolve(null); }); });
+    attempt(batch, 0).then(function (out) {
+      batch.forEach(function (text, i) { settle(text, out ? out[i] : null); });
+    }, function () { batch.forEach(function (text) { settle(text, null); }); });
   }
 
   function textEl(msg) { return msg.querySelector('.msg-text, .chat-msg-text'); }
@@ -78,12 +126,20 @@
     var body = textEl(msg);
     if (!body) return;
     if (msg.dataset.trText) { showState(msg, msg.dataset.trOn !== '1'); return; }
+    if (msg.dataset.trBusy === '1') return;
+    msg.dataset.trBusy = '1';
     var link = msg.querySelector('.tl-tr');
     var orig = msg.dataset.trOrig || body.textContent;
     msg.dataset.trOrig = orig;
     if (link) link.textContent = tr('translating', 'Translating…');
     request(orig).then(function (out) {
-      if (!out) { if (link) link.textContent = tr('translateFailed', 'Could not translate. Tap to retry'); return; }
+      msg.dataset.trBusy = '0';
+      if (!out) {
+        msg.dataset.trFail = '1';
+        if (link) link.textContent = tr('translateFailed', 'Could not translate. Tap to retry');
+        return;
+      }
+      delete msg.dataset.trFail;
       if (out.trim() === orig.trim()) {
         // Already in the reader's language.
         if (link) link.remove();
@@ -128,7 +184,7 @@
       var on = !auto();
       setAuto(on);
       document.querySelectorAll('.tl-tr-bar button').forEach(function (b) { b.setAttribute('aria-checked', String(on)); });
-      if (on) document.querySelectorAll(INCOMING).forEach(function (m) { if (m.dataset.trOn !== '1') translate(m); });
+      if (on) document.querySelectorAll(INCOMING).forEach(function (m) { if (m.dataset.trDone && m.dataset.trOn !== '1') translate(m); });
       else document.querySelectorAll(INCOMING).forEach(function (m) { if (m.dataset.trText) showState(m, false); });
     });
     bar.appendChild(btn);
@@ -161,6 +217,12 @@
       }).observe(box, { childList: true, subtree: true });
     });
   }
+  // Back online: retry what failed while auto-translate is on.
+  window.addEventListener('online', function () {
+    if (!auto()) return;
+    document.querySelectorAll(INCOMING).forEach(function (m) { if (m.dataset.trFail === '1') translate(m); });
+  });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach);
   else attach();
 
