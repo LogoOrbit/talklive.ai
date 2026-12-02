@@ -31,8 +31,6 @@ function fromCloudflare(ip) {
 function clientIpFrom(headers = {}, remoteAddress = '') {
   const flyIp = headers['fly-client-ip'];
   let ip = flyIp ? String(flyIp).trim() : '';
-  const cf = headers['cf-connecting-ip'];
-  if (ip && cf && fromCloudflare(ip) && net.isIP(String(cf).trim())) ip = String(cf).trim();
   if (!ip) {
     const fwd = headers['x-forwarded-for'];
     const hops = fwd ? String(fwd).split(',').map((s) => s.trim()).filter(Boolean) : [];
@@ -40,7 +38,14 @@ function clientIpFrom(headers = {}, remoteAddress = '') {
   }
   // Only a whole IPv4-mapped address loses its prefix; "::ffff:" can also
   // appear inside an ordinary IPv6 address, which must stay intact.
-  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(ip);
+  let mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(ip);
+  if (mapped) ip = mapped[1];
+  // Behind Cloudflare the proxy in front of the app (Fly's edge, or Caddy on
+  // a plain server) sees a Cloudflare address; the visitor is in
+  // CF-Connecting-IP, trusted only when the request really came from there.
+  const cf = headers['cf-connecting-ip'];
+  if (ip && cf && fromCloudflare(ip) && net.isIP(String(cf).trim())) ip = String(cf).trim();
+  mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(ip);
   // An address is at most 45 characters (plus a port some proxies append).
   // Anything longer is not one, and it is used as a key for rate limits and bans.
   return mapped ? mapped[1] : ip.slice(0, 64);
