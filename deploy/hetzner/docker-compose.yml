@@ -22,7 +22,7 @@ services:
       NODE_ENV: production
       PORT: '8080'
       DATA_DIR: /data
-      NODE_OPTIONS: --max-old-space-size=1024
+      NODE_OPTIONS: --max-old-space-size=400
     volumes:
       - /opt/talklive/data:/data
     # Shutdown writes the latest store to Postgres before exiting, which can
