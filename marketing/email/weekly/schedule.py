@@ -56,11 +56,11 @@ BTN = re.compile(r"\{btn:(call|chat|wa)\|([^}]+)\}")
 INK, CARD, LINE, ACCENT, CYAN, RED, GREEN, MUTED = "#0b0f1a", "#111729", "#1c2240", "#2a6fe8", "#00d4ff", "#ff5470", "#2ed47a", "#8a90a8"
 FONT = "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 # (name, flag, place, avatar gradient). One is picked per email.
-PEOPLE = [("Maya", "🇧🇷", "São Paulo", "#ff8a5b,#ff5470"), ("Leo", "🇮🇹", "Milan", "#2a6fe8,#00d4ff"),
-          ("Aisha", "🇳🇬", "Lagos", "#a66bff,#ff5fa2"), ("Kenji", "🇯🇵", "Osaka", "#00b4d8,#2ed47a"),
-          ("Sofia", "🇲🇽", "Guadalajara", "#ffa94d,#ff6b6b"), ("Omar", "🇪🇬", "Cairo", "#2ed47a,#00b4d8"),
-          ("Priya", "🇮🇳", "Pune", "#ff5fa2,#ffa94d"), ("Noah", "🇨🇦", "Toronto", "#4f7cff,#a66bff"),
-          ("Lena", "🇩🇪", "Berlin", "#00d4ff,#4f7cff"), ("Yusuf", "🇹🇷", "Izmir", "#ff6b6b,#a66bff")]
+PEOPLE = [("Maya", "🇧🇷", "São Paulo", "f1"), ("Aisha", "🇳🇬", "Lagos", "f4"), ("Sofia", "🇲🇽", "Guadalajara", "f2"),
+          ("Lena", "🇩🇪", "Berlin", "f3"), ("Priya", "🇮🇳", "Pune", "f5"), ("Chloe", "🇨🇦", "Toronto", "f3"),
+          ("Yuna", "🇰🇷", "Seoul", "f2"), ("Amira", "🇪🇬", "Cairo", "f4"), ("Giulia", "🇮🇹", "Milan", "f1"), ("Elif", "🇹🇷", "Izmir", "f5")]
+# TalkLive's female avatars (app.js AVATAR_STYLES f1-f5) as PNGs, since mail clients don't show SVG.
+AVATAR_URL = SITE + "/email/avatar-{}.png"
 STATUS = ["Missed call · 2 min ago", "Missed call · just now", "Sent you a message", "Tried to call you"]
 
 
@@ -74,9 +74,8 @@ def render(paras, seed=0):
     links = {"{call}": f'<a href="{urls["call"]}" style="color:{ACCENT}">talklive.app/call</a>',
              "{chat}": f'<a href="{urls["chat"]}" style="color:{ACCENT}">talklive.app/chat</a>',
              "{wa}": f'<a href="{WA}" style="color:{ACCENT}">share on WhatsApp</a>'}
-    name, flag, place, grad = PEOPLE[seed % len(PEOPLE)]
+    name, flag, place, av = PEOPLE[seed % len(PEOPLE)]
     status = STATUS[seed % len(STATUS)]
-    c1, c2 = grad.split(",")
     head, body, extra, text_p = "", [], [], []
     for i, p in enumerate(paras):
         btns = BTN.findall(p)
@@ -102,8 +101,8 @@ def render(paras, seed=0):
  <div style="width:94px;margin:0 auto;text-align:left">
   <div style="float:right;position:relative;z-index:2;margin-bottom:-26px;min-width:14px;height:22px;padding:0 5px;border-radius:13px;background:{RED};
    border:3px solid {CARD};color:#fff;font-family:{FONT};font-size:12px;font-weight:800;line-height:22px;text-align:center">1</div>
-  <a href="{urls['call']}" style="text-decoration:none;display:block;clear:both"><div style="width:88px;height:88px;border-radius:50%;background:{c1};background-image:linear-gradient(135deg,{c1},{c2});
-   text-align:center;line-height:88px;font-family:{FONT};font-size:36px;font-weight:800;color:#ffffff;border:3px solid {GREEN}">{name[0]}</div></a>
+  <a href="{urls['call']}" style="text-decoration:none;display:block;clear:both"><img src="{AVATAR_URL.format(av)}" width="88" height="88" alt="{name}"
+   style="display:block;width:88px;height:88px;border-radius:50%;border:3px solid {GREEN}"></a>
  </div>
 </td></tr>
 <tr><td align="center" style="padding:10px 22px 0;font-family:{FONT};font-size:22px;font-weight:800;color:#f2f4ff">{name} {flag}</td></tr>
