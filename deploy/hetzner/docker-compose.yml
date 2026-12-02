@@ -1,0 +1,62 @@
+# TalkLive on a single Hetzner server: the app plus Caddy in front of it for
+# HTTPS. Lives at /opt/talklive/app/deploy/hetzner on the server; the GitHub
+# workflows (hetzner-move.yml, hetzner-deploy.yml) copy it there and run it.
+#
+#   /opt/talklive/.env       the app's keys, copied from Fly by the move (chmod 600)
+#   /opt/talklive/caddy.env  SITE_DOMAINS - the hostnames Caddy gets certificates for
+#   /opt/talklive/data       the store's mirror and snapshots (DATA_DIR)
+name: talklive
+
+services:
+  app:
+    build:
+      context: ../..
+    image: talklive-app
+    # Comes back by itself after a crash or a server reboot.
+    restart: always
+    env_file:
+      - path: /opt/talklive/.env
+        # Values are taken literally: no quotes, no $ expansion.
+        format: raw
+    environment:
+      NODE_ENV: production
+      PORT: '8080'
+      DATA_DIR: /data
+      NODE_OPTIONS: --max-old-space-size=400
+    volumes:
+      - /opt/talklive/data:/data
+    # Shutdown writes the latest store to Postgres before exiting, which can
+    # take well over Docker's default 10 seconds (SHUTDOWN_PG_WAIT_MS).
+    stop_grace_period: 120s
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/healthz']
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+    logging:
+      driver: json-file
+      options: { max-size: 20m, max-file: '5' }
+
+  caddy:
+    image: caddy:2.8.4
+    restart: always
+    depends_on: [app]
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    env_file:
+      - path: /opt/talklive/caddy.env
+        format: raw
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options: { max-size: 20m, max-file: '5' }
+
+volumes:
+  # Certificates live here; losing them only means Caddy fetches new ones.
+  caddy_data:
+  caddy_config:

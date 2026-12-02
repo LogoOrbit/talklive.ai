@@ -20,13 +20,40 @@ on:
 # One deploy at a time. Two concurrent `flyctl deploy` runs against a single
 # machine race each other, and cancel-in-progress would abort a release
 # mid-rollout, so later pushes queue instead.
+#
+# Shared with hetzner-move.yml, so a Fly deploy never runs during the move.
 concurrency:
   group: fly-deploy
   cancel-in-progress: false
 
 jobs:
+  # After the move to Hetzner (hetzner-move.yml) Fly has no machines left. A
+  # deploy would create one, and two copies of the app would write the same
+  # database, so this stands down; hetzner-deploy.yml deploys instead.
+  where:
+    name: Is TalkLive on Fly?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      fly: ${{ steps.check.outputs.fly }}
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - id: check
+        run: |
+          n=$(flyctl machines list -a talklive-ai --json | jq length)
+          if [ "$n" = "0" ]; then
+            echo "Fly has no machines: TalkLive runs on Hetzner. Skipping."
+            echo "fly=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "fly=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
   deploy:
     name: Build and deploy
+    needs: where
+    if: needs.where.outputs.fly == 'true'
     runs-on: ubuntu-latest
     # A stuck build should not burn an hour of Actions time; the app's own
     # deploys take a few minutes.

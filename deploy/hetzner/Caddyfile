@@ -1,0 +1,24 @@
+{
+	# The app sends plain HTTP to HTTPS itself, straight to the canonical
+	# domain in one hop - the same as on Fly, where force_https was off.
+	auto_https disable_redirects
+}
+
+(to_app) {
+	reverse_proxy app:8080 {
+		# Fly's edge set these and the app trusts Fly-Client-IP. Nothing in
+		# front of this server sets them, so a visitor must not be able to.
+		header_up -Fly-Client-IP
+		header_up -Fly-Forwarded-Proto
+	}
+}
+
+# Every domain the app answers on (from /opt/talklive/caddy.env). Caddy gets
+# and renews their certificates once their DNS points at this server.
+{$SITE_DOMAINS} {
+	import to_app
+}
+
+http:// {
+	import to_app
+}

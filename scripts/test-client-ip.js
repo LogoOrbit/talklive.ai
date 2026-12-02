@@ -62,6 +62,10 @@ ok('CF-Connecting-IP sent straight to Fly (not via Cloudflare) is ignored',
   clientIpFrom({ 'fly-client-ip': '203.0.113.5', 'cf-connecting-ip': '1.1.1.1' }) === '203.0.113.5');
 ok('a junk CF-Connecting-IP is ignored',
   clientIpFrom({ 'fly-client-ip': '172.70.1.2', 'cf-connecting-ip': 'not-an-ip' }) === '172.70.1.2');
+ok('behind Cloudflare without Fly, CF-Connecting-IP is used when the last hop is Cloudflare',
+  clientIpFrom({ 'x-forwarded-for': '172.70.1.2', 'cf-connecting-ip': '203.0.113.9' }, '172.18.0.3') === '203.0.113.9');
+ok('without Fly, CF-Connecting-IP from a non-Cloudflare address is ignored',
+  clientIpFrom({ 'x-forwarded-for': '1.2.3.4, 9.9.9.9', 'cf-connecting-ip': '1.1.1.1' }, '172.18.0.3') === '9.9.9.9');
 ok('rightmost X-Forwarded-For entry is used, not the forged first one',
   clientIpFrom({ 'x-forwarded-for': '1.2.3.4, 9.9.9.9' }, '10.0.0.1') === '9.9.9.9');
 ok('no proxy headers falls back to the socket address',

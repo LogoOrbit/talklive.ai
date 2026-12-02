@@ -1,0 +1,99 @@
+name: Deploy to Hetzner
+
+# Every push to main ships, once TalkLive has moved to Hetzner (hetzner-move.yml
+# leaves /opt/talklive/.moved on the server). Before that, this does nothing
+# and fly-deploy.yml deploys instead.
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'android-native/**'
+      - 'android/**'
+      - '.github/workflows/android*.yml'
+      - '**/*.md'
+  workflow_dispatch:
+
+concurrency:
+  group: hetzner-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HETZNER_IP: ${{ secrets.HETZNER_IP }}
+      HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Is TalkLive on Hetzner?
+        id: where
+        run: |
+          if [ -z "$HETZNER_IP" ] || [ -z "$HETZNER_SSH_KEY" ]; then
+            echo "Not set up yet; Fly deploys instead."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          bash deploy/hetzner/ssh-setup.sh
+          if ssh server test -f /opt/talklive/.moved; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not moved yet; Fly deploys instead."; echo "go=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        if: steps.where.outputs.go == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build and test
+        if: steps.where.outputs.go == 'true'
+        run: |
+          npm ci
+          npm run build:seo
+          npm run build:min
+          node --test scripts/test-compression.js scripts/test-age-assurance.js
+          npm run audit:seo
+          npm run check:bundle
+
+      - name: Upload
+        if: steps.where.outputs.go == 'true'
+        run: rsync -az --delete --exclude .git --exclude node_modules ./ server:/opt/talklive/app/
+
+      # Built first, so the app is down only for the restart itself. Stopping
+      # waits for the shutdown save (stop_grace_period in docker-compose.yml).
+      - name: Build and restart
+        if: steps.where.outputs.go == 'true'
+        run: |
+          ssh server 'set -e
+            cd /opt/talklive/app/deploy/hetzner
+            docker compose build app
+            docker compose up -d
+            docker image prune -f >/dev/null'
+
+      - name: Check it works
+        if: steps.where.outputs.go == 'true'
+        run: |
+          for i in $(seq 1 36); do
+            if curl -fsS -m 5 -H 'Host: talklive.app' "http://$HETZNER_IP/healthz" >/dev/null; then echo "Healthy."; exit 0; fi
+            sleep 5
+          done
+          echo "::error::The app did not become healthy."
+          ssh server 'cd /opt/talklive/app/deploy/hetzner && docker compose logs --tail 80 app' || true
+          exit 1
+
+      - name: Verify production TURN relay
+        if: steps.where.outputs.go == 'true'
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if npm run check:turn -- --from-url https://talklive.app/ice-servers; then
+              exit 0
+            fi
+            echo "TURN not ready yet (attempt $attempt/6); retrying in 10s"
+            sleep 10
+          done
+          exit 1
