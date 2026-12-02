@@ -115,7 +115,9 @@ def render(paras, seed=0):
 <div style="display:none;max-height:0;overflow:hidden">{name} {flag} · {status}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f9"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
-<tr><td style="padding:0 6px 14px;font-family:{FONT};font-size:18px;font-weight:800;color:{INK}">Talk<span style="color:{ACCENT}">Live</span></td></tr>
+<tr><td style="padding:0 6px 14px"><a href="{SITE}" style="text-decoration:none"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td><img src="{SITE}/favicon-192.png" width="34" height="34" alt="TalkLive" style="display:block;width:34px;height:34px;border-radius:9px"></td>
+<td style="padding-left:10px;font-family:{FONT};font-size:19px;font-weight:800;color:{INK}">Talk<span style="color:{ACCENT}">Live</span></td></tr></table></a></td></tr>
 <tr><td>{card}</td></tr>
 <tr><td style="padding:26px 8px 4px;font-family:{FONT}">
 <h1 style="margin:0 0 12px;font-size:24px;line-height:30px;font-weight:800;color:{INK}">{head}</h1>
