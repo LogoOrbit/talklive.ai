@@ -517,7 +517,7 @@
     if (!plusPopupLoad) {
       plusPopupLoad = new Promise(function (resolve, reject) {
         var sc = document.createElement('script');
-        sc.src = '/plus-app-popup.js?v=9b689db10e';
+        sc.src = '/plus-app-popup.js?v=5b49f5f988';
         sc.async = true;
         sc.onload = resolve;
         sc.onerror = function () { plusPopupLoad = null; reject(new Error('plus popup')); };

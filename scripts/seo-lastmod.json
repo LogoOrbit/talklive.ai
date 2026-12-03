@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "82f7d22f7651048e",
-    "date": "2026-11-29",
+    "hash": "d22898e473518da3",
+    "date": "2026-12-03",
     "v": 3
   },
   "/about": {
@@ -9,8 +9,13 @@
     "date": "2026-12-03",
     "v": 3
   },
+  "/android": {
+    "hash": "86faa55758194b38",
+    "date": "2026-12-03",
+    "v": 3
+  },
   "/anonymous-chat": {
-    "hash": "6f38808d3796640a",
+    "hash": "0af8718e6d6052ef",
     "date": "2026-12-03",
     "v": 3
   },
@@ -140,7 +145,7 @@
     "v": 3
   },
   "/chatroulette-alternative": {
-    "hash": "8ccdbd0a823bee70",
+    "hash": "1d067b374ce7546b",
     "date": "2026-12-03",
     "v": 3
   },
@@ -330,7 +335,7 @@
     "v": 3
   },
   "/country-chat-guide": {
-    "hash": "13eb42a987620453",
+    "hash": "87c0d9d0bd55d6c9",
     "date": "2026-12-03",
     "v": 3
   },
@@ -345,7 +350,7 @@
     "v": 3
   },
   "/emerald-chat-alternative": {
-    "hash": "ee6042d0ec5197ce",
+    "hash": "23494b882d002b48",
     "date": "2026-12-03",
     "v": 3
   },
@@ -370,7 +375,7 @@
     "v": 3
   },
   "/how-it-works": {
-    "hash": "444abdee85ddae0f",
+    "hash": "d06d5e7bf230c904",
     "date": "2026-12-03",
     "v": 3
   },
@@ -395,12 +400,12 @@
     "v": 3
   },
   "/language-chat-guide": {
-    "hash": "7448baec45085d81",
+    "hash": "5aeb0d645c4451ce",
     "date": "2026-12-03",
     "v": 3
   },
   "/language-exchange": {
-    "hash": "4a3a37d005f122e8",
+    "hash": "5a38d0de09bb0636",
     "date": "2026-12-03",
     "v": 3
   },
@@ -410,17 +415,17 @@
     "v": 3
   },
   "/late-night-chat": {
-    "hash": "1353d1ae7893ec58",
+    "hash": "288c72cd2c867663",
     "date": "2026-12-03",
     "v": 3
   },
   "/make-friends-online": {
-    "hash": "3469068e9696ccd0",
+    "hash": "dca0af2bfc7de88d",
     "date": "2026-12-03",
     "v": 3
   },
   "/monkey-app-alternative": {
-    "hash": "a9b69f810d27c209",
+    "hash": "e2f54d18a246d6eb",
     "date": "2026-12-03",
     "v": 3
   },
@@ -430,17 +435,17 @@
     "v": 3
   },
   "/omegle-alternative": {
-    "hash": "6ea2e483145e3c82",
+    "hash": "7f6fa30cae0e9156",
     "date": "2026-12-03",
     "v": 3
   },
   "/ometv-alternative": {
-    "hash": "f7005011b852ffdc",
+    "hash": "9ae530873b04ab86",
     "date": "2026-12-03",
     "v": 3
   },
   "/practice-english-speaking": {
-    "hash": "04067cef4e4bc2aa",
+    "hash": "36cd9618fe95459c",
     "date": "2026-12-03",
     "v": 3
   },
@@ -460,17 +465,17 @@
     "v": 3
   },
   "/random-call": {
-    "hash": "e21e33c195adf819",
+    "hash": "9860371d7d87436e",
     "date": "2026-12-03",
     "v": 3
   },
   "/random-text-chat": {
-    "hash": "8c30bc0c01062e8c",
+    "hash": "bf63f7e55ad4d734",
     "date": "2026-12-03",
     "v": 3
   },
   "/random-voice-chat": {
-    "hash": "38a1af97c59a1684",
+    "hash": "8bd7ed626f95a9a4",
     "date": "2026-12-03",
     "v": 3
   },
@@ -510,7 +515,7 @@
     "v": 3
   },
   "/resources": {
-    "hash": "a5874226fc99414f",
+    "hash": "82d26a9c7480de62",
     "date": "2026-12-03",
     "v": 3
   },
@@ -520,17 +525,17 @@
     "v": 3
   },
   "/safety": {
-    "hash": "fac0ee3b35c333ad",
+    "hash": "e87cab4def954181",
     "date": "2026-12-03",
     "v": 3
   },
   "/talk-to-someone": {
-    "hash": "d28c435c4b770d06",
+    "hash": "da8069d859455549",
     "date": "2026-12-03",
     "v": 3
   },
   "/talk-to-strangers": {
-    "hash": "d089596f059bdc70",
+    "hash": "f6c6523a21d6d025",
     "date": "2026-12-03",
     "v": 3
   },
@@ -550,7 +555,7 @@
     "v": 3
   },
   "/voice-chat-vs-video-chat": {
-    "hash": "a17badd9be6e8e75",
+    "hash": "b2247391c3b4bccb",
     "date": "2026-12-03",
     "v": 3
   },

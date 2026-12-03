@@ -1017,6 +1017,11 @@ const GROWTH_EVENTS = new Set([
   'share_prompt',
   'share_open',
   'share_success',
+  // Website -> Android funnel (public/pwa.js): taps through to Google Play,
+  // the "coming soon" card before launch, and its notify-me sign-ups.
+  'play_click',
+  'play_soon_open',
+  'app_notify_signup',
   // Call reachability. media_ok vs media_failed is the ratio that says whether
   // a TURN relay is urgently needed: media_failed counts matches that
   // negotiated fine and then carried no audio, which is what happens to users
@@ -2087,6 +2092,34 @@ const ASSET_LINKS = (() => {
 })();
 app.get('/.well-known/assetlinks.json', (req, res) => {
   res.type('application/json').set('Cache-Control', 'public, max-age=3600').send(ASSET_LINKS);
+});
+
+// Is the Android app live on Google Play yet? (server/app-status.js) Every Play
+// link on the site reads this, so launch day needs no deploy: the links switch
+// from the "coming soon" card to the store as soon as Play publishes the app.
+const growthRecipient = () => (process.env.GROWTH_EMAIL || process.env.ALERT_EMAIL || process.env.OWNER_EMAIL || '').trim();
+const appStatus = require('./app-status').createAppStatus({
+  store,
+  onLive: () => mail.sendMail({
+    to: growthRecipient(),
+    subject: '[TalkLive] TalkLive is live on Google Play',
+    text: `Google Play now serves the TalkLive listing (${require('./app-status').PLAY_URL}).\n\n`
+      + 'Every Play link on talklive.app now opens the store instead of the "coming soon" card.\n'
+      + `Send the launch email to the people who asked to be notified: ${OWNER_URL} (Subscribers tab).`,
+    fromName: 'TalkLive Dashboard',
+  }),
+});
+app.get('/app-status', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=300').json(appStatus.publicStatus());
+});
+
+// Daily drop alerts and a Monday growth digest by email (server/growth-monitor.js).
+const growthMonitor = require('./growth-monitor').createGrowthMonitor({
+  store,
+  mailer: mail,
+  searchConsole: require('./search-console'),
+  recipient: growthRecipient,
+  siteUrl: `https://${ADMIN_HOST || CANONICAL_HOST}`,
 });
 
 // --- GIF search (Giphy) ------------------------------------------------------
@@ -11002,6 +11035,7 @@ store.ready.then(() => {
   warnIfStorageIsEphemeral();
   server.listen(PORT, '0.0.0.0', () => {
     try { subscribers.resume(); } catch (e) { console.error('[subscribers] resume failed:', e.message); }
+    if (process.env.NODE_ENV === 'production') { appStatus.start(); growthMonitor.start(); }
     console.log(`TalkLive server running on port ${PORT}`);
     warnIfNoRelay();
     // Tell the IndexNow network (Bing/Yandex/Seznam/Naver) about every URL in

@@ -2,7 +2,7 @@
 
 > TalkLive (https://talklive.app) is a browser-based random chat service for adults, offering one-to-one voice calls and text chat. Core matching is free and does not require an account. Voice uses encrypted WebRTC over a TURN relay in production and is not recorded or stored by TalkLive. Typed messages are kept in a moderation log (the newest 5,000 messages across the site), and direct-message conversations keep their newest 200 messages, as described in the Privacy Policy.
 
-Key facts: voice-only or text-only modes; optional country and interest preferences do not guarantee a specific match; matching is instant for everyone; optional Premium is announced but not yet available for purchase; no video chat; 18+ policy; leave, block and report controls. Participant identity, age, location and intent are not verified.
+Key facts: voice-only or text-only modes; optional country and interest preferences do not guarantee a specific match; matching is instant for everyone; the optional TalkLive Plus subscription is sold only in the Android app through Google Play, never on the website; no video chat; 18+ policy; leave, block and report controls. Participant identity, age, location and intent are not verified.
 
 ## Common uses
 - Talking to someone new by voice without a camera, phone number or app install (works in any mobile or desktop browser).
@@ -16,6 +16,9 @@ Key facts: voice-only or text-only modes; optional country and interest preferen
 - About 70% of visitors are on a phone. Most conversations are in English; Chinese, Arabic, French, Spanish, Russian and German are the next most common interface languages.
 - Matching prefers people with shared interests and then people using the same interface language, but never makes anyone wait for a match.
 - Text chat is used more than voice; mini games (Tic Tac Toe, Dots & Boxes), reactions, GIFs and a friends list are built in.
+
+## Android app
+- [TalkLive for Android](https://talklive.app/android): distributed only through Google Play as "TalkLive: Talk to Strangers" (package app.talklive). Free; Android 8.0 or later; 17 languages. It never asks for camera, location, contacts, SMS or call-log access. Calls keep going with the screen off. It shares accounts and the matching pool with the website. TalkLive does not publish APK files, so APK or "mod" downloads elsewhere are not from TalkLive. There is no iPhone app; iPhone users use the website in Safari.
 
 ## Main pages
 - [TalkLive app](https://talklive.app/): Start a random voice or text chat instantly.
@@ -52,6 +55,7 @@ Key facts: voice-only or text-only modes; optional country and interest preferen
 - [Languages](https://talklive.app/language-chat-guide): Use TalkLive in 17 languages, including right-to-left Arabic, Persian and Urdu. How the interface language works, how to find people who speak your language, and tips for talking across languages.
 - [Countries](https://talklive.app/country-chat-guide): Guides to talking with people in 30 countries - India, the US, Pakistan, China, Egypt, the UK, Nigeria, Germany, Brazil, Mexico, Turkey and more - and how country matching works.
 - [All Guides](https://talklive.app/resources): Every TalkLive guide in one place: talking to strangers, voice and text chat, safety and privacy, making friends, languages and country guides - and the editorial standards they are written to.
+- [Android app](https://talklive.app/android): TalkLive for Android: free random voice calls and text chats that keep going with the screen off. Every permission explained, how to install it safely, and web vs app.
 
 ## Country guides
 - [India](https://talklive.app/countries/india): Free voice and text chat with people in India - Hindi, English or Hinglish, no sign-up, no camera. Why India talks to strangers like it talks on a long train, and when India is online (IST).

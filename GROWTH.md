@@ -311,6 +311,8 @@ fly secrets set \
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Web push keypair. Generate once with `node -e "console.log(require('web-push').generateVAPIDKeys())"` and never rotate - replacing them silently invalidates every existing subscription. |
 | `VAPID_CONTACT` | Contact address push services require. Falls back to `OWNER_EMAIL`. |
 | `REAL_CONVERSATION_MS` | Test-only override for the referral qualifying threshold. Never set in production. |
+| `GROWTH_EMAIL` | Where the growth monitor sends its daily drop alerts and Monday digest, and the "live on Google Play" email (`server/growth-monitor.js`, `server/app-status.js`). Falls back to `ALERT_EMAIL`, then `OWNER_EMAIL`. |
+| `APP_LIVE` | `1` forces the Play links live, `0` forces the "coming soon" card; unset, the server checks Google Play itself. |
 
 Stripe webhook endpoint to create in the dashboard - subscribe to exactly these
 events:

@@ -12424,7 +12424,7 @@ function openPlusPopup() {
   if (!plusPopupLoad) {
     plusPopupLoad = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = '/plus-app-popup.js?v=9b689db10e';
+      s.src = '/plus-app-popup.js?v=5b49f5f988';
       s.async = true;
       s.onload = resolve;
       s.onerror = () => { plusPopupLoad = null; reject(new Error('plus popup')); };

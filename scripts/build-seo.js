@@ -223,7 +223,7 @@ ${alternates}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/favicon-192.png" />
 <link rel="manifest" href="/site.webmanifest" />
-<script defer src="/pwa.js?v=6caf146da7"></script>
+<script defer src="/pwa.js?v=c6256a6468"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
@@ -725,7 +725,7 @@ function buildLlmsTxt() {
 
 > TalkLive (${SITE}) is a browser-based random chat service for adults, offering one-to-one voice calls and text chat. Core matching is free and does not require an account. Voice uses encrypted WebRTC over a TURN relay in production and is not recorded or stored by TalkLive. Typed messages are kept in a moderation log (the newest 5,000 messages across the site), and direct-message conversations keep their newest 200 messages, as described in the Privacy Policy.
 
-Key facts: voice-only or text-only modes; optional country and interest preferences do not guarantee a specific match; matching is instant for everyone; optional Premium is announced but not yet available for purchase; no video chat; 18+ policy; leave, block and report controls. Participant identity, age, location and intent are not verified.
+Key facts: voice-only or text-only modes; optional country and interest preferences do not guarantee a specific match; matching is instant for everyone; the optional TalkLive Plus subscription is sold only in the Android app through Google Play, never on the website; no video chat; 18+ policy; leave, block and report controls. Participant identity, age, location and intent are not verified.
 
 ## Common uses
 - Talking to someone new by voice without a camera, phone number or app install (works in any mobile or desktop browser).
@@ -739,6 +739,9 @@ Key facts: voice-only or text-only modes; optional country and interest preferen
 - About 70% of visitors are on a phone. Most conversations are in English; Chinese, Arabic, French, Spanish, Russian and German are the next most common interface languages.
 - Matching prefers people with shared interests and then people using the same interface language, but never makes anyone wait for a match.
 - Text chat is used more than voice; mini games (Tic Tac Toe, Dots & Boxes), reactions, GIFs and a friends list are built in.
+
+## Android app
+- [TalkLive for Android](${SITE}/android): distributed only through Google Play as "TalkLive: Talk to Strangers" (package app.talklive). Free; Android 8.0 or later; 17 languages. It never asks for camera, location, contacts, SMS or call-log access. Calls keep going with the screen off. It shares accounts and the matching pool with the website. TalkLive does not publish APK files, so APK or "mod" downloads elsewhere are not from TalkLive. There is no iPhone app; iPhone users use the website in Safari.
 
 ## Main pages
 - [TalkLive app](${SITE}/): Start a random voice or text chat instantly.

@@ -3,9 +3,10 @@
  * which is not on Google Play yet, so every locked thing on the website (Plus
  * faces, covers, filters, themes, likes, history, pricing buttons) ends here:
  * three benefits and a "Notify me when Plus launches" email waitlist (double
- * opt-in through /subscribe, source notify:plus). There is no store link to
- * follow until the app is live. It never applies the locked item - callers
- * just call open() and stop.
+ * opt-in through /subscribe, source notify:plus). Once Google Play publishes
+ * the app (window.TalkLiveApp.live, set by pwa.js from GET /app-status) the
+ * waitlist gives way to a Google Play link. It never applies the locked item -
+ * callers just call open() and stop.
  *
  * Lazy-loaded by window.tlPlusPopup() (app.js / chat.js); also callable
  * directly as window.TalkLivePlusPopup.open().
@@ -17,6 +18,7 @@
   var STYLE_ID = 'tl-plus-popup-css';
   var root = null;
   var lastFocus = null;
+  var keysBound = false;
 
   var CSS = [
     '.tlpp{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,18,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .18s ease}',
@@ -67,25 +69,31 @@
       st.textContent = CSS;
       document.head.appendChild(st);
     }
+    var app = window.TalkLiveApp;
+    var live = !!(app && app.live && typeof app.playUrl === 'function');
     root = document.createElement('div');
     root.className = 'tlpp';
     root.hidden = true;
-    root.innerHTML =
-      '<div class="tlpp-box" role="dialog" aria-modal="true" aria-labelledby="tlppTitle">' +
-        '<img class="tlpp-icon" src="/favicon-192.png" width="68" height="68" alt="" decoding="async">' +
-        '<h2 class="tlpp-title" id="tlppTitle">' + esc(tr('plusWaitTitle', 'TalkLive Plus is coming to Android')) + '</h2>' +
-        '<ul class="tlpp-list">' +
-          '<li>' + CHECK + '<span>' + esc(tr('plusAppB1', 'Choose who you meet: gender and more countries')) + '</span></li>' +
-          '<li>' + CHECK + '<span>' + esc(tr('plusAppB2', 'All avatars, covers and themes')) + '</span></li>' +
-          '<li>' + CHECK + '<span>' + esc(tr('plusAppB3', 'See who liked you, no ads')) + '</span></li>' +
-        '</ul>' +
-        '<p class="tlpp-line">' + esc(tr('plusWaitLine', 'Plus will be sold in the TalkLive Android app, which is not on Google Play yet. Leave your email and we will tell you the day it launches.')) + '</p>' +
+    root.setAttribute('data-live', live ? '1' : '0');
+    var action = live
+      ? '<a class="tlpp-play" href="' + esc(app.playUrl('plus_popup')) + '" target="_blank" rel="noopener">' + esc(tr('plusGetInApp2', 'Get it in the Android app')) + '</a>'
+      : '<p class="tlpp-line">' + esc(tr('plusWaitLine', 'Plus will be sold in the TalkLive Android app, which is not on Google Play yet. Leave your email and we will tell you the day it launches.')) + '</p>' +
         '<form class="tlpp-form" novalidate>' +
           '<input class="tlpp-email" type="email" name="email" autocomplete="email" required maxlength="254" placeholder="' + esc(tr('plusWaitEmail', 'Your email')) + '" aria-label="' + esc(tr('plusWaitEmail', 'Your email')) + '">' +
           '<input class="tlpp-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
           '<button type="submit" class="tlpp-play">' + esc(tr('plusWaitBtn', 'Notify me when Plus launches')) + '</button>' +
           '<p class="tlpp-msg" role="status" aria-live="polite"></p>' +
-        '</form>' +
+        '</form>';
+    root.innerHTML =
+      '<div class="tlpp-box" role="dialog" aria-modal="true" aria-labelledby="tlppTitle">' +
+        '<img class="tlpp-icon" src="/favicon-192.png" width="68" height="68" alt="" decoding="async">' +
+        '<h2 class="tlpp-title" id="tlppTitle">' + esc(live ? tr('plusLiveTitle', 'Get TalkLive Plus in the Android app') : tr('plusWaitTitle', 'TalkLive Plus is coming to Android')) + '</h2>' +
+        '<ul class="tlpp-list">' +
+          '<li>' + CHECK + '<span>' + esc(tr('plusAppB1', 'Choose who you meet: gender and more countries')) + '</span></li>' +
+          '<li>' + CHECK + '<span>' + esc(tr('plusAppB2', 'All avatars, covers and themes')) + '</span></li>' +
+          '<li>' + CHECK + '<span>' + esc(tr('plusAppB3', 'See who liked you, no ads')) + '</span></li>' +
+        '</ul>' +
+        action +
         '<button type="button" class="tlpp-close">' + esc(tr('plusAppNotNow', 'Not now')) + '</button>' +
       '</div>';
     document.body.appendChild(root);
@@ -93,7 +101,12 @@
       if (e.target === root || e.target.closest('.tlpp-close')) close();
     });
     var form = root.querySelector('.tlpp-form');
-    form.addEventListener('submit', function (e) {
+    var playLink = root.querySelector('a.tlpp-play');
+    if (playLink) playLink.addEventListener('click', function () {
+      try { if (typeof window.trackGrowthEvent === 'function') window.trackGrowthEvent('premium_upsell_click'); } catch (err) { /* analytics only */ }
+      setTimeout(close, 0);
+    });
+    if (form) form.addEventListener('submit', function (e) {
       e.preventDefault();
       var input = form.querySelector('.tlpp-email');
       var btn = form.querySelector('.tlpp-play');
@@ -127,6 +140,8 @@
         msg.textContent = (err && err.message) || tr('plusWaitFail', 'Could not sign you up. Please try again.');
       });
     });
+    if (keysBound) return;
+    keysBound = true;
     document.addEventListener('keydown', function (e) {
       if (!root || root.hidden) return;
       if (e.key === 'Escape') { e.stopPropagation(); close(); }
@@ -141,6 +156,9 @@
   }
 
   function open() {
+    // The app went live since this popup was built: build it again.
+    var liveNow = !!(window.TalkLiveApp && window.TalkLiveApp.live);
+    if (root && root.hidden && root.getAttribute('data-live') !== (liveNow ? '1' : '0')) { root.remove(); root = null; }
     if (!root) build();
     if (!root.hidden) return;
     lastFocus = document.activeElement;

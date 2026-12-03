@@ -127,6 +127,8 @@ function head(page, wordCount) {
         '@type': 'FAQPage', '@id': `${canonical}#faq`,
         mainEntity: c.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
       },
+      // Page-specific entities, e.g. the MobileApplication on /android.
+      ...(c.extraLd || []),
     ],
   };
   const preloads = (c.preload || []).map((f) => `<link rel="preload" href="/fonts/mag/${f}.woff2" as="font" type="font/woff2" crossorigin />`).join('\n');
@@ -163,7 +165,7 @@ function head(page, wordCount) {
 ${preloads}
 <link rel="stylesheet" href="/journal.css?v=${S.CSS_VERSION}" />
 <style>${BASE_CSS}${c.css}${S.ctaVars(c.slug)}</style>
-<script defer src="/pwa.js?v=6caf146da7"></script>
+<script defer src="/pwa.js?v=c6256a6468"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>`;
 }

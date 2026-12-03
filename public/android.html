@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>TalkLive App for Android - Voice Chat, No Camera</title>
+<meta name="description" content="TalkLive for Android: free random voice calls and chats that keep going with the screen off. Every permission explained, safe install, web vs app." />
+<meta name="keywords" content="talklive app, talklive android, talk to strangers app, random voice call app, voice chat app android, talklive apk" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta name="theme-color" content="#0b1430" />
+<meta name="author" content="TalkLive" />
+<link rel="canonical" href="https://talklive.app/android" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="TalkLive" />
+<meta property="og:title" content="TalkLive App for Android - Voice Chat, No Camera" />
+<meta property="og:description" content="TalkLive for Android: free random voice calls and chats that keep going with the screen off. Every permission explained, safe install, web vs app." />
+<meta property="og:url" content="https://talklive.app/android" />
+<meta property="og:image" content="https://talklive.app/og-image.png?v=74c36de039" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="TalkLive for Android" />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@talkliveapp" />
+<meta name="twitter:title" content="TalkLive App for Android - Voice Chat, No Camera" />
+<meta name="twitter:description" content="TalkLive for Android: free random voice calls and chats that keep going with the screen off. Every permission explained, safe install, web vs app." />
+<meta name="twitter:image" content="https://talklive.app/og-image.png?v=74c36de039" />
+<meta name="twitter:image:alt" content="TalkLive for Android" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/favicon-192.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="preload" href="/fonts/mag/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/mag/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/journal.css?v=a8819dfb30" />
+<style>
+.c-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:1180px;margin:0 auto;padding:12px 20px;font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em}
+.c-bar a{text-decoration:none}
+.c-bar .c-brand{font-weight:700;letter-spacing:.06em}
+.c-bar nav{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.c-bar nav a{opacity:.8}.c-bar nav a:hover{opacity:1;text-decoration:underline}
+.c-bar .c-bar-talk{opacity:1;padding:7px 14px;border:1.5px solid currentColor;border-radius:999px}
+.c-ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.c-ctas a{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.c-faq details{border-top:1px solid var(--rule,rgba(0,0,0,.15));padding:14px 0}
+.c-faq summary{cursor:pointer;list-style:none}
+.c-faq summary::-webkit-details-marker{display:none}
+.c-faq summary::after{content:"+";float:right;margin-left:12px}
+.c-faq details[open] summary::after{content:"\2212"}
+.c-faq details p{margin:10px 0 0}
+.c-answer{max-width:900px;margin:22px auto 0;padding:4px 20px 4px 18px;border-left:4px solid var(--accent,var(--hi,currentColor));box-sizing:border-box;width:calc(100% - 40px)}
+.c-answer h2{font:700 clamp(20px,2.6vw,26px)/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;margin:14px 0 6px}
+.c-answer p{font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 14px;max-width:70ch}
+.c-guides{max-width:1180px;margin:64px auto 0;padding:0 20px}
+.c-guides h2{font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px;opacity:.75}
+.c-guides ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font:500 15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.c-guides a{text-decoration:none;border-bottom:1px solid currentColor}
+/* --mast is the top bar's text colour, often white; the footer sits on the page background. */
+.c-page .j-foot{color:var(--ink,#111)}
+@media (max-width:640px){.c-bar{font-size:12px}.c-bar nav{gap:12px;flex-wrap:nowrap}.c-bar nav a:nth-child(1),.c-bar nav a:nth-child(2),.c-bar nav a:nth-child(4){display:none}}
+
+:root{--night:#0b1430;--night2:#131f45;--mist:#f3f5fb;--ink:#101629;--line:#d9deec;--lime:#7cf29c;--sky:#5ab4ff;--amber:#ffc24b;--mast:#f3f5fb}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--mist);color:var(--ink)}
+.c-bar{background:var(--night);color:var(--mast);max-width:none}
+.an-hero{background:radial-gradient(120% 90% at 80% 10%,#1d3270 0,var(--night) 60%);color:#eef2ff;padding:46px 20px 64px;overflow:hidden}
+.an-hero-in{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:44px;align-items:center}
+.an-hero h1{font:700 clamp(46px,7.4vw,96px)/.92 "Bricolage Grotesque",sans-serif;letter-spacing:-.045em;margin:0 0 18px}
+.an-hero h1 span{color:var(--lime)}
+.an-dek{font-size:19.5px;line-height:1.6;color:#c4cdea;margin:0 0 26px;max-width:620px}
+.an-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.an-play{display:inline-flex;align-items:center;gap:12px;padding:12px 22px 12px 18px;border-radius:14px;background:#000;color:#fff;text-decoration:none;border:1px solid #3a4569;min-height:56px;box-sizing:border-box}
+.an-play svg{width:26px;height:28px;flex:none}
+.an-play span{display:flex;flex-direction:column;line-height:1.1}
+.an-play small{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#c9cfdf}
+.an-play b{font:700 21px/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.an-play:hover{border-color:var(--lime)}
+.an-web{color:#c4cdea;font-size:15.5px}
+.an-web a{color:#fff}
+.an-phone{justify-self:center;width:min(300px,78vw);aspect-ratio:9/18.5;border-radius:42px;background:#05080f;border:10px solid #1f2a4d;box-shadow:0 40px 90px -30px rgba(0,0,0,.8),inset 0 0 0 1px #33406b;padding:46px 14px 18px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:12px}
+.an-phone::before{content:"";position:absolute;top:14px;left:50%;width:70px;height:18px;border-radius:12px;background:#111a33;transform:translateX(-50%)}
+.an-clock{text-align:center;font:700 58px/1 "Bricolage Grotesque",sans-serif;color:#e9eeff;letter-spacing:-.03em}
+.an-date{text-align:center;color:#8f9bc4;font-size:13.5px;margin-top:-6px}
+.an-note{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px 14px;color:#e8ecfb;font-size:13.5px;line-height:1.4}
+.an-note b{display:flex;align-items:center;gap:7px;font-size:12px;color:#aeb8dc;font-weight:500;margin-bottom:4px}
+.an-note b i{width:16px;height:16px;border-radius:5px;background:linear-gradient(135deg,#2a6fe8,#00d7fe);display:inline-block}
+.an-note strong{display:block;font-size:15px;color:#fff}
+.an-live{display:inline-flex;align-items:center;gap:6px;color:var(--lime);font-weight:500}
+.an-live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);animation:anPulse 1.6s ease-in-out infinite}
+@keyframes anPulse{50%{opacity:.25}}
+.an-btns{display:flex;gap:8px;margin-top:8px}
+.an-btns span{flex:1;text-align:center;padding:7px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:12.5px}
+.an-btns span:last-child{background:#d8424a;color:#fff}
+.an-main{max-width:980px;margin:0 auto;padding:10px 20px 0}
+.an-sec{padding:46px 0;border-bottom:1px solid var(--line)}
+.an-sec h2{font:700 clamp(30px,4vw,46px)/1.04 "Bricolage Grotesque",sans-serif;letter-spacing:-.035em;margin:0 0 14px}
+.an-sec p{font-size:18px;line-height:1.7;margin:0 0 1em}
+.an-sec a{color:#2457c5}
+.an-kicker{font:700 13px/1 "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5b6aa0;margin:0 0 12px}
+.an-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 0}
+.an-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.an-card h3{font:700 20px/1.2 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.an-card p{font-size:16px;line-height:1.6;margin:0}
+.an-perm{width:100%;border-collapse:collapse;margin:16px 0 8px;font-size:16px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.an-perm th,.an-perm td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.an-perm th{background:#e9edf8;font-weight:500;font-size:14px;letter-spacing:.02em}
+.an-perm td:first-child{font-weight:500;width:34%}
+.an-never{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;padding:0;list-style:none}
+.an-never li{padding:8px 14px;border-radius:999px;background:#fff;border:1px dashed #b8c1dc;font-size:15px;text-decoration:line-through;text-decoration-color:#d8424a;text-decoration-thickness:2px}
+.an-warn{background:#fff6e0;border:1px solid #f0d58e;border-left:8px solid var(--amber);border-radius:12px;padding:16px 18px;margin:16px 0}
+.an-warn p{margin:0;font-size:17px}
+.an-vs{width:100%;border-collapse:collapse;margin:16px 0 0;font-size:16px;background:#fff;border:1px solid var(--line)}
+.an-vs th,.an-vs td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;line-height:1.45;vertical-align:top}
+.an-vs thead th{background:var(--night);color:#fff;font-weight:500}
+.an-vs td:first-child{font-weight:500}
+.an-steps{counter-reset:s;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.an-steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;font-size:17px;line-height:1.6}
+.an-steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--night);color:var(--lime);font:700 18px/1 "Bricolage Grotesque",sans-serif}
+.c-faq{max-width:980px;margin:0 auto;padding:44px 20px 0}
+.c-faq h2{font:700 38px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin:0 0 14px}
+.c-faq summary{font:500 17.5px/1.4 "DM Sans",sans-serif}
+.c-faq p{font-size:16.5px;line-height:1.65}
+.an-end{background:var(--night);color:#eef2ff;margin-top:60px;padding:56px 20px;text-align:center}
+.an-end h2{font:700 clamp(34px,5.6vw,66px)/.98 "Bricolage Grotesque",sans-serif;letter-spacing:-.04em;margin:0 0 14px}
+.an-end p{color:#c4cdea;font-size:18px;margin:0 auto 24px;max-width:560px}
+.an-end .an-row,.an-end .c-ctas{justify-content:center}
+.an-end .c-ctas{margin-top:18px}
+@media (max-width:860px){.an-hero-in{grid-template-columns:1fr}.an-phone{width:min(260px,70vw)}.an-grid{grid-template-columns:1fr}.an-perm td:first-child{width:40%}}
+@media (max-width:560px){.an-perm,.an-vs{font-size:14.5px}.an-perm th,.an-perm td,.an-vs th,.an-vs td{padding:10px}}
+@media (prefers-reduced-motion:reduce){.an-live::before{animation:none}}
+:root{--cta-talk:#7cf29c;--cta-talk-ink:#0b1430;--cta-chat:#fff;--cta-chat-ink:#0b1430}</style>
+<script defer src="/pwa.js?v=c6256a6468"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://talklive.app/#organization","name":"TalkLive","url":"https://talklive.app/","sameAs":["https://www.instagram.com/talklive.app/","https://www.facebook.com/people/TalkLive/61591751700039/","https://x.com/talkliveapp","https://www.tiktok.com/@talkliveapp","https://www.youtube.com/@talkliveapp","https://www.pinterest.com/talklive.app/","https://www.crunchbase.com/organization/talklive"],"logo":{"@type":"ImageObject","url":"https://talklive.app/favicon-192.png","width":192,"height":192}},{"@type":"WebSite","@id":"https://talklive.app/#website","url":"https://talklive.app/","name":"TalkLive","alternateName":["Talk Live","TalkLive App"],"publisher":{"@id":"https://talklive.app/#organization"}},{"@type":"WebPage","@id":"https://talklive.app/android#webpage","url":"https://talklive.app/android","name":"TalkLive App for Android - Voice Chat, No Camera","description":"TalkLive for Android: free random voice calls and chats that keep going with the screen off. Every permission explained, safe install, web vs app.","inLanguage":"en","datePublished":"2026-12-03","dateModified":"2026-12-03","wordCount":1295,"about":{"@id":"https://talklive.app/android#app"},"isPartOf":{"@id":"https://talklive.app/#website"},"publisher":{"@id":"https://talklive.app/#organization"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://talklive.app/og-image.png?v=74c36de039","width":1200,"height":630}},{"@type":"BreadcrumbList","@id":"https://talklive.app/android#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://talklive.app/"},{"@type":"ListItem","position":2,"name":"Android app","item":"https://talklive.app/android"}]},{"@type":"FAQPage","@id":"https://talklive.app/android#faq","mainEntity":[{"@type":"Question","name":"Is the TalkLive app free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Calls, text chats and friends are free in the app, as on the website. TalkLive is supported by ads; the optional TalkLive Plus subscription adds filters and extras and removes ads."}},{"@type":"Question","name":"Is there a TalkLive app for iPhone?","acceptedAnswer":{"@type":"Answer","text":"Not yet. On iPhone, open talklive.app in Safari: calls and chats work the same. Use Share > Add to Home Screen for an app-like icon."}},{"@type":"Question","name":"Which Android version do I need?","acceptedAnswer":{"@type":"Answer","text":"Android 8.0 (Oreo) or later, a working microphone and an internet connection. Wi-Fi or mobile data both work."}},{"@type":"Question","name":"Does the TalkLive app use my camera?","acceptedAnswer":{"@type":"Answer","text":"No. The app does not request camera permission at all, so it cannot turn your camera on. Calls are audio only."}},{"@type":"Question","name":"Does the app need my phone number?","acceptedAnswer":{"@type":"Answer","text":"No. You can start talking without an account. An account is optional, needs only an email address or Google sign-in, and is only for keeping friends and chats."}},{"@type":"Question","name":"Where can I download the TalkLive APK?","acceptedAnswer":{"@type":"Answer","text":"Only from Google Play. TalkLive does not publish APK files anywhere else, and \"mod\" or \"Plus unlocked\" APKs on other sites are not made by TalkLive. Plus purchases are checked by the TalkLive server through Google Play, so a modified app cannot unlock them."}},{"@type":"Question","name":"Can I use my website account in the app?","acceptedAnswer":{"@type":"Answer","text":"Yes. Sign in with the same email or Google account and your friends, chats and streak are there. If you are signed in on two devices, a banner lets you choose which one to use."}},{"@type":"Question","name":"Why is there a notification while I am on a call?","acceptedAnswer":{"@type":"Answer","text":"Android requires a visible notification whenever an app keeps using the microphone in the background. It is what lets the call continue with the screen off, and it disappears when you hang up."}},{"@type":"Question","name":"How do I delete my account from the app?","acceptedAnswer":{"@type":"Answer","text":"Open Profile, choose Delete account and confirm with your password (or type DELETE if you use Google sign-in). It removes your account, friends, chats, streak and passport for good. You can also do it at talklive.app/delete-account."}}]},{"@type":"Service","@id":"https://talklive.app/android#app","name":"TalkLive: Talk to Strangers","alternateName":"TalkLive","url":"https://talklive.app/android","description":"Random one-to-one voice calls and text chats with adults worldwide. No sign-up, no camera, no phone number.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"additionalType":"https://schema.org/MobileApplication","serviceType":"Random voice and text chat","category":"SocialNetworkingApplication","provider":{"@id":"https://talklive.app/#organization"},"areaServed":"Worldwide","availableChannel":{"@type":"ServiceChannel","serviceUrl":"https://talklive.app/android","availableLanguage":["en","es","hi","ar","ur","bn","pt","id","fr","de","it","ru","tr","fa","ja","ko","zh"]},"brand":{"@type":"Brand","name":"TalkLive"}}]}</script>
+<link rel="stylesheet" href="/site-chrome.css?v=bdf16dcf4a" />
+</head>
+<body class="c-page c-android">
+<a class="skip" href="#story">Skip to the guide</a>
+<header class="c-bar">
+  <a class="c-brand" href="/">TalkLive</a>
+  <nav class="tl-hnav" aria-label="Site"><a href="/">Home</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/pricing">Pricing</a><a class="c-bar-talk" href="/?talk=1&amp;utm_source=seo" rel="nofollow">Talk now</a></nav>
+</header>
+<main id="story">
+<section class="an-hero">
+  <div class="an-hero-in">
+    <div>
+      <h1>TalkLive for <span>Android</span></h1>
+      <p class="an-dek">The same one-tap voice calls and text chats as talklive.app, in an app that keeps a call going when the screen turns off, rings when a friend calls, and never asks for your camera.</p>
+      <div class="an-row"><a class="an-play" href="https://play.google.com/store/apps/details?id=app.talklive&amp;utm_source=website&amp;utm_medium=android_hero&amp;utm_campaign=android" data-play-medium="android_hero" target="_blank" rel="noopener"><svg viewBox="0 0 24 26" aria-hidden="true"><path fill="#00d7fe" d="M1.1.6C.8.9.6 1.4.6 2v22c0 .6.2 1.1.5 1.4l.1.1L13.5 13.2v-.3L1.2.5z"/><path fill="#ffce00" d="m17.6 17.3-4.1-4.1v-.3l4.1-4.1.1.1 4.9 2.8c1.4.8 1.4 2.1 0 2.9l-4.9 2.8z"/><path fill="#ff3a44" d="M17.7 17.3 13.5 13 1.1 25.4c.5.5 1.2.5 2.1.1l14.5-8.2"/><path fill="#00f076" d="M17.7 8.7 3.2.5C2.3 0 1.6.1 1.1.6L13.5 13z"/></svg><span><small>Coming soon on</small><b>Google Play</b></span></a><span class="an-web">Or <a href="/?talk=1&amp;utm_source=seo" rel="nofollow">talk in your browser now</a></span></div>
+    </div>
+    <div class="an-phone" aria-hidden="true">
+      <div class="an-clock">23:41</div>
+      <div class="an-date">Thursday</div>
+      <div class="an-note"><b><i></i>TalkLive · now</b><strong>On a TalkLive call</strong><span class="an-live">Live · 12:08</span><div class="an-btns"><span>Mute</span><span>Hang up</span></div></div>
+      <div class="an-note"><b><i></i>TalkLive · 2m</b><strong>Amara sent you a message</strong>Same time tomorrow? Bring the playlist.</div>
+    </div>
+  </div>
+</section>
+<section class="c-answer" aria-label="Short answers"><h2>Is there a TalkLive app?</h2><p>Yes, for Android. TalkLive for Android comes from Google Play only, listed as &quot;TalkLive: Talk to Strangers&quot; (package app.talklive). It is free and needs Android 8.0 or later. On iPhone and computers, TalkLive runs in the browser at talklive.app.</p></section>
+
+<div class="an-main">
+  <section class="an-sec">
+    <p class="an-kicker">Why an app at all</p>
+    <h2>What the app does that a browser tab cannot</h2>
+    <p>TalkLive started in the browser, and it still works there on any phone or computer. But a web page on Android lives on borrowed time: lock the screen or switch to another app and Android may pause the tab, and a call in progress can drop with it. The app was built for the things a tab cannot promise.</p>
+    <div class="an-grid">
+      <div class="an-card"><h3>Calls that survive the lock screen</h3><p>A live call runs in an Android foreground service, shown as the "On a TalkLive call" notification. Lock the phone, open your messages, and the call keeps going until one of you hangs up.</p></div>
+      <div class="an-card"><h3>Friends can reach you</h3><p>Calls from friends ring and messages pop up as notifications while TalkLive is in the background. "Keep running in background" in Settings keeps that working after you swipe the app away.</p></div>
+      <div class="an-card"><h3>TalkLive Plus lives here</h3><p>Plus (gender and wider country filters, every avatar, cover and theme, see who liked you, no ads) is sold only in the Android app, through Google Play Billing.</p></div>
+      <div class="an-card"><h3>Links open in the app</h3><p>Once it is installed, talklive.app links (including friend invites) open straight in the app. Long-press the icon for Voice call or Text chat shortcuts.</p></div>
+      <div class="an-card"><h3>Your language, per app</h3><p>Seventeen languages, from Hindi, Urdu and Bengali to Arabic, Indonesian and Turkish. On Android 13 and later you can give TalkLive its own language without changing the phone's.</p></div>
+      <div class="an-card"><h3>Headsets just work</h3><p>Wired and Bluetooth headsets are picked up during calls, with a speaker toggle on the call screen for hands-free.</p></div>
+    </div>
+  </section>
+
+  <section class="an-sec">
+    <p class="an-kicker">Read before you tap Allow</p>
+    <h2>Every permission, and why it is there</h2>
+    <p>A voice app has to ask for some access. Here is the full list from the app's manifest, in plain words. Android asks you before the sensitive ones are used, and you can turn them off later in Settings &gt; Apps &gt; TalkLive.</p>
+    <table class="an-perm">
+      <thead><tr><th scope="col">Permission</th><th scope="col">What TalkLive uses it for</th></tr></thead>
+      <tbody>
+        <tr><td>Microphone</td><td>Voice calls and voice messages to friends. Asked the first time you tap Talk. Calls are never recorded.</td></tr>
+        <tr><td>Notifications</td><td>Calls and messages from friends, missed-call alerts. Android 13 and later ask first; everything else works without it.</td></tr>
+        <tr><td>Microphone in a foreground service</td><td>Keeps a live call going with the screen off. Only while you are on a call, always with a visible notification.</td></tr>
+        <tr><td>Background messaging service</td><td>Only if you switch on "Keep running in background": holds the connection so friends' calls still reach you.</td></tr>
+        <tr><td>Run at startup</td><td>Restarts that optional background connection after a reboot or an update. Does nothing if the setting is off.</td></tr>
+        <tr><td>Nearby devices (Bluetooth)</td><td>Sends call audio to a Bluetooth headset.</td></tr>
+        <tr><td>Internet, network state, audio settings, vibration, keep awake</td><td>Connecting calls, switching between earpiece and speaker, and ringing for incoming calls.</td></tr>
+      </tbody>
+    </table>
+    <p>And the access TalkLive never asks for:</p>
+    <ul class="an-never"><li>Camera</li><li>Location</li><li>Contacts</li><li>Phone calls and call logs</li><li>SMS</li><li>Photos and files</li></ul>
+    <p>The country shown to the people you meet comes from your network, not from GPS, and it is only the country. More on what is kept and for how long is in the <a href="/privacy">privacy policy</a>.</p>
+  </section>
+
+  <section class="an-sec">
+    <p class="an-kicker">Searching for an APK?</p>
+    <h2>Get it from Google Play, and only there</h2>
+    <div class="an-warn"><p>TalkLive does not publish APK files. A "TalkLive APK", "mod" or "Plus unlocked" download on a mirror site is not from us, and a modified app can carry malware with whatever access you grant it.</p></div>
+    <p>There is nothing to gain from one either. Plus is checked by the TalkLive server against Google Play for every account, so a patched app cannot switch it on, and the app updates itself from Play with every fix. The real listing is "TalkLive: Talk to Strangers" by TalkLive, package name <code>app.talklive</code>, and every link on this site goes to it.</p>
+    <ol class="an-steps">
+      <li>Tap the Google Play button on this page from your Android phone, or search Play for "TalkLive".</li>
+      <li>Check the developer is TalkLive and install. TalkLive is for adults 18 and over.</li>
+      <li>Open it and tap Talk or Chat. No account needed; sign in later only if you want to keep friends.</li>
+    </ol>
+  </section>
+
+  <section class="an-sec">
+    <p class="an-kicker">Web or app</p>
+    <h2>Which one should you use?</h2>
+    <p>Both connect you to the same people: the website and the app share one matching pool, so nobody is split between them. Use whichever fits the moment.</p>
+    <table class="an-vs">
+      <thead><tr><th scope="col"></th><th scope="col">talklive.app (browser)</th><th scope="col">Android app</th></tr></thead>
+      <tbody>
+        <tr><td>Install</td><td>Nothing to install</td><td>From Google Play</td></tr>
+        <tr><td>Works on</td><td>Android, iPhone, Windows, Mac, Linux</td><td>Android 8.0 and later</td></tr>
+        <tr><td>Screen off during a call</td><td>The call may drop</td><td>The call keeps going</td></tr>
+        <tr><td>Friend calls in the background</td><td>If your browser allows notifications</td><td>Rings like a call</td></tr>
+        <tr><td>TalkLive Plus</td><td>Not sold on the web</td><td>Yes, through Google Play</td></tr>
+        <tr><td>Camera</td><td>Never used</td><td>No camera permission</td></tr>
+        <tr><td>Account</td><td colspan="2">Optional, and the same account works on both</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section class="c-faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions about the app</h2><details><summary>Is the TalkLive app free?</summary><p>Yes. Calls, text chats and friends are free in the app, as on the website. TalkLive is supported by ads; the optional TalkLive Plus subscription adds filters and extras and removes ads.</p></details><details><summary>Is there a TalkLive app for iPhone?</summary><p>Not yet. On iPhone, open talklive.app in Safari: calls and chats work the same. Use Share &gt; Add to Home Screen for an app-like icon.</p></details><details><summary>Which Android version do I need?</summary><p>Android 8.0 (Oreo) or later, a working microphone and an internet connection. Wi-Fi or mobile data both work.</p></details><details><summary>Does the TalkLive app use my camera?</summary><p>No. The app does not request camera permission at all, so it cannot turn your camera on. Calls are audio only.</p></details><details><summary>Does the app need my phone number?</summary><p>No. You can start talking without an account. An account is optional, needs only an email address or Google sign-in, and is only for keeping friends and chats.</p></details><details><summary>Where can I download the TalkLive APK?</summary><p>Only from Google Play. TalkLive does not publish APK files anywhere else, and &quot;mod&quot; or &quot;Plus unlocked&quot; APKs on other sites are not made by TalkLive. Plus purchases are checked by the TalkLive server through Google Play, so a modified app cannot unlock them.</p></details><details><summary>Can I use my website account in the app?</summary><p>Yes. Sign in with the same email or Google account and your friends, chats and streak are there. If you are signed in on two devices, a banner lets you choose which one to use.</p></details><details><summary>Why is there a notification while I am on a call?</summary><p>Android requires a visible notification whenever an app keeps using the microphone in the background. It is what lets the call continue with the screen off, and it disappears when you hang up.</p></details><details><summary>How do I delete my account from the app?</summary><p>Open Profile, choose Delete account and confirm with your password (or type DELETE if you use Google sign-in). It removes your account, friends, chats, streak and passport for good. You can also do it at talklive.app/delete-account.</p></details></section>
+<section class="an-end">
+  <h2>Screen off. Still talking.</h2>
+  <p>Get the app for calls that last, or start one right here in your browser.</p>
+  <div class="an-row"><a class="an-play" href="https://play.google.com/store/apps/details?id=app.talklive&amp;utm_source=website&amp;utm_medium=android_footer&amp;utm_campaign=android" data-play-medium="android_footer" target="_blank" rel="noopener"><svg viewBox="0 0 24 26" aria-hidden="true"><path fill="#00d7fe" d="M1.1.6C.8.9.6 1.4.6 2v22c0 .6.2 1.1.5 1.4l.1.1L13.5 13.2v-.3L1.2.5z"/><path fill="#ffce00" d="m17.6 17.3-4.1-4.1v-.3l4.1-4.1.1.1 4.9 2.8c1.4.8 1.4 2.1 0 2.9l-4.9 2.8z"/><path fill="#ff3a44" d="M17.7 17.3 13.5 13 1.1 25.4c.5.5 1.2.5 2.1.1l14.5-8.2"/><path fill="#00f076" d="M17.7 8.7 3.2.5C2.3 0 1.6.1 1.1.6L13.5 13z"/></svg><span><small>Coming soon on</small><b>Google Play</b></span></a></div>
+  <div class="c-ctas tl-go-row"><a class="tl-go-btn tl-go-talk" href="/?talk=1&amp;utm_source=seo" rel="nofollow" data-tl-go="talk"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span class="tl-go-txt">Talk in the browser<small>Live voice call with a real person</small></span><svg class="tl-go-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a class="tl-go-btn tl-go-chat" href="/chat?go=1&amp;utm_source=seo" rel="nofollow" data-tl-go="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9.5L5 21.6V18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><circle class="tl-dot" cx="7.5" cy="10.5" r="1.6"/><circle class="tl-dot" cx="12" cy="10.5" r="1.6"/><circle class="tl-dot" cx="16.5" cy="10.5" r="1.6"/></svg><span class="tl-go-txt">Text chat instead<small>Live text chat with a real person</small></span><svg class="tl-go-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div>
+</section>
+</main>
+<aside class="c-guides" aria-label="From the Journal"><h2>Read more in the Journal</h2><ul><li><a href="/blog/how-to-spot-a-bot-or-scam-in-random-chat">A Field Guide to the Scams That Start With &quot;Hi&quot;</a></li><li><a href="/blog/why-a-call-beats-texting">Why One Phone Call Beats Fifty Texts</a></li></ul></aside><aside class="c-guides" aria-label="Other guides"><h2>More guides</h2><ul><li><a href="/talk-to-strangers">Talk to Strangers</a></li><li><a href="/random-voice-chat">Random Voice Chat</a></li><li><a href="/random-text-chat">Random Text Chat</a></li><li><a href="/anonymous-chat">Anonymous Chat</a></li><li><a href="/random-call">Random Call</a></li><li><a href="/talk-to-someone">Talk to Someone</a></li><li><a href="/late-night-chat">Late Night Chat</a></li><li><a href="/make-friends-online">Make Friends Online</a></li><li><a href="/practice-english-speaking">Practice English Speaking</a></li><li><a href="/language-exchange">Language Exchange</a></li><li><a href="/voice-chat-vs-video-chat">Voice Chat vs Video Chat</a></li><li><a href="/omegle-alternative">Omegle Alternative</a></li><li><a href="/ometv-alternative">OmeTV Alternative</a></li><li><a href="/chatroulette-alternative">Chatroulette Alternative</a></li><li><a href="/monkey-app-alternative">Monkey Alternative</a></li><li><a href="/emerald-chat-alternative">Emerald Chat Alternative</a></li><li><a href="/how-it-works">How TalkLive Works</a></li><li><a href="/safety">Safety Center</a></li><li><a href="/language-chat-guide">Languages</a></li><li><a href="/country-chat-guide">Countries</a></li><li><a href="/resources">All Guides</a></li></ul></aside>
+<footer class="j-foot">
+<div class="tl-foot">
+<nav class="tl-foot-main" aria-label="Footer"><a href="/">Home</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/pricing">Pricing</a></nav>
+<nav class="tl-social" data-social aria-label="TalkLive on social media"><a href="https://www.instagram.com/talklive.app/" rel="me noopener" target="_blank" aria-label="TalkLive on Instagram (@talklive.app)" title="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a><a href="https://www.facebook.com/people/TalkLive/61591751700039/" rel="me noopener" target="_blank" aria-label="TalkLive on Facebook (TalkLive)" title="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg></a><a href="https://x.com/talkliveapp" rel="me noopener" target="_blank" aria-label="TalkLive on X (@talkliveapp)" title="X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.5 3.5h5.2l11.8 17h-5.2z"/><path d="M19.8 3.5 4.2 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a><a href="https://www.tiktok.com/@talkliveapp" rel="me noopener" target="_blank" aria-label="TalkLive on TikTok (@talkliveapp)" title="TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M14 3.5v11.2a3.7 3.7 0 1 1-3.7-3.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M14 3.5c.4 2.7 2.3 4.6 5 4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a><a href="https://www.youtube.com/@talkliveapp" rel="me noopener" target="_blank" aria-label="TalkLive on YouTube (@talkliveapp)" title="YouTube"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M6.5 5h11A4.5 4.5 0 0 1 22 9.5v5a4.5 4.5 0 0 1-4.5 4.5h-11A4.5 4.5 0 0 1 2 14.5v-5A4.5 4.5 0 0 1 6.5 5zm3.5 3.6v6.8l5.6-3.4z"/></svg></a><a href="https://www.pinterest.com/talklive.app/" rel="me noopener" target="_blank" aria-label="TalkLive on Pinterest (@talklive.app)" title="Pinterest"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.6 8.2c2.6-.6 4.6.8 4.3 3.1-.3 2.3-2.5 3.4-4.3 2.4M11.9 9.6 9.8 20.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a><a href="mailto:info@talklive.app" aria-label="Email info@talklive.app" title="info@talklive.app"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a></nav>
+<div class="tl-foot-sub" data-subscribe-slot></div>
+<nav class="tl-foot-more" aria-label="More"><a href="/community">Community</a><a href="/community-guidelines">Community Guidelines</a><a href="/safety">Safety Center</a><a href="/refund">Refund Policy</a><a href="/blog/">Blog</a><a href="/news">News</a></nav>
+<p class="tl-foot-copy">&copy; 2026 TalkLive &middot; 18+ only &middot; <a href="mailto:info@talklive.app">info@talklive.app</a></p>
+</div>
+</footer>
+<nav class="tl-dock" aria-label="Start a conversation" data-tl-dock><a class="tl-go-btn tl-go-talk" href="/?talk=1&amp;utm_source=seo" rel="nofollow" data-tl-go="talk"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span class="tl-go-txt">Tap to Talk<small>Live voice call with a real person</small></span><svg class="tl-go-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a class="tl-go-btn tl-go-chat" href="/chat?go=1&amp;utm_source=seo" rel="nofollow" data-tl-go="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9.5L5 21.6V18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><circle class="tl-dot" cx="7.5" cy="10.5" r="1.6"/><circle class="tl-dot" cx="12" cy="10.5" r="1.6"/><circle class="tl-dot" cx="16.5" cy="10.5" r="1.6"/></svg><span class="tl-go-txt">Tap to Chat<small>Live text chat with a real person</small></span><svg class="tl-go-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></nav>
+<script defer src="/cta.js?v=c740b1887c"></script>
+<!-- Google tag (gtag.js) - see scripts/migrate-analytics.js -->
+<script>(function(){var d=0;function g(){if(d)return;d=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-713E3C1RH1';document.head.appendChild(s);}function i(){setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,200);})(g,{timeout:2000});},3500);}['pointerdown','keydown','scroll'].forEach(function(e){addEventListener(e,g,{once:true,passive:true});});if(document.readyState==='complete')i();else addEventListener('load',i);})();</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied',
+    region: ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'],
+    wait_for_update: 500
+  });
+  gtag('set', 'ads_data_redaction', true);
+  gtag('js', new Date());
+  gtag('config', 'G-713E3C1RH1');
+  gtag('config', 'AW-18500257801');
+</script>
+</body>
+</html>

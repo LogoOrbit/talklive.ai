@@ -39,6 +39,10 @@ const SNIPPETS = {
     title: 'Anonymous Chat with Strangers - Free, No Account | TalkLive',
     description: 'Chat anonymously with strangers by voice or text. Free, with no account, phone number or camera, and no real name shown.',
   },
+  '/android': {
+    title: 'TalkLive App for Android - Voice Chat, No Camera',
+    description: 'TalkLive for Android: free random voice calls and chats that keep going with the screen off. Every permission explained, safe install, web vs app.',
+  },
   '/random-call': {
     title: 'Random Call App - Free Live Calls with Strangers',
     description: 'Make a free random call to another adult from your browser: no phone number, no app, no credit. How the call connects and how much data it uses.',
