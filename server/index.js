@@ -57,6 +57,10 @@ ageAssurance.setCaseLookup((clientId) => ageCase.isRestricted(store.ageCaseGet(c
 const mail = require('./mailer');
 const { renderEmail } = require('./email-layout');
 const { botLabel, isPrefetch, isBotUserAgent } = require('./bots');
+// Conversation games (/play), the questions API, the embeddable widget and the
+// in-call question card; and the acquisition experiment registry they report to.
+const games = require('./play');
+const experiments = require('./experiments');
 const Engage = require('./engage');
 const { createAdmin, applyOwnerReset } = require('./admin');
 const { createSupport } = require('./support');
@@ -200,7 +204,8 @@ app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   const p = req.path;
   const isPage = p === '/' || p.endsWith('.html') || !/\.[A-Za-z0-9]{1,6}$/.test(p);
-  if (!isPage || p.startsWith('/owner') || p.startsWith('/api/') || p.startsWith('/socket.io')) return next();
+  // /embed/ pages live inside other sites' iframes: no device cookie there.
+  if (!isPage || p.startsWith('/owner') || p.startsWith('/api/') || p.startsWith('/socket.io') || p.startsWith('/embed/')) return next();
   if (isBotUserAgent(req.headers['user-agent'])) return next();
   if (cleanDeviceId(cookieFromHeader(req.headers.cookie, DEVICE_COOKIE))) return next();
   const token = crypto.randomBytes(24).toString('hex');
@@ -1071,12 +1076,20 @@ const GROWTH_EVENTS = new Set([
 ]);
 app.post('/events', httpRateLimit('events', 120, 60000), express.json({ limit: '2kb' }), (req, res) => {
   const event = req.body && req.body.event;
-  if (!GROWTH_EVENTS.has(event)) return res.status(400).json({ error: 'Unknown event.' });
+  // Funnel steps of the acquisition experiments ("xp_play-wyr.b_cta"): only
+  // the browser-side steps of registered experiments (server/experiments.js).
+  const xp = GROWTH_EVENTS.has(event) ? null : experiments.clientEvent(event);
+  if (!xp && !GROWTH_EVENTS.has(event)) return res.status(400).json({ error: 'Unknown event.' });
   const fetchSite = String(req.headers['sec-fetch-site'] || 'same-origin');
   if (fetchSite !== 'same-origin' && fetchSite !== 'none') return res.status(403).json({ error: 'Cross-site event rejected.' });
-  store.recordFeature(event);
+  if (xp && isBotUserAgent(req.headers['user-agent'])) return res.status(204).end();
+  store.recordFeature(xp || event);
   res.status(204).end();
 });
+
+// /api/v1/questions (the free questions API), /api/play/* (votes, results,
+// decks) and /embed/:deck (the widget). See server/play/index.js.
+games.mount(app, { store, httpRateLimit, clientIp, lookupGeo, isBotUserAgent });
 
 // Google Sign-In, redirect mode (used on phones). The popup flow opens Google in
 // a new tab there, and when it closes the browser often lands on whatever tab
@@ -1933,6 +1946,9 @@ const ACQUISITION_SOURCES = new Set([
   'mobile_app',
   // Outside channels in marketing/campaign-2026-10-recovery.md.
   'alternativeto', 'pinterest', 'telegram', 'email', 'zhihu', 'xiaohongshu',
+  // The conversation games (/play) and what spreads them: a shared question,
+  // the embeddable widget and the questions API's credit link.
+  'play', 'share', 'embed', 'api',
 ]);
 
 /*
@@ -1953,6 +1969,7 @@ function pageSection(pathname) {
   if (pathname.startsWith('/regions')) return 'region pages';
   if (pathname.startsWith('/languages')) return 'language pages';
   if (pathname.startsWith('/guides')) return 'guides';
+  if (pathname === '/play' || pathname.startsWith('/play/')) return 'games';
   if (pathname === '/chat' || pathname === '/call' || pathname === '/settings') return 'app';
   return 'landing pages';
 }
@@ -2510,6 +2527,7 @@ const waitFallbackTimers = new Map(); // socketId -> Timeout
 const SESSION_FIELDS = [
   'mode', 'queuedAt', 'searchSince', 'randomFallbackActive', 'widened', 'matchedAt', 'pairId',
   'mx', 'mPos', 'lastSkipped', 'filterMatch', 'pendingRating', 'micMuted', 'voiceInviteFrom', 'lastVoiceInviteAt',
+  'playDeck', 'playQ', 'callGame',
 ];
 
 // Recent partners per person (ranking penalty, see match-queue.js) and the
@@ -6051,7 +6069,10 @@ function disconnectPartner(socketId, opts = {}) {
   const startedAt = (profile && profile.matchedAt) || (partnerProfile && partnerProfile.matchedAt) || 0;
   if (startedAt) {
     const ms = Date.now() - startedAt;
-    if (!quarantined(profile || partnerProfile, socketId)) store.recordFeature(ms >= REAL_CONVERSATION_MS ? 'conversation_real' : 'conversation_brief');
+    if (!quarantined(profile || partnerProfile, socketId)) {
+      store.recordFeature(ms >= REAL_CONVERSATION_MS ? 'conversation_real' : 'conversation_brief');
+      noteXpOutcome(profile, partnerProfile, ms >= REAL_CONVERSATION_MS ? 'real' : 'brief');
+    }
     if (!opts.failed && profile && partnerProfile && !quarantined(profile, socketId)) noteMatchOutcome(socketId, profile, partnerProfile, ms);
     if (ms >= REAL_CONVERSATION_MS) {
       if (profile) settleReferral(profile.clientId);
@@ -6060,8 +6081,8 @@ function disconnectPartner(socketId, opts = {}) {
   }
   // Whatever the way out (failed, quarantined, skip, leave), the timers go.
   const creditedMs = endedPairId ? endCallActivity(endedPairId) : 0;
-  if (profile) { profile.matchedAt = 0; profile.mx = null; profile.mPos = false; profile.micMuted = false; }
-  if (partnerProfile) { partnerProfile.matchedAt = 0; partnerProfile.mx = null; partnerProfile.mPos = false; partnerProfile.micMuted = false; }
+  if (profile) { profile.matchedAt = 0; profile.mx = null; profile.mPos = false; profile.micMuted = false; profile.callGame = null; }
+  if (partnerProfile) { partnerProfile.matchedAt = 0; partnerProfile.mx = null; partnerProfile.mPos = false; partnerProfile.micMuted = false; partnerProfile.callGame = null; }
 
   if (profile && partnerProfile) {
     notePairParted(profile.clientId, partnerProfile.clientId, opts.failed);
@@ -6459,6 +6480,8 @@ const PREMIUM_QUEUE_BONUS = 1000;
 
 function matchScore(a, b) {
   return sharedInterestCount(a, b) * 2 + (a.lang && a.lang === b.lang ? 1 : 0)
+    // Both came from a game page: they want the same thing from the call.
+    + (a.playDeck && b.playDeck ? (a.playDeck === b.playDeck ? 2 : 1) : 0)
     + (b.premium ? PREMIUM_QUEUE_BONUS : 0)
     + likeBoost(b.clientId)
     + genderRankBonus(a, b) + genderRankBonus(b, a);
@@ -6611,6 +6634,33 @@ function newPairId() {
   return crypto.randomBytes(6).toString('hex');
 }
 
+// The shared question card in voice calls (public/play-call.js). A call
+// where either person came from a game page always gets it, on that deck and
+// question. Every other voice call is one trial of the call-game experiment
+// (server/experiments.js): arm "a" gets the card, arm "b" is today's call
+// screen, so the two can be compared on how many calls become conversations.
+// CALL_GAME_SHARE=0 turns the card off for everyone but game-page players;
+// 1 gives it to every call.
+const CALL_GAME_SHARE = (() => {
+  const v = Number(process.env.CALL_GAME_SHARE);
+  return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.5;
+})();
+function callGameFor(a, b, mode, bots) {
+  if (mode !== 'talk' || bots) return null;
+  const from = a.playDeck ? a : (b.playDeck ? b : null);
+  if (from) return { deck: from.playDeck, q: from.playQ || null, arm: '' };
+  if (!CALL_GAME_SHARE) return null;
+  return { deck: 'wyr', q: null, arm: Math.random() < CALL_GAME_SHARE ? 'a' : 'b' };
+}
+
+// How a call ended, credited to the acquisition experiment each person first
+// arrived through, and once per call to its call-game arm.
+function noteXpOutcome(a, b, step) {
+  for (const p of [a, b]) if (p && p.acq) experiments.record(store, p.acq, step);
+  const game = (a && a.callGame) || (b && b.callGame);
+  if (game && game.arm) experiments.record(store, `call-game.${game.arm}`, step);
+}
+
 // Put two sockets in a call. Both must be live and out of the queue already.
 function pairSockets(socketId, partnerId, opts = {}) {
   const seekerSocket = io.sockets.sockets.get(socketId);
@@ -6673,10 +6723,22 @@ function pairSockets(socketId, partnerId, opts = {}) {
     const settled = est && est.sessions >= 3 && voiceCheck.status(rec, p.gender, true) === 'confirmed';
     return !settled || Math.random() < 0.25 ? true : undefined;
   };
+  // The question card for this call (callGameFor). One object on both
+  // profiles, so whichever side ends the call credits the same arm once.
+  const game = callGameFor(seekerProfile, partnerProfile, mode, bots);
+  seekerProfile.callGame = partnerProfile.callGame = game;
+  const gameOut = game && game.arm !== 'b' ? { deck: game.deck, q: game.q || undefined } : undefined;
+  if (!bots) {
+    if (game && game.arm) experiments.record(store, `call-game.${game.arm}`, 'land');
+    for (const p of [seekerProfile, partnerProfile]) if (p.acq) experiments.record(store, p.acq, 'match');
+    // The question from the game page is for the first call only.
+    for (const p of [seekerProfile, partnerProfile]) p.playQ = null;
+  }
   // `filtered`: this side's gender filter picked the partner, so its call
   // screen may offer "Not who I filtered for".
-  partnerSocket.emit('matched', { initiator: true, partner: publicProfile(seekerProfile), rematched, mode, samePersonality, sameFilms: sharedFilms(partnerProfile, seekerProfile), undo: opts.undo ? 'them' : undefined, pairId: seekerProfile.pairId, filtered: partnerProfile.filterMatch ? true : undefined, voice: wantsVoice(partnerProfile) });
-  seekerSocket.emit('matched', { initiator: false, partner: publicProfile(partnerProfile), rematched, mode, samePersonality, sameFilms: sharedFilms(seekerProfile, partnerProfile), undo: opts.undo ? 'me' : undefined, pairId: seekerProfile.pairId, filtered: seekerProfile.filterMatch ? true : undefined, voice: wantsVoice(seekerProfile) });
+  // `game`: show the shared question card on this deck (public/play-call.js).
+  partnerSocket.emit('matched', { initiator: true, partner: publicProfile(seekerProfile), rematched, mode, samePersonality, sameFilms: sharedFilms(partnerProfile, seekerProfile), undo: opts.undo ? 'them' : undefined, pairId: seekerProfile.pairId, filtered: partnerProfile.filterMatch ? true : undefined, voice: wantsVoice(partnerProfile), game: gameOut });
+  seekerSocket.emit('matched', { initiator: false, partner: publicProfile(partnerProfile), rematched, mode, samePersonality, sameFilms: sharedFilms(seekerProfile, partnerProfile), undo: opts.undo ? 'me' : undefined, pairId: seekerProfile.pairId, filtered: seekerProfile.filterMatch ? true : undefined, voice: wantsVoice(seekerProfile), game: gameOut });
 
   // Remember each other so either side can message back, call back, add or
   // report later. This used to happen for text matches only, which left every
@@ -8016,6 +8078,10 @@ io.on('connection', (socket) => {
       premium,
       // "Keep waiting" survives a re-register mid-search (saving filters).
       keepFilters: !!(prev && prev.keepFilters),
+      // The acquisition experiment this browser first arrived through, if any
+      // (server/experiments.js): its searches, matches and conversations are
+      // counted against that experiment. Only registered tags are kept.
+      acq: experiments.cleanTag(data.acq),
     });
     // Re-registering the same socket (saving filters or a new avatar
     // mid-search, the app's register() after any settings change) replaces the
@@ -8360,6 +8426,17 @@ io.on('connection', (socket) => {
       }
     }
     store.recordFeature(quarantined(profile, socket.id) ? 'bot_search' : (profile.mode === 'chat' ? 'chat_search' : 'search'));
+    // A search started from a game page (/play/...) carries its deck, and the
+    // first one the question it was on: the call opens on that question, and
+    // two people who came to play meet each other first (matchScore).
+    if (opts && Object.prototype.hasOwnProperty.call(opts, 'deck')) {
+      const deck = mode === 'talk' ? games.deckFor(opts.deck) : null;
+      const q = Number(opts.q);
+      profile.playDeck = deck ? deck.code : null;
+      profile.playQ = deck && Number.isInteger(q) && deck.byId.has(q) ? q : null;
+      if (deck) store.recordFeature('play_search');
+    }
+    if (profile.acq) experiments.record(store, profile.acq, 'start');
     // A fresh, explicit search starts with the full set of filters again.
     profile.randomFallbackActive = false;
     profile.keepFilters = false;
@@ -8953,6 +9030,35 @@ io.on('connection', (socket) => {
 
   // Only the four buttons on the call screen (public/index.html .reaction-btn).
   const CALL_REACTIONS = new Set(['like', 'laugh', 'clap', 'heart']);
+  // The shared question card (public/play-call.js). Only a deck and a
+  // question id cross between the two people, never text, and only real deck
+  // questions pass (games.validCard), so there is nothing here to moderate.
+  // play-card: "show us this question"; play-pick: "my answer is 0 or 1".
+  const playRelay = (event, valid) => (data) => {
+    const partnerId = partners.get(socket.id);
+    const me = profiles.get(socket.id);
+    if (!partnerId || !me || !me.callGame || me.callGame.arm === 'b') return;
+    const now = Date.now();
+    if (!me.playWindow || now - me.playWindow.at > 10000) me.playWindow = { at: now, n: 0 };
+    if (++me.playWindow.n > 12) return;
+    const msg = valid(data);
+    if (!msg) return;
+    io.to(partnerId).emit(event, msg);
+    const game = me.callGame;
+    if (event === 'play-card' && !game.used) {
+      // Counted once per call: calls in which the card was actually used.
+      game.used = true;
+      store.recordFeature('play_call_used');
+      if (game.arm) experiments.record(store, `call-game.${game.arm}`, 'engage');
+    }
+    if (event === 'play-pick') {
+      const deck = games.deckFor(msg.deck);
+      games.castVote(store, deck, msg.id, msg.choice, me.country, `c:${me.clientId}`, 'call');
+    }
+  };
+  socket.on('play-card', playRelay('play-card', games.validCard));
+  socket.on('play-pick', playRelay('play-pick', games.validPick));
+
   socket.on('reaction', (reaction) => {
     const partnerId = partners.get(socket.id);
     const seeker = profiles.get(socket.id);

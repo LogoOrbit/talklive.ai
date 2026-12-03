@@ -23,6 +23,7 @@ const flags = require('./flags');
 const voiceCheck = require('./voice-check');
 const ageCase = require('./age-case');
 const badges = require('./badges');
+const experiments = require('./experiments');
 
 const SESSION_HOURS = 12;
 const OWNER_EMAIL = process.env.OWNER_EMAIL || '';
@@ -2058,6 +2059,19 @@ function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate,
 
   router.get('/api/games', (req, res) => {
     res.json(gamesReport(String(req.query.range || '7d')));
+  });
+
+  // Acquisition experiments (server/experiments.js): each new engine's funnel
+  // from landing to real conversation, its verdict (collecting / keep / scale
+  // / kill) and the call-game A/B lift; plus the sites that embed the
+  // question widget and how many world votes the games have collected.
+  router.get('/api/experiments', (req, res) => {
+    const days = Math.max(1, Math.min(90, Number(req.query.days) || 28));
+    const playData = (store.data && store.data.play) || {};
+    const hosts = Object.entries(playData.hosts || {})
+      .map(([host, n]) => ({ host, views: Number(n) || 0 }))
+      .sort((a, b) => b.views - a.views).slice(0, 50);
+    res.json({ ...experiments.report(store, days), embedHosts: hosts, worldVotes: store.playTotalVotes() });
   });
 
   // New features: how many people use streaks, passport, hearts / who liked
