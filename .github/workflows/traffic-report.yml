@@ -31,7 +31,8 @@ jobs:
           # The live app runs on Hetzner once moved (deploy/hetzner); Fly otherwise.
           if [ -n "$HETZNER_IP" ] && [ -n "$HETZNER_SSH_KEY" ] && bash deploy/hetzner/ssh-setup.sh >/dev/null 2>&1 && ssh server test -f /opt/talklive/.moved; then
             echo "source: hetzner"
-            ssh server 'cd /opt/talklive/app/deploy/hetzner && docker compose exec -T app node /app/scripts/traffic-report.js' > out/report.json 2> out/ssh.err || echo "report step exited non-zero"
+            # The dispatched ref's script, piped in, so a new report needs no deploy.
+            ssh server 'cd /opt/talklive/app/deploy/hetzner && docker compose exec -T app node -' < scripts/traffic-report.js > out/report.json 2> out/ssh.err || echo "report step exited non-zero"
           else
             echo "source: fly"
             flyctl ssh console -a talklive-ai -C "node /app/scripts/traffic-report.js" > out/report.json 2> out/ssh.err || echo "report step exited non-zero"
