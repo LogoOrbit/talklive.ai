@@ -43,6 +43,27 @@ const FUNNEL = [
   ['share_success', 'Shares completed'],
 ];
 
+// First-visit activation (public/app.js fvTrack, once per first-time
+// session; both arms of the progressive-disclosure flag summed): of the
+// browsers that had never opened TalkLive, how many started a conversation.
+const ACTIVATION = [
+  ['session', 'First-time sessions'],
+  ['start', 'Tapped Talk'],
+  ['chat', 'Tapped Chat'],
+  ['explainer_cancel', 'Cancelled the mic explainer'],
+  ['mic_denied', 'Microphone refused'],
+  ['matched', 'Heard a partner'],
+  ['talk30', 'Talked 30+ seconds'],
+];
+
+// Return visits (public/app.js trackReturnVisit, once per browser per day).
+const RETURNS = [
+  ['return_1d', 'Next day'],
+  ['return_7d', '2-7 days'],
+  ['return_30d', '8-30 days'],
+  ['return_older', 'Over 30 days'],
+];
+
 const dayKey = (ts) => new Date(ts).toISOString().slice(0, 10);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 function median(xs) {
@@ -129,8 +150,23 @@ function createGrowthMonitor({ store, mailer, searchConsole = null, recipient, s
       const b = sum(prev, (d) => feature(d, name));
       return { label, now: a, before: b, pct: pct(a, b) };
     });
+    const fv = (d, step) => feature(d, `fv_on_${step}`) + feature(d, `fv_off_${step}`);
+    const firstSessions = sum(cur, (d) => fv(d, 'session'));
+    const activation = ACTIVATION.map(([step, label]) => {
+      const n = sum(cur, (d) => fv(d, step));
+      return { label, now: n, share: firstSessions ? Math.round((n / firstSessions) * 1000) / 10 : 0 };
+    });
+    const returning = sum(cur, (d) => feature(d, 'return_visit'));
+    const returns = {
+      now: returning,
+      before: sum(prev, (d) => feature(d, 'return_visit')),
+      // Of unique visitors, the share who had been on TalkLive before.
+      ofUniques: rows[1].now ? Math.round((returning / rows[1].now) * 1000) / 10 : 0,
+      gaps: RETURNS.map(([name, label]) => ({ label, now: sum(cur, (d) => feature(d, name)) })),
+    };
+    returns.pct = pct(returns.now, returns.before);
     return {
-      week: isoWeek(ts - DAY_MS), from: cur[6], to: cur[0], rows, sources, countries, funnel,
+      week: isoWeek(ts - DAY_MS), from: cur[6], to: cur[0], rows, sources, countries, funnel, activation, returns,
       perDay: { visits: perDay(visitsRow.now), matches: perDay(matchesRow.now) },
       matchesPerHundredVisits: visitsRow.now ? Math.round((matchesRow.now / visitsRow.now) * 1000) / 10 : 0,
     };
@@ -171,6 +207,10 @@ function createGrowthMonitor({ store, mailer, searchConsole = null, recipient, s
       'Countries: ' + w.countries.map((c) => `${c.name} ${c.now}`).join(', '),
       '',
       ...w.funnel.map((f) => `${f.label}: ${f.now} (${signed(f.pct)})`),
+      '',
+      'First visits: ' + w.activation.map((f) => `${f.label} ${f.now}${f.label === ACTIVATION[0][1] ? '' : ` (${f.share}%)`}`).join(', '),
+      `Return visits: ${w.returns.now} (${signed(w.returns.pct)}), ${w.returns.ofUniques}% of unique visitors; since last visit: `
+        + w.returns.gaps.map((g) => `${g.label} ${g.now}`).join(', '),
     ];
     if (gsc) {
       lines.push('', `Google Search (last 7 days incl. partial data): ${gsc.clicks} clicks (${signed(gsc.clicksPct)}), ${gsc.impressions} impressions (${signed(gsc.imprPct)}), avg position ${gsc.position}`);
@@ -183,6 +223,9 @@ function createGrowthMonitor({ store, mailer, searchConsole = null, recipient, s
       + table(['Source', 'Visitors', 'Change'], w.sources.map((s) => [s.name, s.now, signed(s.pct)]))
       + table(['Country', 'Page views'], w.countries.map((c) => [c.name, c.now]))
       + table(['Android and sharing', 'This week', 'Change'], w.funnel.map((f) => [f.label, f.now, signed(f.pct)]))
+      + table(['First visit', 'This week', 'Of first-time sessions'], w.activation.map((f, i) => [f.label, f.now, i ? `${f.share}%` : '']))
+      + table(['Return visits', 'This week', 'Change'], [['Returning browsers', w.returns.now, signed(w.returns.pct)], ['Share of unique visitors', `${w.returns.ofUniques}%`, '']]
+        .concat(w.returns.gaps.map((g) => [`Back after: ${g.label}`, g.now, ''])))
       + (gsc ? table(['Google Search, last 7 days', 'Value', 'Change'], [['Clicks', gsc.clicks, signed(gsc.clicksPct)], ['Impressions', gsc.impressions, signed(gsc.imprPct)], ['Average position', gsc.position, '']])
         + table(['Top queries', 'Clicks', 'Impr.', 'Pos.'], gsc.queries.map((q) => [q.query, q.clicks, q.impressions, q.position])) : '');
     return {
@@ -245,6 +288,8 @@ function createGrowthMonitor({ store, mailer, searchConsole = null, recipient, s
         newAccounts: w.rows[4].now, peakOnline: w.rows[5].now,
         sources: Object.fromEntries(w.sources.map((x) => [x.name, x.now])),
         funnel: Object.fromEntries(w.funnel.map((f) => [f.label, f.now])),
+        activation: Object.fromEntries(w.activation.map((f) => [f.label, f.now])),
+        returns: w.returns.now, returnsOfUniques: w.returns.ofUniques,
         gscClicks: gsc ? gsc.clicks : null, gscImpressions: gsc ? gsc.impressions : null,
       }]).slice(-HISTORY_WEEKS);
       await send(weeklyEmail(w, gsc));

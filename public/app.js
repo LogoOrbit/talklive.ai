@@ -7243,7 +7243,7 @@ function recordCallHistory() {
   // Only the last HISTORY_MAX calls are ever shown, so only those are kept.
   if (callHistory.length > HISTORY_MAX) callHistory.splice(0, callHistory.length - HISTORY_MAX);
   renderHistory();
-  if (durationSeconds >= 30) trackGrowthEvent('quality_call');
+  if (durationSeconds >= 30) { trackGrowthEvent('quality_call'); fvTrack('talk30'); }
   if (window.TalkLiveEngage) window.TalkLiveEngage.onCall(currentPartner, durationSeconds);
   // The share pop-up after calls is gone: shown 6,264 times in a month for 71 shares.
   // (The post-call "add friend" card is disabled: no unsolicited popups.)
@@ -8610,6 +8610,7 @@ function confirmMediaFlowing() {
   if (consecutiveMediaFailures >= MEDIA_FAILURES_BEFORE_NOTICE) clearError();
   consecutiveMediaFailures = 0;
   trackGrowthEvent('call_media_ok');
+  fvTrack('matched');
   stopMediaFlowWatch();
   revealPartner();
   setState('connected');
@@ -9309,6 +9310,7 @@ async function begin() {
       okKey: 'micPromptOk', okClass: 'btn-primary',
     });
     if (!proceed) {
+      fvTrack('explainer_cancel');
       beginInFlight = false;
       startBtn.disabled = false;
       startBtn.classList.remove('is-connecting');
@@ -9321,6 +9323,7 @@ async function begin() {
     await getMic();
   } catch (e) {
     trackGrowthEvent('call_mic_denied');
+    fvTrack('mic_denied');
     beginInFlight = false;
     startBtn.disabled = false;
     startBtn.classList.remove('is-connecting');
@@ -9378,6 +9381,7 @@ function startCallFlow() {
   playTapSound();
   clearError();
   trackGrowthEvent('call_start_intent');
+  fvTrack('start');
   if (localStorage.getItem(CONSENT_KEY) === 'yes') {
     requireAnimal(begin);
   } else {
@@ -10586,6 +10590,8 @@ function fvTrack(what) {
 
 if (fvFirstTime) {
   fvTrack('session');
+  // Activation: a first visit that picks text chat leaves for /chat here.
+  if (startChatBtn) startChatBtn.addEventListener('click', () => fvTrack('chat'));
   [['friendsBtn', 'friends'], ['historyBtn', 'history'], ['navShopBtn', 'shop'],
     ['appSettingsBtn', 'settings'], ['gameBtn', 'games']].forEach(([id, what]) => {
     const el = document.getElementById(id);
@@ -10595,6 +10601,26 @@ if (fvFirstTime) {
     });
   });
 }
+
+// Return visits: once per local calendar day per browser, how long since this
+// browser last opened TalkLive. Against unique visitors this is the
+// retention number growth compounds on. First visits are fv_*_session; a
+// browser that predates this counter is a return_visit with no gap bucket on
+// its first day. Only pages that load app.js count (not /chat opened directly).
+(function trackReturnVisit() {
+  try {
+    const key = 'tl_last_visit_day';
+    const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+    const last = Number(localStorage.getItem(key)) || 0;
+    if (last === today) return;
+    localStorage.setItem(key, String(today));
+    if (fvFirstTime) return;
+    trackGrowthEvent('return_visit');
+    if (!last) return;
+    const gap = today - last;
+    trackGrowthEvent(gap <= 1 ? 'return_1d' : gap <= 7 ? 'return_7d' : gap <= 30 ? 'return_30d' : 'return_older');
+  } catch (_) { /* storage blocked: not counted */ }
+}());
 
 if (fvOn) {
   document.documentElement.classList.add('tl-fv');
@@ -12522,7 +12548,7 @@ socket.on('friend-online', ({ clientId, username, countryCode, country } = {}) =
 // a call, so it loads once the page is up and stays out of the first paint.
 window.addEventListener('load', () => {
   const s = document.createElement('script');
-  s.src = '/engage.js?v=c45cd0c593';
+  s.src = '/engage.js?v=96f43beb8e';
   s.async = true;
   document.head.appendChild(s);
 });

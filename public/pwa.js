@@ -388,6 +388,25 @@
       if (els[i].getAttribute('data-i18n') === 'getAppSoon') els[i].setAttribute('data-i18n', 'getAppLive');
       els[i].textContent = 'Get it on';
     }
+    homePlayPill();
+  }
+  // On an Android phone's home screen, the one-line "What's new" pill under
+  // the Talk and Chat buttons becomes the Play link once the app is public:
+  // returning web users are the app's first installs. Same element, same
+  // height, so nothing on the page moves, and no pop-up. Not inside the app's
+  // own WebView, and not once Chrome reports the app installed.
+  // The swap itself lives in app-pill.js, fetched only when it can apply.
+  function homePlayPill() {
+    var ua = navigator.userAgent || '';
+    if (!document.querySelector('.tl-news-btn') || !/Android/i.test(ua) || /; wv\)/.test(ua)) return;
+    if (window.tlHomePlayPill) { window.tlHomePlayPill(playHref); return; }
+    if (document.getElementById('tlAppPillJs')) return;
+    var s = document.createElement('script');
+    s.id = 'tlAppPillJs';
+    s.src = '/app-pill.js?v=13b1eddc1d';
+    s.async = true;
+    s.onload = function () { if (window.tlHomePlayPill) window.tlHomePlayPill(playHref); };
+    document.head.appendChild(s);
   }
   function setLive(live) {
     APP_LIVE = !!live;

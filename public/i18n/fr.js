@@ -946,6 +946,7 @@
   "banAppealLimit": "Vous avez utilisé tous vos appels.",
   "banDelete": "Supprimer le compte",
   "banDeleteBody": "Cela supprime définitivement votre compte. Saisissez votre mot de passe (ou DELETE si vous utilisez Google).",
-  "banSignOut": "Se déconnecter"
+  "banSignOut": "Se déconnecter",
+  "playPill": "TalkLive est sur Google Play : obtenir l'appli"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("fr");

@@ -1045,7 +1045,7 @@ const GROWTH_EVENTS = new Set([
   // person asking to be told when it does.
   'premium_notify_click',
   // The Premium card was shown, and the engagement features (engage.js).
-  'premium_upsell_view', 'likes_locked_tap', 'passport_share', 'whats_new_open',
+  'premium_upsell_view', 'likes_locked_tap', 'passport_share', 'passport_share_picture', 'whats_new_open',
   // Chat Support launch announcement (support-chat.js, engage.js).
   'support_promo_view', 'support_promo_click', 'support_promo_chip', 'support_chat_from_help',
   // Progressive disclosure (fix list 2.3). One exposure event per first-time
@@ -1060,6 +1060,14 @@ const GROWTH_EVENTS = new Set([
   'fv_on_open_games', 'fv_off_open_games',
   'fv_on_open_more',
   'fv_on_friend_prompt', 'fv_on_friend_prompt_add',
+  // First-visit activation (app.js fvTrack, once per first-time session): of
+  // the sessions above, how many tapped Talk or Chat, cancelled the mic
+  // explainer, were refused the mic, heard a partner, and talked 30 seconds.
+  ...['start', 'chat', 'explainer_cancel', 'mic_denied', 'matched', 'talk30']
+    .flatMap((step) => [`fv_on_${step}`, `fv_off_${step}`]),
+  // Return visits (app.js trackReturnVisit, once per browser per day): any
+  // returning browser, then the gap since its previous day on TalkLive.
+  'return_visit', 'return_1d', 'return_7d', 'return_30d', 'return_older',
 ]);
 app.post('/events', httpRateLimit('events', 120, 60000), express.json({ limit: '2kb' }), (req, res) => {
   const event = req.body && req.body.event;

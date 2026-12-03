@@ -271,15 +271,42 @@
       + '<p class="pu-reason">' + esc(t('engagePassportSub')) + '</p>' + grid
       + (p.codes.length ? '<button type="button" class="pu-cta" data-share>↗ ' + esc(t('engagePassportShare')) + '</button>' : ''));
     var share = m.querySelector('[data-share]');
-    if (share) share.addEventListener('click', function () { sharePassport(p.codes); });
+    if (share) {
+      loadPassportPicture();
+      share.addEventListener('click', function () { sharePassport(p.codes); });
+    }
+  }
+
+  // The story picture's drawing code lives in passport-picture.js, fetched
+  // when the passport opens rather than with every page.
+  function loadPassportPicture() {
+    if (window.tlPassportPicture || document.getElementById('tlPassportPictureJs')) return;
+    var s = document.createElement('script');
+    s.id = 'tlPassportPictureJs';
+    s.src = '/passport-picture.js?v=ff1187715c';
+    s.async = true;
+    document.head.appendChild(s);
+  }
+  function passportPicture(codes) {
+    return window.tlPassportPicture
+      ? window.tlPassportPicture(codes, t('engagePassportTitle', { n: codes.length }), t('engagePassportSub'), flag)
+      : Promise.resolve(null);
   }
 
   function sharePassport(codes) {
     var url = typeof shareUrl === 'function' ? shareUrl() : 'https://talklive.app/';
     var text = t('engagePassportShareText', { n: codes.length, flags: codes.slice(0, 12).map(flag).join('') });
-    if (typeof trackGrowthEvent === 'function') trackGrowthEvent('passport_share');
+    var track = function (name) { if (typeof trackGrowthEvent === 'function') trackGrowthEvent(name); };
+    track('passport_share');
     if (navigator.share) {
-      navigator.share({ title: 'TalkLive', text: text, url: url }).catch(function () { /* dismissed */ });
+      // The picture takes a few milliseconds to draw: well inside the tap's
+      // user activation, which the share sheet needs.
+      passportPicture(codes).then(function (file) {
+        var withPicture = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+        // With a file, the link goes in the text: some apps drop the url field.
+        return navigator.share(withPicture ? { files: [file], text: text + ' ' + url } : { title: 'TalkLive', text: text, url: url })
+          .then(function () { track(withPicture ? 'passport_share_picture' : 'share_success'); });
+      }).catch(function () { /* dismissed */ });
       return;
     }
     try {

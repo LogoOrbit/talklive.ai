@@ -946,6 +946,7 @@
   "banAppealLimit": "Kamu sudah memakai semua kesempatan banding.",
   "banDelete": "Hapus akun",
   "banDeleteBody": "Ini menghapus akunmu selamanya. Masukkan kata sandi (atau DELETE jika memakai Google).",
-  "banSignOut": "Keluar"
+  "banSignOut": "Keluar",
+  "playPill": "TalkLive kini di Google Play: unduh aplikasinya"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("id");

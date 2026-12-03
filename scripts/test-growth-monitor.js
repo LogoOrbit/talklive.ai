@@ -22,7 +22,7 @@ function dayRec(scale = 1, extra = {}) {
     messages: Math.round(5000 * scale), newAccounts: Math.round(12 * scale), peakOnline: Math.round(30 * scale), connections: 4000,
     sources: { Google: Math.round(300 * scale), ChatGPT: 200, Bing: 120, Direct: 800 },
     countries: { India: 300, 'United States': 600, Pakistan: 90 },
-    features: { play_soon_open: 10, app_notify_signup: 2, share_prompt: 40, share_success: 3 },
+    features: { play_soon_open: 10, app_notify_signup: 2, share_prompt: 40, share_success: 3, fv_off_session: 80, fv_on_session: 20, fv_off_start: 30, fv_on_start: 10, fv_off_talk30: 12, fv_on_talk30: 3, return_visit: 300, return_1d: 120, return_7d: 90 },
     ...extra,
   };
 }
@@ -101,6 +101,8 @@ function fakeMailer() {
     ok('digest lists sources, countries and the Android funnel', digest && /Sources: .*Direct/.test(digest.text) && /Countries: .*United States/.test(digest.text) && /"Coming soon" card opened: 70/.test(digest.text));
     ok('digest includes Search Console week over week', digest && /700 clicks \(\+17%\)/.test(digest.text) && /talk to strangers/.test(digest.text));
     ok('digest has an HTML version', digest && /<table/.test(digest.html));
+    ok('digest shows first-visit activation as a share of first-time sessions', digest && /First visits: First-time sessions 700, Tapped Talk 280 \(40%\)/.test(digest.text) && /Talked 30\+ seconds 105 \(15%\)/.test(digest.text) && /Of first-time sessions/.test(digest.html));
+    ok('digest shows return visits against unique visitors, by gap', digest && /Return visits: 2100 \([^)]*\), 20\.8% of unique visitors; since last visit: Next day 840, 2-7 days 630, 8-30 days 0, Over 30 days 0/.test(digest.text) && /Returning browsers/.test(digest.html));
     ok('the week is kept in history', m.history().length === 1 && m.history()[0].visits === 2400 * 7 && m.history()[0].gscClicks === 700);
     await m.tick(mon + 60 * 60 * 1000);
     ok('the digest goes once per week', mailer.sent.filter((x) => /Week /.test(x.subject)).length === 1);

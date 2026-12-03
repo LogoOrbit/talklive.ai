@@ -1033,7 +1033,8 @@ const I18N_STRINGS = Object.assign(window.I18N_STRINGS || {}, {
     "railInviteTitle": "Bring more people online",
     "railInviteBody": "Invite 3 friends. When they sign up with your link, you get 1 hour of TalkLive Plus.",
     "railInviteCta": "Invite a friend",
-    "heroSub": "Real people. Genuine conversations. No sign-up required.",
+    "heroSub": "Random calls and chats with real people. Free, no sign-up.",
+  "playPill": "TalkLive is on Google Play: get the app",
     "animalMore": "More",
     "animalLess": "Less",
     "catProfile": "Profile",
@@ -1308,7 +1309,7 @@ function applyI18n() {
 // Non-English dictionaries load on demand from /i18n/<lang>.js. Until the file
 // arrives t() falls back to English, then the UI re-translates once it lands.
 // Keep in step with the preload snippet in the <head> of index.html/chat.html.
-const I18N_VERSION = '20261116ban';
+const I18N_VERSION = '20261203play';
 const i18nLoading = {};
 window.__i18nLangLoaded = function (lang) {
   delete i18nLoading[lang];

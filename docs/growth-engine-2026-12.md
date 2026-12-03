@@ -39,7 +39,9 @@ Verified:
 
 - Google impressions fell by about 60% from Nov 12, inside Google's November
   2026 core update (Nov 10-24). Brand queries held; non-brand homepage
-  queries collapsed. No site change lines up with the date (git history).
+  queries fell back. No site change lines up with the date (git history).
+  The deeper cut in section 7.1 shows this was mostly the end of a
+  three-week surge, not a fall below the September-October baseline.
 - The loss is concentrated in India, the densest market: Google-dependent,
   heavy users, peak hours 13:00-18:00 UTC. Matches fell twice as fast as
   visitors because each lost Indian visitor made more matches than average.
@@ -164,3 +166,120 @@ Targets, four weeks after launch (assumptions to revisit with real data):
 - Set `GROWTH_EMAIL` (or `ALERT_EMAIL`) on the Hetzner server to receive the
   digest and alerts.
 - Posting, Product Hunt and AlternativeTo need the owner's accounts.
+
+## 7. Acquisition push (2026-12-03, second release)
+
+### 7.1 What the deep Search Console cut showed (verified)
+
+| Google clicks per day | Sep 26 - Oct 20 (baseline) | Oct 24 - Nov 10 (surge) | Nov 19 - Dec 2 (now) |
+|---|---|---|---|
+| Non-brand | 83 | 480 | 127 |
+| Brand ("talklive") | 122 | 231 | 242 |
+
+- For three weeks Google tested the homepage for broad queries, then
+  stopped. Non-brand clicks are now 53% above the September-October
+  baseline and brand clicks have doubled and held. Unique visitors in
+  mid-October (about 1,350-1,600 a day) match today's 1,409, so "recovering
+  2,100" means getting back to the surge level, not repairing a penalty.
+- Real losses: **"random call"** (homepage near position 4 for months, now
+  about 15; ~20 clicks a day before the surge, 48 during it) and the retired
+  pages (~65-75 clicks a day, but on video and phone-call searches TalkLive
+  does not serve; they stay retired).
+- The competitor guides never carried weight (at most 56 impressions a day
+  combined): no new competitor pages.
+- Google preannounced a December core update on Nov 24. Its rollout is the
+  next chance for the homepage's broad queries.
+
+### 7.2 Shipped
+
+| Change | Where | Why |
+|---|---|---|
+| Homepage retargeted to "random call": title, description, hero line | `public/index.html`, `public/i18n.js`, `scripts/data/serp.js` | The biggest real loss (above) |
+| `/late-night-chat` retitled for "midnight chat"; `/ru/` and `/ar/` retitled to the native queries that grew | `scripts/data/serp.js`, `scripts/locales.js` | Rising queries the pages were not titled for |
+| Google Play pill on the homepage for Android browsers without the app (once the app is live), in 17 languages, attributed `home_pill` | `public/pwa.js` | Same size as the link it replaces: no popup, no layout shift |
+| First-visit activation counters: Talk and Chat taps, mic explainer cancels, mic refusals, partner heard, 30-second talks | `public/app.js`, `server/index.js`, `server/growth-monitor.js` | Answers "why do visitors leave without a conversation?" step by step |
+| Return-visit counters: returning browsers per day and the gap since their last visit | same | There was no retention number at all |
+| Passport shared as a 1080x1920 story picture (count and flags only) | `public/engage.js` | A share that looks good on a story or WhatsApp status carries the link further |
+| Traffic report: query x page, query x country, page x country, query x device for any windows | `scripts/traffic-report.js` | The cut that produced 7.1 |
+| Distribution kit: listing copy, 12 roundup pitches, founder post, video and creator concepts | `docs/distribution-kit-2026-12.md` | Needs the owner's accounts and go-ahead |
+
+### 7.3 Keywords and markets
+
+| Target | Page or listing | Markets |
+|---|---|---|
+| random call, random call to stranger, free random call | Homepage; Play en-IN title "TalkLive: Random Call & Chat" | India, Pakistan, Bangladesh |
+| talk to strangers, voice chat without camera | Play (all locales), roundups, AlternativeTo | Global |
+| midnight chat, late night chat | `/late-night-chat` | US, UK, India |
+| Russian: anonymous voice chat, chat with strangers | `/ru/`, Play ru | Russia and Russian speakers |
+| Arabic: free random voice calls | `/ar/`, Play ar | Egypt, Saudi Arabia, Morocco, Algeria, Iraq |
+
+Deliberately not targeted: "girls" queries (they promise something an
+anonymous one-to-one chat cannot honestly offer) and video-call queries.
+
+India first, in practice (verified unless marked): Indian phones and
+searches mostly run in English, and Hinglish or Devanagari queries are
+negligible in Search Console, so India is won in English, on Google Play,
+at evening peak (13:00-18:00 UTC). Hindi and Urdu speakers understand each
+other by voice, so India and Pakistan share one pool at peak (assumption,
+from language). Localized homepages are thin next to the English site;
+adding native FAQ answers from each language's own queries is a 30-day item.
+
+### 7.4 Expected impact (assumptions, not measured)
+
+| Change | Expected | Confidence |
+|---|---|---|
+| Homepage "random call" | +10-40 Google clicks a day if it returns to the top 5 | Low-medium: the update may have demoted the page, not the words |
+| Midnight chat, `/ru/`, `/ar/` | +10-30 a day combined | Low-medium |
+| Roundups (12 pitches) | 3-5 inclusions, 5-30 visits a day each | Low-medium |
+| AlternativeTo, Microsoft Store | 10-30 a day combined | Low-medium |
+| Product Hunt, founder posts | A few hundred to 1,500 visits once | Medium |
+| Play pill, passport picture | Retention and word of mouth, read from `play_click` (`home_pill`) and `passport_share_picture` | Unknown |
+| Google Play | The largest upside and the largest unknown | - |
+
+Measured so far: nothing; this deploys on Dec 3. First full week: the
+Monday digest of Dec 14 (Dec 7-13, launch week included).
+
+Honest arithmetic: the web levers add perhaps 100-250 visitors a day within
+30 days. 2,100 needs the Play launch or a good December core update; 5,000
+and beyond need Google Play to become the main channel.
+
+### 7.5 Plan
+
+**7 days (to Dec 10)**
+
+- Done: this release (Dec 3).
+- Owner: Play release on Dec 9 with the localized listings (en-IN title
+  above) and the launch-day steps in section 4; AlternativeTo; Microsoft
+  Store account; roundup pitches once the Play link works.
+- Read the Dec 7 digest: first activation and return-visit numbers.
+- Targets: unique visitors hold at 1,400+ a day; first `home_pill` Play taps
+  on Dec 9; first-week installs recorded as the Play baseline.
+
+**30 days (to Jan 2)**
+
+- Unique visitors (web) 2,100 a day; matches 3,500 a day; peak online 50.
+- Fix the largest first-visit drop the counters show (Talk taps, mic
+  explainer, mic refusals or the wait for a partner): "Heard a partner" up
+  20% relative.
+- Android release with the In-App Review prompt; 100+ Play ratings.
+- Product Hunt; 3+ roundup inclusions; founder posts.
+- Native FAQ answers on `/ru/`, `/ar/`, `/id/`, `/tr/`.
+- Homepage back in the top 5 for "random call" in India (Search Console).
+
+**90 days (to Mar 3)**
+
+- Unique visitors (web and app) 5,000 a day; matches 10,000; peak online 100.
+- Play: top 10 in India for "random call" and "talk to strangers" (Play
+  Console search terms).
+- Return visits: a rising share of unique visitors, week over week.
+- 10,000 and then 50,000 a day are only reachable if Play installs grow
+  10%+ week over week through February; if they do not, re-plan then.
+
+### 7.6 Owner approvals needed
+
+1. Play release and localized listings, including en-IN.
+2. Sending the 12 roundup pitches (`docs/distribution-kit-2026-12.md` section 3).
+3. AlternativeTo, Microsoft Store and Product Hunt (your accounts).
+4. Founder posts and answers from your own accounts.
+5. Creator outreach; any paid deal.
+6. Launch-day email to the `notify:app` list and the site post.

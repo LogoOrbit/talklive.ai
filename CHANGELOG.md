@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-03 (second release) — Acquisition push
+
+- **Homepage retargeted to "random call"**, the query it held near position
+  4 in India for months and lost in the November core update (now about 15):
+  new title, description and hero line. `/late-night-chat` retitled for
+  "midnight chat"; the Russian and Arabic homepages retitled to the native
+  queries that grew.
+- **Google Play pill**: once the app is live, Android browsers without it
+  installed see the homepage's one-line "What's new" link become "TalkLive is
+  on Google Play: get the app", in their language, attributed `home_pill`.
+  Same size, no popup.
+- **First-visit activation counters** (`fv_on_*` / `fv_off_*`): Talk and Chat
+  taps, mic explainer cancels, microphone refusals, partner heard, 30-second
+  talks. **Return-visit counters** (`return_visit`, `return_1d`, `return_7d`,
+  `return_30d`, `return_older`). The Monday digest shows both.
+- **Passport story picture**: on phones the passport is shared as a
+  1080x1920 image (country count and flags only) with the link; counted as
+  `passport_share_picture`.
+- **Traffic report**: query x page, query x country, page x country and query
+  x device cuts for baseline, surge and post-update windows; the workflow
+  runs the dispatched branch's script.
+- Docs: `docs/distribution-kit-2026-12.md`; growth plan section 7 with the
+  7/30/90-day plan.
+
 ## 2026-12-03 — Android launch switch, /android, growth monitor
 
 - **Play launch switch** (`server/app-status.js`, `GET /app-status`): the

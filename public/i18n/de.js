@@ -946,6 +946,7 @@
   "banAppealLimit": "Du hast alle Einsprüche verbraucht.",
   "banDelete": "Konto löschen",
   "banDeleteBody": "Das löscht dein Konto endgültig. Gib dein Passwort ein (oder DELETE, wenn du Google nutzt).",
-  "banSignOut": "Abmelden"
+  "banSignOut": "Abmelden",
+  "playPill": "TalkLive gibt es bei Google Play: App holen"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("de");

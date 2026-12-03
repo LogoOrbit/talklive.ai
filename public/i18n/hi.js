@@ -946,6 +946,7 @@
   "banAppealLimit": "आप सभी अपील इस्तेमाल कर चुके हैं।",
   "banDelete": "अकाउंट हटाएं",
   "banDeleteBody": "इससे आपका अकाउंट हमेशा के लिए हट जाएगा। पासवर्ड डालें (Google इस्तेमाल करते हैं तो DELETE)।",
-  "banSignOut": "साइन आउट"
+  "banSignOut": "साइन आउट",
+  "playPill": "TalkLive अब Google Play पर है: ऐप पाएं"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("hi");

@@ -946,6 +946,7 @@
   "banAppealLimit": "Вы использовали все апелляции.",
   "banDelete": "Удалить аккаунт",
   "banDeleteBody": "Аккаунт будет удалён навсегда. Введите пароль (или DELETE, если входите через Google).",
-  "banSignOut": "Выйти"
+  "banSignOut": "Выйти",
+  "playPill": "TalkLive теперь в Google Play: скачать приложение"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("ru");

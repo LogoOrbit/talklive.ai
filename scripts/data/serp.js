@@ -19,7 +19,7 @@
  */
 const SNIPPETS = {
   '/': {
-    description: 'Talk to strangers free by voice or text. TalkLive pairs you with another adult for a one-to-one call or chat: no camera, no sign-up, block and report anytime.',
+    description: 'Make a free random call to a stranger, or chat by text. TalkLive pairs you with another adult, one to one: no camera, no sign-up, block or report anytime.',
   },
 
   // Product pages and hubs (scripts/topics/)
@@ -52,8 +52,8 @@ const SNIPPETS = {
     description: 'Need someone to talk to right now? Have a free, anonymous voice or text conversation with another adult, no sign-up, and find urgent support if you need it.',
   },
   '/late-night-chat': {
-    title: 'Late Night Chat - Talk to Someone at Any Hour | TalkLive',
-    description: "Can't sleep? Free late night voice and text chat with people around the world, no account. Where it is still evening at 2 a.m., and how to look after yourself.",
+    title: 'Midnight Chat - Late Night Voice & Text Chat | TalkLive',
+    description: "Can't sleep? Free midnight chat by voice or text with people around the world, no account. Where it is still evening at 2 a.m., and how to look after yourself.",
   },
   '/make-friends-online': {
     title: 'Make Friends Online - Meet New People by Voice | TalkLive',
