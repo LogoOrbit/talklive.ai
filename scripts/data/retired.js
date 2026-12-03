@@ -47,14 +47,16 @@ for (const c of COUNTRIES) {
 // loses the old URL's rankings instead of passing them on.
 const RETIRED_REGIONS = { 'asia-pacific': '/regions/southeast-asia', 'middle-east-africa': '/regions/middle-east' };
 
-// Competitor pages, all retired except /omegle-alternative. Omegle's two
-// closest relatives (same format, same audience) point at it; the rest at the
-// voice-vs-video comparison.
+// Thin competitor pages retired in October 2026. /omegle-alternative and the
+// four hand-written guides in scripts/topics/ (ometv, chatroulette,
+// monkey-app, emerald-chat) are live again: they were rebuilt but left in this
+// list, so the server 301'd finished pages away and Search Console counted
+// them as "Page with redirect". Omegle's close relatives point at it; the
+// rest at the voice-vs-video comparison.
 const RETIRED_ALTERNATIVES = [
   'chatspin', 'shagle', 'camsurf', 'chathub', 'azar', 'holla', 'tinychat', 'wakie', 'free4talk',
-  'ometv', 'chatroulette', 'monkey-app', 'emerald-chat',
 ].map((name) => `${name}-alternative`);
-const OMEGLE_LIKE = new Set(['ometv-alternative', 'chatroulette-alternative']);
+const OMEGLE_LIKE = new Set(['chatspin-alternative', 'shagle-alternative', 'chathub-alternative']);
 
 const RETIRED_POSTS = {
   'what-happened-to-chatroulette': 'what-happened-to-omegle',

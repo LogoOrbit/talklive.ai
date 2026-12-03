@@ -5,10 +5,19 @@ Copy these into Play Console. Graphics are in `store/`.
 ## Main store listing
 
 **App name** (30 max)
-TalkLive
+TalkLive: Talk to Strangers
+
+> Was "TalkLive" (8 of 30 characters). Play ranks the title above everything
+> else, and "talk to strangers" is the phrase the website already ranks for;
+> a plain descriptive title, not a keyword list, is within Play's metadata
+> policy. Keep the developer name "TalkLive" so brand searches still match.
 
 **Short description** (80 max)
-Free voice calls and text chat with new people worldwide. No sign-up, no camera.
+Random voice calls and chat with real people worldwide. No sign-up, no camera.
+
+> 78 characters. Adds "random voice calls" and "real people" (the two
+> phrases people use when looking for an Omegle-style app) without repeating
+> the title.
 
 **Full description**
 
