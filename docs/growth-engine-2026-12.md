@@ -21,6 +21,9 @@ Console, pulled 2026-12-03. Anything else is marked as an assumption.
 Arrivals per day now (verified): Direct 710, Google 390, ChatGPT 205, Bing
 146, DuckDuckGo 34, Yandex 17.
 
+Referral loop (verified, Nov 19 - Dec 2): invite card shown ~7 times a day,
+share sheet opened 0 times, referral sign-ups 0. Quality calls: 524 a day.
+
 Read the numbers with two cautions (verified):
 
 - **Matches on Nov 2-10 were inflated by automated clients.** Searches hit
@@ -59,6 +62,7 @@ Assumptions:
 | Install attribution on every Play link: `utm_source=website`, `utm_medium=<button>`, `utm_campaign=<page>`, plus `referrer` for the Install Referrer API | `public/pwa.js` | Play Console shows which page and button earned each install |
 | Funnel counters `play_click`, `play_soon_open`, `app_notify_signup` | `server/index.js` (GROWTH_EVENTS), `public/pwa.js` | Measures website-to-Android conversion |
 | Plus popup links to Google Play once the app is live (waitlist before) | `public/plus-app-popup.js` | Plus is only sold in the app |
+| Invite in one tap: Invite / Share buttons open the share sheet directly with the referral link; the card remains only where there is no share sheet | `public/app.js` (`shareInvite`), `public/style.css` | The referral loop was dead: share prompt ~7 a day, 0 share-sheet opens in 14 days (verified), because the card asked for a second tap |
 | `/android`: the app's own page (what it adds over the browser, every permission and the ones it never asks for, install only from Play, web vs app, FAQ) | `scripts/topics/android.js`, linked from the homepage and every guide | Captures "talklive app / apk", "voice chat app no camera"; the trust page Play reviewers and AI assistants can cite |
 | llms.txt: Android facts, Plus sold only in the app | `scripts/build-seo.js` | AI answers (ChatGPT already sends ~205 visitors a day) |
 | Growth monitor: daily drop alert (35%+ below the 7-day median on visitors, matches, messages, accounts, peak, Google, Bing, ChatGPT) and a Monday digest (week over week, sources, countries, Android funnel, Search Console) | `server/growth-monitor.js` | The core update would have been flagged on day two |

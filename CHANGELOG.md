@@ -14,6 +14,13 @@
 - The "coming soon" card moved to `public/app-soon.js`, loaded on the first
   tap: initial JavaScript on every page is about 1 KB (gzip) smaller.
 - The Plus popup links to Google Play once the app is live.
+- **Invite in one tap**: Invite / Share buttons open the phone's share sheet
+  directly, with the user's referral link (the code is requested on
+  pointerdown, and the sheet waits up to a second for it). The old card needed
+  a second tap, and from 19 Nov to 2 Dec not one of ~100 people who saw it
+  shared. Browsers without a share sheet still get the card, now titled
+  "Bring more people online" instead of "Enjoyed that call?", opaque, and
+  clear of the phone tab bar.
 - **`/android`**: the app's own page (what it adds over the browser, every
   permission and the ones it never asks for, install only from Google Play,
   web vs app). Linked from the homepage and every guide; llms.txt lists it.

@@ -3983,7 +3983,7 @@ function myProfileIsOpen() { return !!(window.TalkLiveProfile && window.TalkLive
 function renderMyProfileCard() { if (window.TalkLiveProfile) window.TalkLiveProfile.render(); }
 function withProfileUi(cb) {
   if (window.TalkLiveProfile) { cb(window.TalkLiveProfile); return; }
-  loadLazyScript('profile', '/profile-ui.js?v=17dc43d6e7')
+  loadLazyScript('profile', '/profile-ui.js?v=747beb0132')
     .then(() => window.TalkLiveProfile.ready)
     .then(() => cb(window.TalkLiveProfile), () => showToast(t('errNoConnection'), 'warn'));
 }
@@ -7273,8 +7273,44 @@ function trackGrowthEvent(event) {
   }).catch(() => {});
 }
 
-function showSharePrompt() {
+// Every Invite / Share button. On phones the share sheet opens on the tap
+// itself: the card below used to ask for a second tap, and between 19 Nov and
+// 2 Dec 2026 not one of ~100 people who saw it went on to share. The invite
+// link carries this user's referral code, minted on first use, so the sheet
+// waits up to a second for it (the button's pointerdown asks early, see
+// below); a browser without a share sheet, or one that refuses it after the
+// wait, gets the card, whose button is a fresh tap.
+function shareInvite() {
   trackGrowthEvent('share_prompt');
+  if (!navigator.share) { showSharePrompt(true); return; }
+  const open = async () => {
+    trackGrowthEvent('share_open');
+    try {
+      await navigator.share({ title: 'TalkLive', text: t('shareText'), url: shareUrl() });
+      trackGrowthEvent('share_success');
+    } catch (err) {
+      if (err && err.name === 'NotAllowedError') showSharePrompt(true);
+    }
+  };
+  if (myReferral.code) { open(); return; }
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    socket.off('referral-status', go);
+    open();
+  };
+  socket.on('referral-status', go);
+  socket.emit('get-referral-link');
+  setTimeout(go, 1000);
+}
+
+function askReferralCodeEarly() {
+  if (!myReferral.code) socket.emit('get-referral-link');
+}
+
+function showSharePrompt(tracked) {
+  if (tracked !== true) trackGrowthEvent('share_prompt');
   // Mint this user's code (a no-op after the first time) so the link they are
   // about to share is attributable. Asking only here keeps the store free of a
   // code for every visitor who never opens the share sheet.
@@ -7290,7 +7326,8 @@ function showSharePrompt() {
       <button type="button" class="share-prompt-yes"></button>
       <button type="button" class="share-prompt-no"></button>
     </div>`;
-  card.querySelector('h3').textContent = t('sharePromptTitle');
+  // Opened from an Invite button, never after a call, so not "Enjoyed that call?".
+  card.querySelector('h3').textContent = t('railInviteTitle');
   card.querySelector('p').textContent = t('sharePromptBody') + ' ' + t('referralIncentive');
   renderReferralStats();
   const yes = card.querySelector('.share-prompt-yes');
@@ -7321,7 +7358,10 @@ function showSharePrompt() {
   setTimeout(() => { if (card.isConnected) dismiss(); }, 15000);
 }
 
-if (shareTalkLiveBtn) shareTalkLiveBtn.addEventListener('click', showSharePrompt);
+if (shareTalkLiveBtn) {
+  shareTalkLiveBtn.addEventListener('pointerdown', askReferralCodeEarly);
+  shareTalkLiveBtn.addEventListener('click', shareInvite);
+}
 
 historyBtn.addEventListener('click', () => {
   if (historyPanel.classList.contains('open')) { closeHistoryPanel(); return; }
@@ -10799,7 +10839,8 @@ function searchCountry(code, countryName) {
 if (railStartBtn) railStartBtn.addEventListener('click', () => startBtn.click());
 
 document.querySelectorAll('.js-share-talklive').forEach((el) => {
-  el.addEventListener('click', showSharePrompt);
+  el.addEventListener('pointerdown', askReferralCodeEarly);
+  el.addEventListener('click', shareInvite);
 });
 
 // Which section the nav is pointing at. Only Home and "a panel is open" are

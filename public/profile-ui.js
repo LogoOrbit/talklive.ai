@@ -280,7 +280,7 @@
       if (posts) setTimeout(function () { posts.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 320);
       return;
     }
-    if (act === 'invite') { leaveMyProfileFor('none'); showSharePrompt(); return; }
+    if (act === 'invite') { leaveMyProfileFor('none'); (typeof shareInvite === 'function' ? shareInvite : showSharePrompt)(); return; }
     if (act === 'logout') { logoutBtn.click(); return; }
     if (act === 'login') { leaveMyProfileFor('auth'); openAuthPage('login'); }
   }
