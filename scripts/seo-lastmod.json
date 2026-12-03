@@ -355,8 +355,28 @@
     "v": 3
   },
   "/es/": {
-    "hash": "fcd794f474d688fe",
-    "date": "2026-11-16",
+    "hash": "d8cace071a1264ec",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/es/play/": {
+    "hash": "c597e05bd6166bc3",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/es/play/preguntas-para-conocer-a-alguien": {
+    "hash": "b88ed635799dcd89",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/es/play/que-prefieres": {
+    "hash": "fd3a9c982bde974d",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/es/play/yo-nunca-nunca": {
+    "hash": "9bf31c42cda4f3ff",
+    "date": "2026-12-03",
     "v": 3
   },
   "/fa/": {
@@ -445,7 +465,7 @@
     "v": 3
   },
   "/play/": {
-    "hash": "c21013537c36fce3",
+    "hash": "e1b078449e735bb6",
     "date": "2026-12-03",
     "v": 3
   },
@@ -455,7 +475,7 @@
     "v": 3
   },
   "/play/conversation-starters": {
-    "hash": "fcef75bd41138d8d",
+    "hash": "40e0febfdd47cdf1",
     "date": "2026-12-03",
     "v": 3
   },
@@ -465,7 +485,7 @@
     "v": 3
   },
   "/play/never-have-i-ever": {
-    "hash": "d0561df900efa2e6",
+    "hash": "7b79d8600e9abe61",
     "date": "2026-12-03",
     "v": 3
   },
@@ -480,7 +500,7 @@
     "v": 3
   },
   "/play/would-you-rather": {
-    "hash": "d73b01e80067b52c",
+    "hash": "58666de78517127b",
     "date": "2026-12-03",
     "v": 3
   },

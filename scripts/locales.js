@@ -36,6 +36,7 @@ module.exports = [
       { q: '¿Necesito una cuenta?', a: 'No. Abres la web, tocas un botón y ya estás hablando. Sin correo, sin teléfono, sin registro.' },
       { q: '¿Es anónimo?', a: 'Sí. Usas un nombre temporal y las llamadas son de audio entre pares que nunca se graban.' },
     ],
+    read: { h: 'Juegos de conversación', p: '¿No sabes de qué hablar? Juega a ¿Qué prefieres?, Yo nunca nunca o saca preguntas para conocer a alguien, con resultados en vivo de todo el mundo.', href: '/es/play/', label: 'Jugar gratis →' },
     ctaH: '¿Listo para conocer a alguien nuevo?',
     ctaP: 'Cada buena conversación empieza con un toque. La tuya puede empezar ahora.',
   },

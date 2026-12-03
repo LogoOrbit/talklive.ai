@@ -18,9 +18,14 @@ const experiments = require('../experiments');
 
 const SITE = 'https://talklive.app';
 const ORDER = ['would-you-rather', 'this-or-that', 'unpopular-opinions', 'conversation-starters', 'deep-questions', 'never-have-i-ever'];
+// The Spanish games (/es/play/), each with an English counterpart (`pair`)
+// that a call falls back to when the other person does not use Spanish.
+const ES_ORDER = ['que-prefieres', 'yo-nunca-nunca', 'preguntas-para-conocer-a-alguien'];
+const ALL = ORDER.concat(ES_ORDER);
 const CODES = {
   'would-you-rather': 'wyr', 'this-or-that': 'tot', 'conversation-starters': 'cs',
   'deep-questions': 'deep', 'never-have-i-ever': 'nhie', 'unpopular-opinions': 'hot',
+  'que-prefieres': 'esqp', 'yo-nunca-nunca': 'esyn', 'preguntas-para-conocer-a-alguien': 'escon',
 };
 const BY_CODE = Object.fromEntries(Object.entries(CODES).map(([slug, code]) => [code, slug]));
 
@@ -32,7 +37,7 @@ const MIN_SHOW_COUNTRY = 10;
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 const DECKS = {};
-for (const slug of ORDER) {
+for (const slug of ALL) {
   const raw = require(`./decks/${slug}`);
   const list = [];
   raw.items.forEach((it, i) => {
@@ -41,8 +46,12 @@ for (const slug of ORDER) {
     if (!raw.categories[c]) throw new Error(`play deck ${slug}: unknown category ${c} at #${i + 1}`);
     list.push({ id: i + 1, c, a, b: b || null });
   });
-  DECKS[slug] = { ...raw, code: CODES[slug], list, byId: new Map(list.map((q) => [q.id, q])) };
+  DECKS[slug] = { lang: 'en', ...raw, code: CODES[slug], list, byId: new Map(list.map((q) => [q.id, q])) };
 }
+for (const slug of ES_ORDER) if (!DECKS[DECKS[slug].pair]) throw new Error(`play deck ${slug}: no English pair`);
+
+// Where a deck's page lives.
+const pagePath = (deck) => (deck.lang === 'en' ? `/play/${deck.slug}` : `/${deck.lang}/play/${deck.slug}`);
 
 // Own keys only: a request for "__proto__" or "constructor" is not a deck.
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -52,7 +61,11 @@ function deckFor(slugOrCode) {
   return own(BY_CODE, s) ? DECKS[BY_CODE[s]] : null;
 }
 
+// A deck can carry its own wording (`say`): the Spanish ones do.
+const fill = (t, q) => t.replace('{a}', q.a).replace('{b}', q.b || '');
+
 function text(deck, q) {
+  if (deck.say && deck.say.line) return fill(deck.say.line, q);
   if (deck.slug === 'would-you-rather') return `Would you rather ${q.a} or ${q.b}?`;
   if (deck.kind === 'choice') return `${q.a} or ${q.b}?`;
   if (deck.kind === 'confess') return `Never have I ever ${q.a}.`;
@@ -60,6 +73,8 @@ function text(deck, q) {
 }
 
 function options(deck, q) {
+  if (deck.say && deck.say.options) return deck.say.options.slice();
+  if (deck.say && deck.say.capOptions) return [cap(q.a), cap(q.b)];
   if (deck.kind === 'choice') return deck.slug === 'would-you-rather' ? [cap(q.a), cap(q.b)] : [q.a, q.b];
   if (deck.kind === 'confess') return ['I have', 'Never'];
   if (deck.kind === 'opinion') return ['Agree', 'Disagree'];
@@ -109,7 +124,7 @@ function results(store, deck, id, country) {
 function publicItem(deck, q, store) {
   const item = {
     id: q.id, deck: deck.slug, category: q.c, categoryName: deck.categories[q.c],
-    text: text(deck, q), url: `${SITE}/play/${deck.slug}#q${q.id}`,
+    text: text(deck, q), url: `${SITE}${pagePath(deck)}#q${q.id}`,
   };
   const opts = options(deck, q);
   if (opts) {
@@ -124,6 +139,7 @@ function publicItem(deck, q, store) {
 
 function pick(deck, { category = '', count = 1, exclude = [] } = {}) {
   const ex = new Set(exclude);
+  if (category && !own(deck.categories, category)) category = '';
   let pool = deck.list.filter((q) => (!category || q.c === category) && !ex.has(q.id));
   if (!pool.length) pool = deck.list.filter((q) => !category || q.c === category);
   const out = [];
@@ -161,7 +177,7 @@ function validPick(data) {
 // Compact deck for the in-call card and the embed: [id, category, a, b].
 function compactDeck(deck) {
   return {
-    deck: deck.code, slug: deck.slug, kind: deck.kind, name: deck.name, categories: deck.categories,
+    deck: deck.code, slug: deck.slug, kind: deck.kind, name: deck.name, lang: deck.lang, say: deck.say || null, categories: deck.categories,
     items: deck.list.map((q) => (q.b ? [q.id, q.c, q.a, q.b] : [q.id, q.c, q.a])),
   };
 }
@@ -190,13 +206,26 @@ const EMBED_CSP = [
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// The widget's own words, by deck language.
+const EMBED_TEXT = {
+  en: {
+    next: 'Next question', by: 'Questions by', talk: 'talk to a stranger', suffix: 'questions by TalkLive',
+    answered: ' people answered', first: 'You are one of the first {n} to answer. Percentages appear at 20.',
+  },
+  es: {
+    next: 'Otra pregunta', by: 'Preguntas de', talk: 'habla con alguien real', suffix: 'preguntas de TalkLive',
+    answered: ' personas respondieron', first: 'Eres una de las primeras {n} personas en responder. Los porcentajes aparecen a las 20.',
+  },
+};
+
 function embedHtml(deck, q, opts) {
+  const T = EMBED_TEXT[deck.lang] || EMBED_TEXT.en;
   const dark = opts.theme === 'dark';
   const data = JSON.stringify({ deck: deck.code, slug: deck.slug, kind: deck.kind, cat: opts.cat || '', first: publicItem(deck, q) }).replace(/</g, '\\u003c');
   const opt = options(deck, q);
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${esc(deck.name)} - questions by TalkLive</title>
+<html lang="${deck.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>${esc(deck.name)} - ${T.suffix}</title>
 <style>
 :root{--bg:${dark ? '#16131f' : '#fffaf2'};--ink:${dark ? '#f6f1ff' : '#1c1530'};--mute:${dark ? '#b9b0cf' : '#6b6380'};--a:#ff5a4e;--b:#3a6cff;--line:${dark ? '#2e2840' : '#eadfce'}}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -219,8 +248,8 @@ function embedHtml(deck, q, opts) {
 <p class="q" id="q">${esc(text(deck, q))}</p>
 <div class="o" id="o"${opt ? '' : ' hidden'}>${opt ? opt.map((o, i) => `<button type="button" data-i="${i}"><span class="bar"></span><span class="lab">${esc(o)}</span><span class="pc"></span></button>`).join('') : ''}</div>
 <p class="n" id="n" aria-live="polite"></p>
-<div class="r"><button type="button" class="next" id="next">Next question</button>
-<span class="by">Questions by <a href="${SITE}/play/${deck.slug}?utm_source=embed" target="_blank" rel="noopener">TalkLive</a> · <a href="${SITE}/?talk=1&amp;deck=${deck.code}&amp;utm_source=embed" target="_blank" rel="noopener">talk to a stranger</a></span></div>
+<div class="r"><button type="button" class="next" id="next">${T.next}</button>
+<span class="by">${T.by} <a href="${SITE}${pagePath(deck)}?utm_source=embed" target="_blank" rel="noopener">TalkLive</a> · <a href="${SITE}/?talk=1&amp;deck=${deck.code}&amp;utm_source=embed${deck.lang === 'en' ? '' : `&amp;lang=${deck.lang}`}" target="_blank" rel="noopener">${T.talk}</a></span></div>
 </div>
 <script>
 (function(){
@@ -235,7 +264,7 @@ function embedHtml(deck, q, opts) {
     size();}
   function paint(r,mine){var bs=$('o').querySelectorAll('button');var p=[r.pa,r.pb];
     for(var i=0;i<bs.length;i++){bs[i].disabled=true;if(i===mine)bs[i].className='mine';if(r.shown){bs[i].querySelector('.bar').style.width=p[i]+'%';bs[i].querySelector('.pc').textContent=p[i]+'%';}}
-    $('n').textContent=r.shown?(r.n.toLocaleString()+' people answered'):('You are one of the first '+r.n+' to answer. Percentages appear at 20.');size();}
+    $('n').textContent=r.shown?(r.n.toLocaleString()+${JSON.stringify(T.answered)}):(${JSON.stringify(T.first)}.replace('{n}',r.n));size();}
   $('o').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled||busy)return;busy=true;var i=+b.getAttribute('data-i');
     fetch('/api/play/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deck:S.deck,id:cur.id,choice:i,vid:vid,src:'embed'})})
     .then(function(r){return r.json()}).then(function(r){busy=false;paint(r,i);}).catch(function(){busy=false;});ev('xp_embed_engage');});
@@ -256,8 +285,21 @@ function embedHtml(deck, q, opts) {
  * og:url names. Mounted after the page-view counter (server/index.js) so these
  * arrivals count as visits; anything else falls through to the static page.
  */
+const PREVIEW_ES = {
+  prompt: (t) => `${t} Una de las preguntas para conocer a alguien: respóndela, saca la siguiente o házsela a alguien real en una llamada gratis.`,
+  ask: (t) => `${t} Responde y mira qué contestó el resto del mundo. Gratis, sin registro.`,
+  confess: (t, r) => `${t} El ${r.pa} % de ${r.n.toLocaleString('es')} personas lo ha hecho. ¿Y tú?`,
+  choice: (t, r, oa, ob) => `${t} El ${r.pa} % eligió «${oa}» y el ${r.pb} % «${ob}». ¿Tú qué eliges?`,
+};
+
 function previewText(deck, q, r) {
   const t = text(deck, q);
+  if (deck.lang === 'es') {
+    if (deck.kind === 'prompt') return PREVIEW_ES.prompt(t);
+    if (!r.shown) return PREVIEW_ES.ask(t);
+    const [oa, ob] = options(deck, q);
+    return deck.kind === 'confess' ? PREVIEW_ES.confess(t, r) : PREVIEW_ES.choice(t, r, oa, ob);
+  }
   if (deck.kind === 'prompt') return `${t} A ${deck.name.toLowerCase()} question: answer it, then draw the next one, or ask a real person on a free call.`;
   if (!r.shown) {
     return deck.kind === 'opinion' ? `Unpopular opinion: ${t} Agree or disagree? Answer, then see how the world split.`
@@ -278,7 +320,8 @@ function sharePreview(publicDir, store) {
     const deck = own(DECKS, req.params.slug) ? DECKS[req.params.slug] : null;
     const id = Number(req.query.q);
     if (!deck || !Number.isInteger(id) || !deck.byId.has(id)) return next();
-    const file = path.join(publicDir, 'play', `${deck.slug}.html`);
+    if (deck.lang !== (req.params.lang || 'en')) return next();
+    const file = path.join(publicDir, ...pagePath(deck).split('/').filter(Boolean)) + '.html';
     let built;
     try {
       const mtime = fs.statSync(file).mtimeMs;
@@ -291,7 +334,7 @@ function sharePreview(publicDir, store) {
     const q = deck.byId.get(id);
     const title = deck.kind === 'opinion' ? `Unpopular opinion: ${text(deck, q)}` : text(deck, q);
     const desc = previewText(deck, q, results(store, deck, id));
-    const url = `${SITE}/play/${deck.slug}?q=${id}`;
+    const url = `${SITE}${pagePath(deck)}?q=${id}`;
     let html = built.html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} - TalkLive</title>`);
     html = attr(html, /(<meta name="description" content=")[^"]*"/, desc);
     html = attr(html, /(<meta property="og:title" content=")[^"]*"/, title);
@@ -330,9 +373,9 @@ function mount(app, deps) {
       docs: `${SITE}/play/api`,
       license: 'CC BY 4.0: free to use, including commercially, with a visible credit link to TalkLive (https://talklive.app/play/).',
       attribution: { text: 'Questions by TalkLive', url: `${SITE}/play/?utm_source=api` },
-      decks: ORDER.map((slug) => {
+      decks: ALL.map((slug) => {
         const d = DECKS[slug];
-        return { id: slug, name: d.name, kind: d.kind, count: d.list.length, categories: d.categories, url: `${SITE}/play/${slug}` };
+        return { id: slug, name: d.name, lang: d.lang, kind: d.kind, count: d.list.length, categories: d.categories, url: `${SITE}${pagePath(d)}` };
       }),
     });
   });
@@ -341,13 +384,13 @@ function mount(app, deps) {
     const deck = deckFor(req.params.deck);
     if (!deck) return res.status(404).json({ error: 'Unknown deck. See https://talklive.app/play/api' });
     const category = String(req.query.category || '').toLowerCase();
-    if (category && !deck.categories[category]) return res.status(400).json({ error: 'Unknown category.', categories: Object.keys(deck.categories) });
+    if (category && !own(deck.categories, category)) return res.status(400).json({ error: 'Unknown category.', categories: Object.keys(deck.categories) });
     const count = Math.max(1, Math.min(10, Number(req.query.count) || 1));
     const exclude = String(req.query.exclude || '').split(',').map(Number).filter(Number.isInteger).slice(0, 60);
     countApi(req);
     res.set('Cache-Control', 'no-store');
     res.json({
-      attribution: { text: 'Questions by TalkLive', url: `${SITE}/play/${deck.slug}?utm_source=api` },
+      attribution: { text: 'Questions by TalkLive', url: `${SITE}${pagePath(deck)}?utm_source=api` },
       items: pick(deck, { category, count, exclude }).map((q) => publicItem(deck, q, store)),
     });
   });
@@ -358,7 +401,7 @@ function mount(app, deps) {
     if (!q) return res.status(404).json({ error: 'No such question.' });
     countApi(req);
     res.set('Cache-Control', 'public, max-age=60');
-    res.json({ attribution: { text: 'Questions by TalkLive', url: `${SITE}/play/${deck.slug}?utm_source=api` }, item: publicItem(deck, q, store) });
+    res.json({ attribution: { text: 'Questions by TalkLive', url: `${SITE}${pagePath(deck)}?utm_source=api` }, item: publicItem(deck, q, store) });
   });
 
   app.get('/api/v1/questions/:deck', httpRateLimit('qapi', 120, 60000), api, (req, res) => {
@@ -368,7 +411,7 @@ function mount(app, deps) {
     countApi(req);
     res.set('Cache-Control', 'public, max-age=300');
     res.json({
-      attribution: { text: 'Questions by TalkLive', url: `${SITE}/play/${deck.slug}?utm_source=api` },
+      attribution: { text: 'Questions by TalkLive', url: `${SITE}${pagePath(deck)}?utm_source=api` },
       deck: { id: deck.slug, name: deck.name, kind: deck.kind, categories: deck.categories },
       items: deck.list.filter((q) => !category || q.c === category).map((q) => publicItem(deck, q)),
     });
@@ -417,7 +460,7 @@ function mount(app, deps) {
   app.get('/embed/:deck', httpRateLimit('play-embed', 240, 60000), (req, res) => {
     const deck = deckFor(req.params.deck);
     if (!deck) return res.status(404).type('text').send('Unknown deck');
-    const cat = deck.categories[String(req.query.cat || '').toLowerCase()] ? String(req.query.cat).toLowerCase() : '';
+    const cat = own(deck.categories, String(req.query.cat || '').toLowerCase()) ? String(req.query.cat).toLowerCase() : '';
     const theme = req.query.theme === 'dark' ? 'dark' : 'light';
     const [q] = pick(deck, { category: cat });
     res.removeHeader('X-Frame-Options');
@@ -437,7 +480,7 @@ function mount(app, deps) {
 }
 
 module.exports = {
-  sharePreview,
-  DECKS, ORDER, CODES, MIN_SHOW, MIN_SHOW_COUNTRY,
+  sharePreview, pagePath,
+  DECKS, ORDER, ES_ORDER, ALL, CODES, MIN_SHOW, MIN_SHOW_COUNTRY,
   deckFor, text, options, results, publicItem, pick, validCard, validPick, compactDeck, mount, voteKey, castVote,
 };

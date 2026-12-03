@@ -18,10 +18,46 @@
 (function () {
   'use strict';
 
-  var GAMES = [
-    ['wyr', 'Would You Rather'], ['tot', 'This or That'], ['cs', 'Conversation starters'],
-    ['deep', 'Deep questions'], ['nhie', 'Never Have I Ever'], ['hot', 'Unpopular opinions'],
-  ];
+  // The games the card offers, by language: the menu lists the games in the
+  // language of the one the call started on (server/index.js callGameFor
+  // starts a Spanish game only when both people use TalkLive in Spanish).
+  var GAMES = {
+    en: [
+      ['wyr', 'Would You Rather'], ['tot', 'This or That'], ['cs', 'Conversation starters'],
+      ['deep', 'Deep questions'], ['nhie', 'Never Have I Ever'], ['hot', 'Unpopular opinions'],
+    ],
+    es: [['esqp', '¿Qué prefieres?'], ['esyn', 'Yo nunca nunca'], ['escon', 'Preguntas para conocer a alguien']],
+  };
+  // The card's words. `name` is the partner's display name, or ''.
+  var TXT = {
+    en: {
+      group: 'Question game', game: 'Game', next: 'Next question', hide: 'Hide', hideL: 'Hide the question game', show: 'Show the question game',
+      both: function () { return 'You both'; }, you: 'You', yours: 'Your answer', other: function (name) { return name || 'They'; },
+      prompt: 'Take turns answering. Either of you can draw the next one.', start: 'You both answer, then the answers show together.',
+      theyDid: function (name) { return (name || 'They') + ' has answered. Your turn.'; },
+      wait: function (name) { return 'Waiting for ' + (name || 'them') + ' to answer…'; },
+      same: 'Same answer. Why?', diff: 'You disagree. Talk about it.',
+      cBoth: 'You both have. Who goes first?', cNone: 'Neither of you has. Would you?', cOne: 'One of you has. Story time.',
+      have: function (p) { return ' ' + p + '% of people have.'; }, world: function (a, b) { return ' The world: ' + a + '% / ' + b + '%.'; },
+    },
+    es: {
+      group: 'Juego de preguntas', game: 'Juego', next: 'Otra pregunta', hide: 'Ocultar', hideL: 'Ocultar el juego de preguntas', show: 'Mostrar el juego de preguntas',
+      both: function (name) { return 'Tú y ' + (name || 'la otra persona'); }, you: 'Tú', yours: 'Tu respuesta', other: function (name) { return name || 'La otra persona'; },
+      prompt: 'Por turnos: cualquiera de las dos personas puede sacar la siguiente.', start: 'Responden las dos personas y las respuestas se muestran a la vez.',
+      theyDid: function (name) { return (name || 'La otra persona') + ' ya respondió. Te toca.'; },
+      wait: function (name) { return 'Esperando la respuesta de ' + (name || 'la otra persona') + '…'; },
+      same: 'La misma respuesta. ¿Por qué?', diff: 'Respuestas distintas. ¿Quién tiene razón?',
+      cBoth: 'Lo han hecho las dos personas. ¿Quién empieza?', cNone: 'Nadie lo ha hecho todavía. ¿Quién se atrevería?', cOne: 'Solo una persona lo ha hecho. Hora de contar la historia.',
+      have: function (p) { return ' Lo ha hecho el ' + p + '% de la gente.'; }, world: function (a, b) { return ' El mundo: ' + a + '% / ' + b + '%.'; },
+    },
+  };
+  function langOf(code) {
+    for (var l in GAMES) {
+      if (!Object.prototype.hasOwnProperty.call(GAMES, l)) continue;
+      for (var i = 0; i < GAMES[l].length; i++) if (GAMES[l][i][0] === code) return l;
+    }
+    return null;
+  }
   var decks = {};
   var loading = {};
   var S = null; // the running card, or null between calls
@@ -87,36 +123,54 @@
 
   function cap(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
   function lineFor(deck, it) {
+    if (deck.say && deck.say.line) return deck.say.line.replace('{a}', it[2]).replace('{b}', it[3] || '');
     if (deck.kind === 'confess') return 'Never have I ever ' + it[2] + '.';
     if (deck.kind === 'prompt' || deck.kind === 'opinion') return it[2];
     if (deck.deck === 'wyr') return 'Would you rather ' + it[2] + ' or ' + it[3] + '?';
     return it[2] + ' or ' + it[3] + '?';
   }
   function optsFor(deck, it) {
+    if (deck.say && deck.say.options) return deck.say.options.slice(0, 2);
+    if (deck.say && deck.say.capOptions) return [cap(it[2]), cap(it[3])];
     if (deck.kind === 'confess') return ['I have', 'Never'];
     if (deck.kind === 'opinion') return ['Agree', 'Disagree'];
     if (deck.deck === 'wyr') return [cap(it[2]), cap(it[3])];
     return [it[2], it[3]];
   }
 
-  function build() {
+  // The menu and the labels, in the card's language.
+  function applyLang(el, lang) {
+    var T = TXT[lang];
+    el.setAttribute('aria-label', T.group);
+    var sel = el.querySelector('.tlq-sel');
+    sel.setAttribute('aria-label', T.game);
+    sel.innerHTML = '';
+    for (var i = 0; i < GAMES[lang].length; i++) {
+      var o = document.createElement('option');
+      o.value = GAMES[lang][i][0];
+      o.textContent = GAMES[lang][i][1];
+      sel.appendChild(o);
+    }
+    var next = el.querySelector('.tlq-next');
+    next.title = T.next;
+    next.setAttribute('aria-label', T.next);
+    var hide = el.querySelector('.tlq-hide');
+    hide.title = T.hide;
+    hide.setAttribute('aria-label', T.hideL);
+  }
+
+  function build(lang) {
     var el = document.createElement('div');
     el.className = 'tlq';
     el.setAttribute('role', 'group');
-    el.setAttribute('aria-label', 'Question game');
-    el.innerHTML = '<div class="tlq-top"><select class="tlq-sel" aria-label="Game"></select>'
-      + '<button type="button" class="tlq-ic tlq-next" title="Next question" aria-label="Next question">' + ICON_NEXT + '</button>'
-      + '<button type="button" class="tlq-ic tlq-hide" title="Hide" aria-label="Hide the question game">' + ICON_HIDE + '</button></div>'
+    el.innerHTML = '<div class="tlq-top"><select class="tlq-sel"></select>'
+      + '<button type="button" class="tlq-ic tlq-next">' + ICON_NEXT + '</button>'
+      + '<button type="button" class="tlq-ic tlq-hide">' + ICON_HIDE + '</button></div>'
       + '<p class="tlq-q" aria-live="polite"></p>'
       + '<div class="tlq-o"><button type="button" data-i="0"></button><button type="button" data-i="1"></button></div>'
       + '<p class="tlq-st" aria-live="polite"></p>';
+    applyLang(el, lang);
     var sel = el.querySelector('.tlq-sel');
-    for (var i = 0; i < GAMES.length; i++) {
-      var o = document.createElement('option');
-      o.value = GAMES[i][0];
-      o.textContent = GAMES[i][1];
-      sel.appendChild(o);
-    }
     // The card sits inside the partner card, which opens the partner's
     // profile when tapped; nothing on the card should.
     el.addEventListener('click', function (e) { e.stopPropagation(); });
@@ -141,7 +195,7 @@
       S.pill = document.createElement('button');
       S.pill.type = 'button';
       S.pill.className = 'tlq-pill';
-      S.pill.textContent = 'Show the question game';
+      S.pill.textContent = TXT[S.lang].show;
       S.pill.addEventListener('click', function (e) { e.stopPropagation(); collapse(false); });
       S.el.parentNode.insertBefore(S.pill, S.el.nextSibling);
     }
@@ -157,6 +211,12 @@
     S.world = null;
     S.worldAsked = false;
     S.seen[deck.deck + ':' + id] = true;
+    var lang = langOf(deck.deck) || S.lang;
+    if (lang !== S.lang) {
+      S.lang = lang;
+      applyLang(S.el, lang);
+      if (S.pill) S.pill.textContent = TXT[lang].show;
+    }
     S.el.querySelector('.tlq-sel').value = deck.deck;
     if (!S.collapsed) S.el.hidden = false;
     render();
@@ -171,10 +231,11 @@
     el.querySelector('.tlq-q').textContent = lineFor(deck, it);
     var optsEl = el.querySelector('.tlq-o');
     var st = el.querySelector('.tlq-st');
-    var who = (S.partnerName && S.partnerName()) || 'They';
+    var T = TXT[S.lang];
+    var name = (S.partnerName && S.partnerName()) || '';
     if (deck.kind === 'prompt') {
       optsEl.hidden = true;
-      st.textContent = 'Take turns answering. Either of you can draw the next one.';
+      st.textContent = T.prompt;
       return;
     }
     optsEl.hidden = false;
@@ -184,10 +245,10 @@
     for (var i = 0; i < 2; i++) {
       var tag = '';
       if (both) {
-        if (S.mine === i && S.theirs === i) tag = 'You both';
-        else if (S.mine === i) tag = 'You';
-        else if (S.theirs === i) tag = who;
-      } else if (S.mine === i) tag = 'Your answer';
+        if (S.mine === i && S.theirs === i) tag = T.both(name);
+        else if (S.mine === i) tag = T.you;
+        else if (S.theirs === i) tag = T.other(name);
+      } else if (S.mine === i) tag = T.yours;
       btns[i].innerHTML = '';
       btns[i].appendChild(document.createTextNode(labels[i]));
       if (tag) {
@@ -199,26 +260,26 @@
       btns[i].disabled = S.mine !== null;
       btns[i].classList.toggle('tlq-me', S.mine === i);
     }
-    if (S.mine === null && S.theirs === null) st.textContent = 'You both answer, then the answers show together.';
-    else if (S.mine === null) st.textContent = who + ' has answered. Your turn.';
-    else if (S.theirs === null) st.textContent = 'Waiting for ' + (who === 'They' ? 'them' : who) + ' to answer…';
+    if (S.mine === null && S.theirs === null) st.textContent = T.start;
+    else if (S.mine === null) st.textContent = T.theyDid(name);
+    else if (S.theirs === null) st.textContent = T.wait(name);
     else {
       // Both answered: now (and only now) ask how the world answered.
       if (!S.worldAsked) { S.worldAsked = true; fetchWorld(); }
       st.innerHTML = '';
       var b = document.createElement('b');
       b.textContent = S.mine === S.theirs
-        ? (deck.kind === 'confess' ? (S.mine === 0 ? 'You both have. Who goes first?' : 'Neither of you has. Would you?')
+        ? (deck.kind === 'confess' ? (S.mine === 0 ? T.cBoth : T.cNone)
           : deck.kind === 'opinion' ? (S.mine === 0 ? 'You both agree. Is it really unpopular?' : 'You both disagree. Who would argue for it?')
-            : 'Same answer. Why?')
-        : (deck.kind === 'confess' ? 'One of you has. Story time.'
-          : deck.kind === 'opinion' ? 'Opposite sides. Argue it out.' : 'You disagree. Talk about it.');
+            : T.same)
+        : (deck.kind === 'confess' ? T.cOne
+          : deck.kind === 'opinion' ? 'Opposite sides. Argue it out.' : T.diff);
       st.appendChild(b);
       if (S.world && S.world.shown) {
         st.appendChild(document.createTextNode(deck.kind === 'confess'
-          ? ' ' + S.world.pa + '% of people have.'
+          ? T.have(S.world.pa)
           : deck.kind === 'opinion' ? ' ' + S.world.pa + '% of people agree.'
-            : ' The world: ' + S.world.pa + '% / ' + S.world.pb + '%.'));
+            : T.world(S.world.pa, S.world.pb)));
       }
     }
   }
@@ -252,14 +313,15 @@
     stop();
     if (!opts || !opts.mount || !opts.send) return;
     injectCss();
+    var code = decksHas(opts.deck) ? opts.deck : 'wyr';
+    var lang = langOf(code);
     S = {
-      el: build(), pill: null, deck: null, id: 0, mine: null, theirs: null, world: null, seen: {},
-      send: opts.send, partnerName: opts.partnerName, initiator: !!opts.initiator, ver: 0, collapsed: false,
+      el: build(lang), pill: null, deck: null, id: 0, mine: null, theirs: null, world: null, seen: {},
+      send: opts.send, partnerName: opts.partnerName, initiator: !!opts.initiator, ver: 0, collapsed: false, lang: lang,
     };
     // Hidden until its first question has loaded, rather than an empty card.
     S.el.hidden = true;
     opts.mount.parentNode.insertBefore(S.el, opts.mount.nextSibling);
-    var code = decksHas(opts.deck) ? opts.deck : 'wyr';
     loadDeck(code, function (deck) {
       if (!S) return;
       var id = opts.q && deck.byId[opts.q] ? opts.q : firstFor(deck, opts.pairId);
@@ -268,8 +330,7 @@
   }
 
   function decksHas(code) {
-    for (var i = 0; i < GAMES.length; i++) if (GAMES[i][0] === code) return true;
-    return false;
+    return langOf(code) !== null;
   }
 
   function stop() {

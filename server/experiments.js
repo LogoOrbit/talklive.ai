@@ -73,6 +73,26 @@ const EXPERIMENTS = [
     hypothesis: 'A hub that ranks for "conversation games" and routes to the games.',
   },
   {
+    id: 'play-esqp', name: '¿Qué prefieres? (Spanish) page', channel: 'SEO tool (Spanish)', started: '2026-12-03', status: 'running',
+    page: '/es/play/que-prefieres', variants: ['a', 'b'],
+    hypothesis: 'Spanish searchers look for "preguntas de qué prefieres" in large numbers and few results let them play; Spanish speakers who play get matched in Spanish.',
+  },
+  {
+    id: 'play-esyn', name: 'Yo nunca nunca (Spanish) page', channel: 'SEO tool (Spanish)', started: '2026-12-03', status: 'running',
+    page: '/es/play/yo-nunca-nunca', variants: ['a', 'b'],
+    hypothesis: '"Yo nunca nunca" is searched as a party game; a clean, live-results version ranks and feeds Spanish voice calls.',
+  },
+  {
+    id: 'play-escon', name: 'Preguntas para conocer a alguien page', channel: 'SEO tool (Spanish)', started: '2026-12-03', status: 'running',
+    page: '/es/play/preguntas-para-conocer-a-alguien', variants: ['a', 'b'],
+    hypothesis: 'People searching for questions to get to know someone are about to talk to someone; a call that opens on the question is the next step.',
+  },
+  {
+    id: 'play-eshub', name: 'Spanish conversation games hub', channel: 'SEO tool (Spanish)', started: '2026-12-03', status: 'running',
+    page: '/es/play/',
+    hypothesis: 'A Spanish hub that ranks for "juegos de conversación" and routes to the Spanish games.',
+  },
+  {
     id: 'embed', name: 'Embeddable question widget', channel: 'Distribution', started: '2026-12-03', status: 'running',
     page: '/play/api', rule: { minLand: 1000, minDays: 28, kill: 0.5, scale: 5 },
     hypothesis: 'Other sites embed a free question card; its credit link and players bring visitors.',

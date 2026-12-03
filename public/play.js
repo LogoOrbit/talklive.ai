@@ -97,7 +97,9 @@
     var li = items[i];
     var la = li.querySelector('.pg-la');
     var lb = li.querySelector('.pg-lb');
-    var q = { id: Number(li.getAttribute('data-id')), c: li.getAttribute('data-c'), a: la ? la.textContent : '', b: lb ? lb.textContent : '' };
+    var qa = la ? la.textContent : '';
+    if (la && la.hasAttribute('data-lc')) qa = qa.charAt(0).toLowerCase() + qa.slice(1);
+    var q = { id: Number(li.getAttribute('data-id')), c: li.getAttribute('data-c'), a: qa, b: lb ? lb.textContent : '' };
     questions.push(q);
     byId[q.id] = q;
   }
@@ -114,17 +116,45 @@
     store('tl_vid', vid);
   }
   var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
-  var fmt = function (n) { try { return Number(n).toLocaleString(); } catch (e) { return String(n); } };
-  var countryName = function (code) {
-    try { return new Intl.DisplayNames([navigator.language || 'en'], { type: 'region' }).of(code); } catch (e) { return code; }
+  // The page's own language (a Spanish page reads in Spanish whatever the
+  // browser's language), and its deck's sentence templates (D.say).
+  var ES = D.lang === 'es';
+  var say = D.say || {};
+  var T = ES ? {
+    of: ' de ', pick: 'Elige una opción para ver qué eligió el resto del mundo.', ask: 'Hazla, respóndela tú también y saca la siguiente.',
+    counting: 'Contando…', offline: 'No se pudieron cargar los resultados ahora mismo. Tu respuesta cuenta igual.',
+    first: 'Eres la primera persona en responder.', firstN: function (n) { return 'Eres una de las primeras ' + n + ' personas en responder.'; },
+    at20: ' El resultado mundial aparece con 20 respuestas.',
+    have: function (pc, n) { return 'Lo ha hecho el <b>' + pc + '%</b> de ' + n + ' personas.'; },
+    same: function (pc, n) { return 'El <b>' + pc + '%</b> de ' + n + ' personas eligió lo mismo que tú.'; },
+    minority: ' Eres de la minoría.', inC: ' En ', haveC: '% lo ha hecho.', copied: 'Enlace copiado',
+    youToo: ' ¿Y tú?', withMe: function (pc) { return ' El ' + pc + '% eligió lo mismo que yo. ¿Y tú?'; },
+  } : {
+    of: ' of ', pick: 'Pick one to see what everyone else chose.', ask: 'Ask it, answer it yourself, then draw the next one.',
+    counting: 'Counting…', offline: 'Could not reach the results right now. Your pick still counts for you.',
+    first: 'You are the first person to answer this one.', firstN: function (n) { return 'You are one of the first ' + n + ' people to answer this one.'; },
+    at20: ' The world\'s split appears at 20 answers.',
+    have: function (pc, n) { return '<b>' + pc + '%</b> of ' + n + ' people have done this.'; },
+    same: function (pc, n) { return '<b>' + pc + '%</b> of ' + n + ' people picked the same as you.'; },
+    minority: ' You are in the minority.', inC: ' In ', haveC: '% have.', copied: 'Link copied',
+    youToo: ' Have you?', withMe: function (pc) { return ' ' + pc + '% of people agree with me. What would you pick?'; },
   };
+  var fmt = function (n) { try { return Number(n).toLocaleString(ES ? 'es' : undefined); } catch (e) { return String(n); } };
+  var countryName = function (code) {
+    try { return new Intl.DisplayNames([ES ? 'es' : (navigator.language || 'en')], { type: 'region' }).of(code); } catch (e) { return code; }
+  };
+  var fill = function (t, q) { return t.replace('{a}', q.a).replace('{b}', q.b || ''); };
 
   function lineFor(q) {
+    if (D.kind === 'choice' && say.card) return say.card;
+    if (say.line && D.kind !== 'choice') return fill(say.line, q);
     if (D.kind === 'confess') return 'Never have I ever ' + q.a + '.';
     if (D.kind === 'prompt' || D.kind === 'opinion') return q.a;
     return D.slug === 'would-you-rather' ? 'Would you rather…' : 'This or that?';
   }
   function optionsFor(q) {
+    if (say.options) return say.options.slice(0, 2);
+    if (say.capOptions) return [cap(q.a), cap(q.b)];
     if (D.kind === 'confess') return ['I have', 'Never'];
     if (D.kind === 'opinion') return ['Agree', 'Disagree'];
     if (D.slug === 'would-you-rather') return [cap(q.a), cap(q.b)];
@@ -132,7 +162,8 @@
   }
   function shareText(q) {
     if (D.kind === 'prompt') return q.a;
-    if (D.kind === 'confess') return 'Never have I ever ' + q.a + '. Have you?';
+    if (say.line) return fill(say.line, q) + (D.kind === 'confess' ? T.youToo : '');
+    if (D.kind === 'confess') return 'Never have I ever ' + q.a + '.' + T.youToo;
     if (D.kind === 'opinion') return 'Unpopular opinion: ' + q.a + ' Agree or disagree?';
     if (D.slug === 'would-you-rather') return 'Would you rather ' + q.a + ' or ' + q.b + '?';
     return q.a + ' or ' + q.b + '?';
@@ -153,7 +184,7 @@
     seen[q.id] = true;
     card.setAttribute('data-id', q.id);
     catEl.textContent = (D.cats && D.cats[q.c]) || '';
-    numEl.textContent = '#' + q.id + ' of ' + D.total;
+    numEl.textContent = '#' + q.id + T.of + D.total;
     qEl.textContent = lineFor(q);
     if (choice && optsEl) {
       var labels = optionsFor(q);
@@ -165,10 +196,10 @@
         btns[k].querySelector('.pg-pc').textContent = '';
         btns[k].querySelector('.pg-bar').style.width = '0';
       }
-      noteEl.textContent = 'Pick one to see what everyone else chose.';
+      noteEl.textContent = T.pick;
       if (voted[q.id]) paint(voted[q.id].r, voted[q.id].i);
     } else {
-      noteEl.textContent = 'Ask it, answer it yourself, then draw the next one.';
+      noteEl.textContent = T.ask;
     }
     syncTalkLinks();
   }
@@ -197,17 +228,16 @@
     }
     var msg;
     if (!r.shown) {
-      msg = (r.n > 1 ? 'You are one of the first ' + fmt(r.n) + ' people to answer this one.' : 'You are the first person to answer this one.')
-        + ' The world\'s split appears at 20 answers.';
+      msg = (r.n > 1 ? T.firstN(fmt(r.n)) : T.first) + T.at20;
     } else {
       var same = p[mine];
       msg = D.kind === 'confess'
-        ? '<b>' + r.pa + '%</b> of ' + fmt(r.n) + ' people have done this.'
+        ? T.have(r.pa, fmt(r.n))
         : D.kind === 'opinion'
           ? '<b>' + r.pa + '%</b> of ' + fmt(r.n) + ' people agree. ' + (r.pa < 35 ? 'It really is unpopular.' : r.pa > 65 ? 'Not so unpopular after all.' : 'The world is split.')
-          : '<b>' + same + '%</b> of ' + fmt(r.n) + ' people picked the same as you.' + (same < 35 ? ' You are in the minority.' : '');
+          : T.same(same, fmt(r.n)) + (same < 35 ? T.minority : '');
       if (r.country && r.country.shown) {
-        msg += ' In ' + countryName(r.country.code) + ': ' + (D.kind === 'confess' ? r.country.pa + '% have.'
+        msg += T.inC + countryName(r.country.code) + ': ' + (D.kind === 'confess' ? r.country.pa + T.haveC
           : D.kind === 'opinion' ? r.country.pa + '% agree.' : r.country.pa + '% / ' + r.country.pb + '%.');
       }
     }
@@ -231,7 +261,7 @@
       var btns = optsEl.querySelectorAll('.pg-opt');
       for (var k = 0; k < btns.length; k++) btns[k].disabled = true;
       b.classList.add('pg-mine');
-      noteEl.textContent = 'Counting…';
+      noteEl.textContent = T.counting;
       engaged();
       fetch('/api/play/vote', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -240,7 +270,7 @@
         voted[q.id] = { r: r, i: idx };
         if (cur === q) paint(r, idx);
       }).catch(function () {
-        if (cur === q) noteEl.textContent = 'Could not reach the results right now. Your pick still counts for you.';
+        if (cur === q) noteEl.textContent = T.offline;
       });
     });
   }
@@ -279,10 +309,10 @@
   $('pgShare').addEventListener('click', function () {
     if (!cur) return;
     step('share');
-    var url = location.origin + '/play/' + D.slug + '?q=' + cur.id + '&utm_source=share';
+    var url = location.origin + (D.path || '/play/' + D.slug) + '?q=' + cur.id + '&utm_source=share';
     var text = shareText(cur);
     var v = voted[cur.id];
-    if (v && v.r.shown && D.kind === 'choice') text += ' ' + v.r[v.i ? 'pb' : 'pa'] + '% of people agree with me. What would you pick?';
+    if (v && v.r.shown && D.kind === 'choice') text += T.withMe(v.r[v.i ? 'pb' : 'pa']);
     if (v && v.r.shown && D.kind === 'opinion') text = 'Unpopular opinion: ' + cur.a + ' I ' + (v.i ? 'disagree' : 'agree') + ', and so do ' + v.r[v.i ? 'pb' : 'pa'] + '% of people. You?';
     if (navigator.share) {
       navigator.share({ title: document.title, text: text, url: url }).catch(function () {});
@@ -290,7 +320,7 @@
     }
     var full = text + ' ' + url;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(full).then(function () { toast('Link copied'); }, function () { toast(full); });
+      navigator.clipboard.writeText(full).then(function () { toast(T.copied); }, function () { toast(full); });
     } else {
       toast(full);
     }

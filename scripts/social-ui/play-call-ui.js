@@ -200,6 +200,53 @@ async function counters(dir) {
     n = await counters(s.dir);
     ok('arm a: the call is counted in the experiment', n['xp_call-game.a_land'] >= 1, JSON.stringify(n));
     await a.b.close(); await b.b.close();
+
+    // 2b. Two people using TalkLive in Spanish, one from /es/play/que-prefieres:
+    // the card is in Spanish and the menu lists the Spanish games.
+    a = await caller(s.base, 'c_play_card_a4', '/?deck=esqp&q=26&lang=es');
+    b = await caller(s.base, 'c_play_card_b4', '/?lang=es', { width: 390, height: 760 });
+    browsers.push(a.b, b.b);
+    ok('Spanish: paired', await pairUp(a, b));
+    const QP26 = '¿Qué prefieres: poder volver al pasado o poder ver el futuro?';
+    ok('Spanish: the card opens on the question from the Spanish page, on both', await until(async () => {
+      const x = await card(a.page);
+      const y = await card(b.page);
+      return x && y && x.game === 'esqp' && y.game === 'esqp' && x.q === QP26 && y.q === QP26 && x.opts.join() === 'Poder volver al pasado,Poder ver el futuro';
+    }), JSON.stringify([await card(a.page), await card(b.page)]));
+    const menu = (p) => p.evaluate(() => [...document.querySelectorAll('.tlq-sel option')].map((o) => o.value).join());
+    ok('Spanish: the menu lists the Spanish games', (await menu(a.page)) === 'esqp,esyn,escon' && (await menu(b.page)) === 'esqp,esyn,escon');
+    ok('Spanish: the instructions are in Spanish', /Responden las dos personas/.test((await card(a.page)).st));
+    await a.page.click('.tlq-o button[data-i="0"]');
+    ok('Spanish: the picker waits, the other is told', await until(async () => /Esperando la respuesta de/.test((await card(a.page)).st) && /ya respondió\. Te toca\./.test((await card(b.page)).st)));
+    await b.page.click('.tlq-o button[data-i="1"]');
+    ok('Spanish: both answers show together', await until(async () => /Respuestas distintas/.test((await card(a.page)).st) && /Respuestas distintas/.test((await card(b.page)).st)));
+    await b.page.selectOption('.tlq-sel', 'esyn');
+    ok('Spanish: switching to Yo nunca nunca switches both', await until(async () => {
+      const x = await card(a.page);
+      const y = await card(b.page);
+      return x.game === 'esyn' && y.game === 'esyn' && x.q === y.q && /^Yo nunca nunca .+\.$/.test(x.q) && x.opts.join() === 'Yo sí,Yo nunca';
+    }), JSON.stringify([await card(a.page), await card(b.page)]));
+    if (shots) {
+      await wait(800);
+      await b.page.screenshot({ path: path.join(shots, 'call-card-es-phone.png') });
+    }
+    ok('Spanish: no page errors', a.page.errors.concat(b.page.errors).length === 0, a.page.errors.concat(b.page.errors).join(' | '));
+    await a.page.evaluate(() => setCallState('idle'));
+    await a.b.close(); await b.b.close();
+
+    // 2c. The same Spanish page with an English speaker: the call falls back
+    // to the English game, so both can read it.
+    a = await caller(s.base, 'c_play_card_a5', '/?deck=esyn&q=3&lang=es');
+    b = await caller(s.base, 'c_play_card_b5', '/?lang=en');
+    browsers.push(a.b, b.b);
+    ok('mixed: paired', await pairUp(a, b));
+    ok('mixed: both get Never Have I Ever in English', await until(async () => {
+      const x = await card(a.page);
+      const y = await card(b.page);
+      return x && y && x.game === 'nhie' && y.game === 'nhie' && x.q === y.q && /^Never have I ever /.test(x.q);
+    }), JSON.stringify([await card(a.page), await card(b.page)]));
+    await a.page.evaluate(() => setCallState('idle'));
+    await a.b.close(); await b.b.close();
     s.srv.kill();
 
     // 3. Experiment off: a plain call keeps the icebreaker and gets no card.

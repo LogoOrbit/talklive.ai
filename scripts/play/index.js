@@ -24,7 +24,7 @@ const path = require('path');
 const crypto = require('crypto');
 const S = require('../journal/shared');
 const SOCIAL = require('../data/social');
-const { DECKS, ORDER, text: qText } = require('../../server/play');
+const { DECKS, ORDER, ES_ORDER, text: qText } = require('../../server/play');
 // What one item of a deck is called in running text.
 const noun = (deck) => (deck.kind === 'confess' ? 'prompt' : deck.kind === 'opinion' ? 'opinion' : 'question');
 
@@ -37,8 +37,25 @@ function ogUrl(file) {
   try { v = crypto.createHash('sha256').update(fs.readFileSync(path.join(S.PUBLIC, 'og', file))).digest('hex').slice(0, 10); } catch (_) { /* not rendered yet */ }
   return `${SITE}/og/${file}?v=${v}`;
 }
-const OG = { '/play/': ogUrl('play.png'), '/play/api': ogUrl('play.png') };
+const OG = { '/play/': ogUrl('play.png'), '/play/api': ogUrl('play.png'), '/es/play/': ogUrl('play-es.png') };
 for (const slug of ORDER) OG[`/play/${slug}`] = ogUrl(`play-${slug}.png`);
+for (const slug of ES_ORDER) OG[`/es/play/${slug}`] = ogUrl(`play-${slug}.png`);
+
+// The same game in the other language (hreflang), both ways.
+const ALTERNATES = { '/play/': { en: '/play/', es: '/es/play/' }, '/es/play/': { en: '/play/', es: '/es/play/' } };
+for (const slug of ES_ORDER) {
+  const pair = { en: `/play/${DECKS[slug].pair}`, es: `/es/play/${slug}` };
+  ALTERNATES[pair.en] = pair;
+  ALTERNATES[pair.es] = pair;
+}
+function alternateLinks(pathname) {
+  const alt = ALTERNATES[pathname];
+  if (!alt) return '';
+  return `<link rel="alternate" hreflang="en" href="${SITE}${alt.en}" />
+<link rel="alternate" hreflang="es" href="${SITE}${alt.es}" />
+<link rel="alternate" hreflang="x-default" href="${SITE}${alt.en}" />
+`;
+}
 
 const esc = S.esc;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -221,7 +238,8 @@ const GAMES = {
 function head(p) {
   const canonical = `${SITE}${p.path}`;
   const og = OG[p.path] || `${SITE}/og-image.png?v=74c36de039`;
-  const crumbs = [{ name: 'Home', url: '/' }].concat(p.path === '/play/' ? [] : [{ name: 'Games', url: '/play/' }], [{ name: p.crumb, url: p.path }]);
+  const lang = p.lang || 'en';
+  const crumbs = p.crumbs || [{ name: 'Home', url: '/' }].concat(p.path === '/play/' ? [] : [{ name: 'Games', url: '/play/' }], [{ name: p.crumb, url: p.path }]);
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -232,7 +250,7 @@ function head(p) {
       { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'TalkLive', publisher: { '@id': `${SITE}/#organization` } },
       {
         '@type': p.collection ? 'CollectionPage' : 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: p.title, description: p.description,
-        inLanguage: 'en', datePublished: DATE, dateModified: DATE, wordCount: p.wordCount,
+        inLanguage: lang, datePublished: DATE, dateModified: DATE, wordCount: p.wordCount,
         about: p.about, isPartOf: { '@id': `${SITE}/#website` }, publisher: { '@id': `${SITE}/#organization` },
         primaryImageOfPage: { '@type': 'ImageObject', url: og, width: 1200, height: 630 },
       },
@@ -248,7 +266,7 @@ function head(p) {
     ],
   };
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -258,7 +276,7 @@ function head(p) {
 <meta name="theme-color" content="#fff8ee" />
 <meta name="author" content="TalkLive" />
 <link rel="canonical" href="${canonical}" />
-<meta property="og:type" content="website" />
+${alternateLinks(p.path)}<meta property="og:type" content="website" />
 <meta property="og:site_name" content="TalkLive" />
 <meta property="og:title" content="${esc(p.ogTitle || p.title)}" />
 <meta property="og:description" content="${esc(p.description)}" />
@@ -266,13 +284,13 @@ function head(p) {
 <meta property="og:image" content="${og}" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="${esc(p.crumb)} - TalkLive games" />
-<meta property="og:locale" content="en_US" />
+<meta property="og:image:alt" content="${esc(p.crumb)} - ${lang === 'es' ? 'juegos de TalkLive' : 'TalkLive games'}" />
+<meta property="og:locale" content="${lang === 'es' ? 'es_ES' : 'en_US'}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(p.ogTitle || p.title)}" />
 <meta name="twitter:description" content="${esc(p.description)}" />
 <meta name="twitter:image" content="${og}" />
-<meta name="twitter:image:alt" content="${esc(p.crumb)} - TalkLive games" />
+<meta name="twitter:image:alt" content="${esc(p.crumb)} - ${lang === 'es' ? 'juegos de TalkLive' : 'TalkLive games'}" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/favicon-192.png" />
 <link rel="manifest" href="/site.webmanifest" />
@@ -416,7 +434,7 @@ ${bar('game')}
 ${inner}
 ${footer()}
 <script type="application/json" id="pgData">${data}</script>
-<script defer src="/play.js?v=c45f75bae2"></script>
+<script defer src="/play.js?v=4255140f46"></script>
 </body>
 </html>
 `;
@@ -475,7 +493,7 @@ ${bar('games-h')}
 ${inner}
 ${footer()}
 <script type="application/json" id="pgData">${data}</script>
-<script defer src="/play.js?v=c45f75bae2"></script>
+<script defer src="/play.js?v=4255140f46"></script>
 </body>
 </html>
 `;
@@ -553,7 +571,7 @@ ${bar('widget')}
 ${inner}
 ${footer()}
 <script type="application/json" id="pgData">${JSON.stringify({ api: true, xp: 'api' })}</script>
-<script defer src="/play.js?v=c45f75bae2"></script>
+<script defer src="/play.js?v=4255140f46"></script>
 </body>
 </html>
 `;
@@ -572,4 +590,4 @@ function build() {
   return PAGES.length;
 }
 
-module.exports = { build, PAGES, GAMES };
+module.exports = { build, PAGES, GAMES, head, esc, cap, SITE, DATE };

@@ -67,6 +67,10 @@ Free question games with live world results; every question is also in a free JS
 - [Deep Questions](https://talklive.app/play/deep-questions): 120 deep questions to ask friends, a partner or a stranger: about values, people, the past, the future and the big questions. Free, draw one at random.
 - [Never Have I Ever](https://talklive.app/play/never-have-i-ever): 120 Never Have I Ever prompts on travel, food, work, the internet and awkward moments. Answer and see how many people have done it, live.
 - [Questions API & widget](https://talklive.app/play/api): Free JSON API and embeddable widget for the questions.
+- [Juegos de conversación (español)](https://talklive.app/es/play/): Juegos de conversación gratis en español: ¿Qué prefieres?, Yo nunca nunca y preguntas para conocer a alguien, con resultados en vivo de todo el mundo.
+- [¿Qué prefieres?](https://talklive.app/es/play/que-prefieres): Juega a ¿Qué prefieres? con 150 preguntas divertidas, difíciles y profundas. Elige una opción y mira en vivo qué eligió el resto del mundo.
+- [Yo nunca nunca](https://talklive.app/es/play/yo-nunca-nunca): 120 frases de Yo nunca nunca sobre viajes, comida, internet, trabajo y momentos incómodos. Responde y mira cuánta gente del mundo lo ha hecho.
+- [Preguntas para conocer a alguien](https://talklive.app/es/play/preguntas-para-conocer-a-alguien): 150 preguntas para conocer a alguien: fáciles, divertidas y profundas, ordenadas por tema. Juega con ellas o hazlas en una llamada gratis con alguien real.
 
 ## Country guides
 - [India](https://talklive.app/countries/india): Free voice and text chat with people in India - Hindi, English or Hinglish, no sign-up, no camera. Why India talks to strangers like it talks on a long train, and when India is online (IST).
