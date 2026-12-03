@@ -5,7 +5,7 @@
 const path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..', '..');
-const { DECKS, ORDER, ES_ORDER } = require(ROOT + '/server/play');
+const { DECKS, ORDER, LOCAL_ORDER } = require(ROOT + '/server/play');
 const OUT = path.join(ROOT, 'public', 'og');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const COLORS = {
@@ -18,22 +18,31 @@ const COLORS = {
   'que-prefieres': ['#ff5a4e', '#3a6cff', '¿Qué', 'prefieres?', 26],
   'yo-nunca-nunca': ['#d61f7c', '#2f2a44', 'Yo nunca', 'nunca', 3],
   'preguntas-para-conocer-a-alguien': ['#6b4cff', '#6b4cff', 'Preguntas para', 'conocer a alguien', 7],
+  'voce-prefere': ['#ff5a4e', '#3a6cff', 'Você', 'prefere?', 26],
+  'eu-nunca': ['#d61f7c', '#2f2a44', 'Eu', 'nunca', 3],
+  'perguntas-para-conhecer-alguem': ['#6b4cff', '#6b4cff', 'Perguntas para', 'conhecer alguém', 7],
 };
-// The hubs: '' is /play/, 'es' is /es/play/.
-const HUBS = { '': ['#ff5a4e', '#3a6cff', 'Conversation', 'Games', 17, 'would-you-rather'], es: ['#ff5a4e', '#3a6cff', 'Juegos de', 'conversación', 30, 'que-prefieres'] };
+// The hubs: '' is /play/, a language code is /<lang>/play/.
+const HUBS = {
+  '': ['#ff5a4e', '#3a6cff', 'Conversation', 'Games', 17, 'would-you-rather'],
+  es: ['#ff5a4e', '#3a6cff', 'Juegos de', 'conversación', 30, 'que-prefieres'],
+  pt: ['#ff5a4e', '#3a6cff', 'Jogos de', 'conversa', 30, 'voce-prefere'],
+};
 const WORDS = {
   en: { or: 'or', yes: 'I have', no: 'Never', confess: (a) => `Never have I ever ${a}.`, hub: 'Free · Live world results', site: 'talklive.app/play', go: 'Play free, then ask a real person',
     kick: (n, kind) => (kind === 'prompt' ? `${n} questions · Free, no sign-up` : `${n} ${kind === 'confess' ? 'prompts' : kind === 'opinion' ? 'hot takes' : 'questions'} · Live world results`) },
   es: { or: 'o', yes: 'Yo sí', no: 'Yo nunca', confess: (a) => `Yo nunca nunca ${a}.`, hub: 'Gratis · Resultados en vivo', site: 'talklive.app/es/play', go: 'Juega gratis y pregúntale a alguien real',
     kick: (n, kind) => (kind === 'prompt' ? `${n} preguntas · Gratis, sin registro` : `${n} ${kind === 'confess' ? 'frases' : 'preguntas'} · Resultados en vivo`) },
+  pt: { or: 'ou', yes: 'Eu já', no: 'Eu nunca', confess: (a) => `Eu nunca ${a}.`, hub: 'Grátis · Resultados ao vivo', site: 'talklive.app/pt/play', go: 'Jogue grátis e pergunte para uma pessoa real',
+    kick: (n, kind) => (kind === 'prompt' ? `${n} perguntas · Grátis, sem cadastro` : `${n} ${kind === 'confess' ? 'frases' : 'perguntas'} · Resultados ao vivo`) },
 };
 const FONT = `@font-face{font-family:B;src:url(/fonts/mag/bricolage-grotesque-latin-700-normal.woff2) format('woff2');font-weight:700}
 @font-face{font-family:B;src:url(/fonts/mag/bricolage-grotesque-latin-400-normal.woff2) format('woff2');font-weight:400}`;
 function page(slug) {
-  const hub = !slug || slug === 'es';
+  const hub = slug in HUBS;
   const [pa, pb, t1, t2, qid, hubDeck] = hub ? HUBS[slug] : COLORS[slug];
   const deck = DECKS[hub ? hubDeck : slug];
-  const W = WORDS[deck.lang === 'es' ? 'es' : 'en'];
+  const W = WORDS[deck.lang] || WORDS.en;
   const q = deck.byId.get(qid) || deck.list[0];
   let body;
   if (deck.kind === 'choice') {
@@ -75,7 +84,8 @@ ${body}
   await p.goto('http://127.0.0.1:5077/play/', { waitUntil: 'domcontentloaded' });
   // Optional slugs on the command line ("hub" for the hub image) render only those.
   const only = process.argv.slice(2);
-  for (const slug of ['', ...ORDER, 'es', ...ES_ORDER].filter((x) => !only.length || only.includes(x || 'hub'))) {
+  const all = ['', ...ORDER, ...Object.entries(LOCAL_ORDER).flatMap(([lang, slugs]) => [lang, ...slugs])];
+  for (const slug of all.filter((x) => !only.length || only.includes(x || 'hub'))) {
     await p.setContent(page(slug), { waitUntil: 'load' });
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(150);

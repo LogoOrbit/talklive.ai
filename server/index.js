@@ -2359,7 +2359,7 @@ app.get('/vendor/socket.io.min.js', (req, res) => {
 });
 
 // A shared game question gets that question as its link preview (server/play).
-app.get(['/play/:slug', '/:lang(es)/play/:slug'], games.sharePreview(PUBLIC_DIR, store));
+app.get(['/play/:slug', '/:lang(es|pt)/play/:slug'], games.sharePreview(PUBLIC_DIR, store));
 
 // Minified copies of the scripts (scripts/minify-assets.js, run in CI), each
 // served only while it still matches the source in public/.
@@ -6652,8 +6652,9 @@ function callGameFor(a, b, mode, bots) {
   if (mode !== 'talk' || bots) return null;
   const from = a.playDeck ? a : (b.playDeck ? b : null);
   if (from) {
-    // A Spanish game page's deck for someone who does not use Spanish: the
-    // call opens on its English counterpart instead (a fresh question).
+    // A game page in another language (Spanish, Portuguese) for someone who
+    // does not use TalkLive in that language: the call opens on its English
+    // counterpart instead (a fresh question).
     const deck = games.deckFor(from.playDeck);
     const other = from === a ? b : a;
     if (deck && deck.lang !== 'en' && other.lang !== deck.lang) return { deck: games.deckFor(deck.pair).code, q: null, arm: '' };

@@ -1,17 +1,7 @@
 'use strict';
-/*
- * The Spanish conversation games: /es/play/ (the hub) and one page per Spanish
- * deck in server/play/decks (lang 'es'). The same game client as the English
- * pages (public/play.js, which takes its words from the page's language), the
- * same live world results, and call buttons that open the app in Spanish.
- *
- * The header and footer are written here in Spanish; their classes
- * ("c-bar c-bar-es", "j-foot j-foot-es") keep scripts/migrate-chrome.js from
- * swapping in the English site menu.
- */
-const S = require('../journal/shared');
-const { DECKS, ES_ORDER, text: qText, options: qOptions } = require('../../server/play');
-const { head, esc, cap, SITE } = require('./index');
+// The Spanish conversation games (/es/play/): the words. The pages are built
+// by scripts/play/local.js from these and the Spanish decks (lang 'es').
+const { makeLocale } = require('./local');
 
 const GAMES = {
   'que-prefieres': {
@@ -103,7 +93,6 @@ const GAMES = {
 };
 
 const HUB = {
-  path: '/es/play/',
   title: 'Juegos de conversación: ¿Qué prefieres? y Yo nunca nunca',
   description: 'Juegos de conversación gratis en español: ¿Qué prefieres?, Yo nunca nunca y preguntas para conocer a alguien, con resultados en vivo de todo el mundo.',
   faq: [
@@ -112,196 +101,49 @@ const HUB = {
     { q: '¿De dónde salen los resultados en vivo?', a: 'De todas las personas que respondieron la misma pregunta en estas páginas, en el widget o dentro de una llamada de TalkLive. Solo se guardan totales, y los porcentajes aparecen cuando una pregunta tiene 20 respuestas.' },
     { q: '¿Puedo jugar con una persona real?', a: 'Sí. Toca «Hablar» en cualquier juego y TalkLive te conecta con otra persona adulta en una llamada de voz gratis que empieza con la pregunta en la que estabas.' },
   ],
+  kick: 'Gratis &middot; Resultados en vivo de todo el mundo',
+  h1: 'Juegos de <span>conversación</span>',
+  dek: 'Tres juegos para romper el hielo y conocer gente, con resultados en vivo de todo el mundo. Juega aquí o hazle las preguntas a alguien real en una llamada gratis.',
+  chooseH: 'Elige un juego',
+  featured: { slug: 'que-prefieres', cat: 'dificiles' },
+  ctaP: 'Pregúntaselo a una persona real. Una llamada de voz gratis se abre con esta pregunta, en las dos pantallas.',
+  whyH: 'Por qué funcionan',
+  why: [
+    'La parte más difícil de hablar con alguien nuevo es el principio. Una buena pregunta lo resuelve: da a las dos personas algo concreto de qué hablar y, casi siempre, lleva a una historia. Estos juegos son eso, preguntas pensadas para empezar una conversación y que no se apague.',
+    'En ¿Qué prefieres? y Yo nunca nunca cada respuesta se suma a un resultado mundial en vivo, así que puedes ver si eres de la mayoría o de la minoría. Las preguntas para conocer a alguien no tienen respuesta correcta: solo sirven para que la otra persona hable de sí misma.',
+  ],
+  enH: '¿Practicas inglés?',
+  enHtml: '<p>Los mismos juegos y algunos más están <a href="/play/" hreflang="en">en inglés</a>: Would You Rather, This or That, Unpopular Opinions, Never Have I Ever y preguntas profundas. Son una forma sencilla de practicar inglés hablando con alguien real.</p>',
+  crumb: 'Juegos de conversación',
+  pageName: 'Juegos de conversación (español)',
 };
 
-const CRUMBS = (p) => [{ name: 'Inicio', url: '/es/' }].concat(p.path === HUB.path ? [] : [{ name: 'Juegos', url: HUB.path }], [{ name: p.crumb, url: p.path }]);
+// The page's own words (HTML allowed where a value carries markup).
+const T = {
+  skip: 'Saltar al juego', navL: 'Sitio', games: 'Juegos', home: 'Inicio', enGames: 'Juegos en inglés', safety: 'Seguridad', talkNow: 'Hablar ahora',
+  about: 'Quiénes somos', contact: 'Contacto', privacy: 'Privacidad', terms: 'Términos', guidelines: 'Normas de la comunidad',
+  footP: (y) => `&copy; ${y} TalkLive. Chat de voz y texto gratis, uno a uno, solo para mayores de 18 años. Preguntas reutilizables bajo CC BY 4.0 con un enlace a talklive.app/es/play/. Contacto: info@talklive.app`,
+  faqH: 'Preguntas frecuentes', answersL: 'Respuestas breves',
+  ctaTalk: ['Toca para hablar', 'Llamada de voz gratis, sin registro'], ctaChat: ['O chatea por texto', 'Chat de texto en vivo con una persona real'],
+  ctaL: 'Habla con alguien',
+  fine: 'Gratis &middot; Sin cuenta &middot; Sin cámara &middot; Solo mayores de 18 &middot; Salta o denuncia cuando quieras',
+  listChoice: (a, b) => `¿${a} <em>o</em> ${b}?`,
+  listConfess: (a) => `Yo nunca nunca ${a}.`,
+  play: 'Jugar', playL: (name) => `Jugar a ${name}`, cats: 'Categorías', all: 'Todas', of: 'de', or: 'o',
+  pick: 'Elige una opción para ver qué eligió el resto del mundo.', ask: 'Hazla, respóndela tú también y saca la siguiente.',
+  next: 'Otra pregunta', share: 'Compartir',
+  turn: '<b>Te toca preguntar.</b> Ya has respondido varias. Hazle la siguiente a una persona real: verá la misma pregunta, ambas personas responden y las respuestas aparecen juntas.',
+  turnGo: 'Pregúntale a alguien real', turnNo: 'Seguir jugando',
+  moreH: 'Más juegos de conversación', enDesc: 'Would You Rather, This or That, Unpopular Opinions y más, para practicar inglés.',
+  kickPrompt: (n) => `${n} preguntas`, kickLive: 'Resultados en vivo de todo el mundo', howH: 'Cómo se juega',
+  noun: { confess: ['frase', 'frases'], other: ['pregunta', 'preguntas'] },
+  allP: (kind, pl) => `Todas las ${pl} del juego, por categoría. Toca «Jugar» en cualquiera para ponerla en la tarjeta de arriba${kind === 'prompt' ? '' : ' y ver el resultado en vivo'}.`,
+  callH: 'Juega con alguien real',
+  callP1: (noun) => `TalkLive te conecta con otra persona adulta en una llamada de voz gratis: sin cuenta, sin cámara y sin número de teléfono. Si empiezas la llamada desde esta página, la ${noun} en la que estabas aparece en las dos pantallas, así que los primeros diez segundos, justo cuando muchas llamadas entre desconocidos se quedan en silencio, ya tienen de qué hablar.`,
+  callP2: (kind) => `${kind === 'prompt' ? 'Cualquiera de las dos personas puede sacar la siguiente pregunta, y cambia en las dos pantallas a la vez.' : 'Ambas personas responden, las dos respuestas aparecen a la vez y después toca explicar el porqué.'} Puedes pasar a otra persona, bloquear o denunciar con un toque, cuando quieras.`,
+  cite: (n) => `Una de las ${n} de esta página`,
+  embedH: 'Pon este juego en tu web',
+  embedP: 'El juego se puede insertar gratis en cualquier web con una línea de HTML, y todas las preguntas están en una API JSON gratuita. <a href="/play/api" hreflang="en">Ver la página para desarrolladores</a> (en inglés).',
+};
 
-function bar() {
-  return `<a class="skip" href="#game">Saltar al juego</a>
-<header class="c-bar c-bar-es">
-  <a class="c-brand" href="/es/">TalkLive</a>
-  <nav aria-label="Sitio"><a href="/es/play/">Juegos</a><a href="/es/">Inicio</a><a href="/play/">Juegos en inglés</a><a href="/safety">Seguridad</a><a class="c-bar-talk" href="/?talk=1&amp;utm_source=play" rel="nofollow">Hablar ahora</a></nav>
-</header>`;
-}
-
-function footer() {
-  return `<footer class="j-foot j-foot-es">
-  <nav aria-label="Legal"><a href="/es/">Inicio</a><a href="/about">Quiénes somos</a><a href="/contact">Contacto</a><a href="/privacy">Privacidad</a><a href="/terms">Términos</a><a href="/community-guidelines">Normas de la comunidad</a><a href="/safety">Seguridad</a><a href="/play/">Juegos en inglés</a></nav>
-  <p>&copy; ${new Date().getFullYear()} TalkLive. Chat de voz y texto gratis, uno a uno, solo para mayores de 18 años. Preguntas reutilizables bajo CC BY 4.0 con un enlace a talklive.app/es/play/. Contacto: info@talklive.app</p>
-</footer>`;
-}
-
-function faqHtml(list) {
-  return `<section class="c-faq" aria-labelledby="faq-h"><h2 id="faq-h">Preguntas frecuentes</h2>${list
-    .map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>`;
-}
-
-function answersHtml(list) {
-  return `<section class="c-answer" aria-label="Respuestas breves">${list.map((x) => `<h2>${esc(x.q)}</h2><p>${esc(x.a)}</p>`).join('')}</section>`;
-}
-
-// The call opens on the game (deck); public/play.js adds
-// the question on the card (&q=) as the player moves.
-function ctaRow(code, q) {
-  const talk = S.ctaTalk('play', 'Toca para hablar', 'Llamada de voz gratis, sin registro')
-    .replace('/?talk=1&amp;utm_source=play', `/?talk=1&amp;deck=${code}${q ? `&amp;q=${q}` : ''}&amp;utm_source=play`)
-    .replace('data-tl-go="talk"', 'data-tl-go="talk" data-pg-talk');
-  const chat = S.ctaChat('play', 'O chatea por texto', 'Chat de texto en vivo con una persona real')
-    .replace('/chat?go=1&amp;utm_source=play', `/chat?go=1&amp;utm_source=play`);
-  return `<div class="tl-go-row">${talk}${chat}</div>`;
-}
-
-const FINE = '<p class="pg-fine">Gratis &middot; Sin cuenta &middot; Sin cámara &middot; Solo mayores de 18 &middot; Salta o denuncia cuando quieras</p>';
-
-function itemHtml(deck, q) {
-  let body;
-  // A question opens with a capital ("¿Tener…?"); data-lc tells public/play.js
-  // to lower it again where the option goes mid-sentence ("¿Qué prefieres: tener…").
-  if (deck.kind === 'choice') {
-    const a = cap(q.a);
-    body = `¿<span class="pg-la"${a !== q.a ? ' data-lc' : ''}>${esc(a)}</span> <em>o</em> <span class="pg-lb">${esc(q.b)}</span>?`;
-  }
-  else if (deck.kind === 'confess') body = `Yo nunca nunca <span class="pg-la">${esc(q.a)}</span>.`;
-  else body = `<span class="pg-la">${esc(q.a)}</span>`;
-  return `<li id="q${q.id}" data-id="${q.id}" data-c="${q.c}"><span class="pg-num">${q.id}</span><span>${body}</span><button type="button" class="pg-play" data-play="${q.id}">Jugar</button></li>`;
-}
-
-function gameCard(deck, first) {
-  const choice = deck.kind !== 'prompt';
-  const opts = choice ? qOptions(deck, first) : null;
-  const qLine = deck.kind === 'choice' ? deck.say.card : qText(deck, first);
-  const cats = Object.entries(deck.categories);
-  return `<section class="pg-game" id="game" aria-label="Jugar a ${esc(deck.name)}">
-<div class="pg-cats" role="group" aria-label="Categorías"><button type="button" data-c="" aria-pressed="true">Todas</button>${cats.map(([k, v]) => `<button type="button" data-c="${k}" aria-pressed="false">${esc(v)}</button>`).join('')}</div>
-<div class="pg-card" id="pgCard" data-id="${first.id}">
-<p class="pg-qk"><span id="pgCat">${esc(deck.categories[first.c])}</span><span id="pgNum">#${first.id} de ${deck.list.length}</span></p>
-<p class="pg-q" id="pgQ">${esc(qLine)}</p>
-${choice ? `<div class="pg-opts" id="pgOpts"><button type="button" class="pg-opt pg-a" data-i="0"><span class="pg-bar"></span><span class="pg-lab">${esc(opts[0])}</span><span class="pg-pc"></span></button><span class="pg-or">o</span><button type="button" class="pg-opt pg-b" data-i="1"><span class="pg-bar"></span><span class="pg-lab">${esc(opts[1])}</span><span class="pg-pc"></span></button></div>` : ''}
-<p class="pg-n" id="pgN" aria-live="polite">${choice ? 'Elige una opción para ver qué eligió el resto del mundo.' : 'Hazla, respóndela tú también y saca la siguiente.'}</p>
-<div class="pg-tools"><button type="button" class="pg-next" id="pgNext">Otra pregunta <span aria-hidden="true">&rarr;</span></button><div class="pg-side"><button type="button" class="pg-ghost" id="pgShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>Compartir</button></div></div>
-<span class="pg-toast" id="pgToast" role="status"></span>
-</div>
-<div class="pg-turn" id="pgTurn" hidden><p><b>Te toca preguntar.</b> Ya has respondido varias. Hazle la siguiente a una persona real: verá la misma pregunta, ambas personas responden y las respuestas aparecen juntas.</p><div class="pg-row"><a class="pg-go" href="/?talk=1&amp;deck=${deck.code}&amp;utm_source=play" rel="nofollow" data-pg-talk data-pg-turn-go>Pregúntale a alguien real</a><button type="button" id="pgTurnNo">Seguir jugando</button></div></div>
-</section>`;
-}
-
-function otherGames(slug) {
-  const items = ES_ORDER.filter((s) => s !== slug).map((s) => {
-    const g = GAMES[s];
-    return `<li><a href="/es/play/${s}" style="--ga:${g.colors.pa};--gb:${g.colors.pb}"><i></i><b>${esc(DECKS[s].name)}</b><span>${esc(g.short)}</span></a></li>`;
-  }).join('');
-  return `<section class="pg-sec" aria-labelledby="more-h"><h2 id="more-h">Más juegos de conversación</h2><ul class="pg-games">${items}<li><a href="/play/" style="--ga:#1d1630;--gb:#9a90b8"><i></i><b>Juegos en inglés</b><span>Would You Rather, This or That, Unpopular Opinions y más, para practicar inglés.</span></a></li></ul></section>`;
-}
-
-function page(p, inner, data) {
-  return `${head({ ...p, lang: 'es', crumbs: CRUMBS(p) })}
-<body class="pg ${p.bodyClass || ''}">
-${bar()}
-${inner}
-${footer()}
-<script type="application/json" id="pgData">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
-<script defer src="/play.js?v=4255140f46"></script>
-</body>
-</html>
-`;
-}
-
-function gamePage(slug) {
-  const deck = DECKS[slug];
-  const g = GAMES[slug];
-  const path = `/es/play/${slug}`;
-  const first = deck.list[0];
-  const byCat = Object.entries(deck.categories).map(([k, v]) => [k, v, deck.list.filter((q) => q.c === k)]);
-  const example = qText(deck, deck.list[Math.floor(deck.list.length / 3)]);
-  const inner = `<main id="story">
-<div class="pg-wrap">
-<header class="pg-head">
-<p class="pg-kick"><i aria-hidden="true"></i>${deck.kind === 'prompt' ? `${deck.list.length} preguntas` : 'Resultados en vivo de todo el mundo'}</p>
-<h1>${g.h1}</h1>
-<p class="pg-dek">${esc(g.dek)}</p>
-</header>
-${gameCard(deck, first)}
-<aside class="pg-cta" id="pgCta" aria-label="Habla con alguien"><div><h2>${esc(g.cta[0])}</h2><p>${esc(g.cta[1])}</p></div>${ctaRow(deck.code)}${FINE}</aside>
-${answersHtml(g.answers)}
-<section class="pg-sec" aria-labelledby="about-h"><h2 id="about-h">Cómo se juega</h2>
-${g.intro.map((x) => `<p>${esc(x)}</p>`).join('\n')}
-<ol class="pg-steps">${g.how.map(([b, t]) => `<li><b>${esc(b)}</b>${esc(t)}</li>`).join('')}</ol>
-</section>
-<section class="pg-sec" id="all" aria-labelledby="all-h"><h2 id="all-h">${esc(g.all)}</h2>
-<p>Todas las ${deck.kind === 'confess' ? 'frases' : 'preguntas'} del juego, por categoría. Toca «Jugar» en cualquiera para ponerla en la tarjeta de arriba${deck.kind === 'prompt' ? '' : ' y ver el resultado en vivo'}.</p>
-<ul class="pg-toc">${byCat.map(([k, v, list]) => `<li><a href="#cat-${k}">${esc(v)} (${list.length})</a></li>`).join('')}</ul>
-${byCat.map(([k, v, list]) => `<h3 id="cat-${k}">${esc(v)}</h3>\n<ol class="pg-list">${list.map((q) => itemHtml(deck, q)).join('')}</ol>`).join('\n')}
-</section>
-<section class="pg-sec" aria-labelledby="call-h"><h2 id="call-h">Juega con alguien real</h2>
-<p>TalkLive te conecta con otra persona adulta en una llamada de voz gratis: sin cuenta, sin cámara y sin número de teléfono. Si empiezas la llamada desde esta página, la ${deck.kind === 'confess' ? 'frase' : 'pregunta'} en la que estabas aparece en las dos pantallas, así que los primeros diez segundos, justo cuando muchas llamadas entre desconocidos se quedan en silencio, ya tienen de qué hablar.</p>
-<p>${deck.kind === 'prompt' ? 'Cualquiera de las dos personas puede sacar la siguiente pregunta, y cambia en las dos pantallas a la vez.' : 'Ambas personas responden, las dos respuestas aparecen a la vez y después toca explicar el porqué.'} Puedes pasar a otra persona, bloquear o denunciar con un toque, cuando quieras.</p>
-<blockquote class="pg-quote">${esc(example)}<cite>Una de las ${deck.list.length} de esta página</cite></blockquote>
-</section>
-${faqHtml(g.faq)}
-${otherGames(slug)}
-<section class="pg-sec" aria-labelledby="embed-h"><h2 id="embed-h">Pon este juego en tu web</h2>
-<p>El juego se puede insertar gratis en cualquier web con una línea de HTML, y todas las preguntas están en una API JSON gratuita. <a href="/play/api" hreflang="en">Ver la página para desarrolladores</a> (en inglés).</p>
-</section>
-</div>
-</main>`;
-  const p = {
-    path, title: g.title, description: g.description, crumb: g.crumb, faq: g.faq, colors: g.colors,
-    about: { '@type': 'Thing', name: deck.name }, wordCount: S.words(inner), bodyClass: `pg-${deck.code}`,
-  };
-  return page(p, inner, {
-    deck: deck.code, slug, kind: deck.kind, total: deck.list.length, cats: deck.categories, xp: `play-${deck.code}`,
-    lang: 'es', say: deck.say || null, path,
-  });
-}
-
-function hubPage() {
-  const qp = DECKS['que-prefieres'];
-  const featured = qp.list.find((q) => q.c === 'dificiles') || qp.list[0];
-  const games = ES_ORDER.map((slug) => {
-    const g = GAMES[slug];
-    const d = DECKS[slug];
-    return `<li><a href="/es/play/${slug}" style="--ga:${g.colors.pa};--gb:${g.colors.pb}"><i></i><b>${esc(d.name)}</b><span>${esc(g.short)} ${d.list.length} ${d.kind === 'confess' ? 'frases' : 'preguntas'}.</span></a></li>`;
-  }).join('');
-  const inner = `<main id="story">
-<div class="pg-wrap">
-<header class="pg-head">
-<p class="pg-kick"><i aria-hidden="true"></i>Gratis &middot; Resultados en vivo de todo el mundo</p>
-<h1>Juegos de <span>conversación</span></h1>
-<p class="pg-dek">Tres juegos para romper el hielo y conocer gente, con resultados en vivo de todo el mundo. Juega aquí o hazle las preguntas a alguien real en una llamada gratis.</p>
-</header>
-<section class="pg-sec" id="game" aria-labelledby="games-h"><h2 id="games-h">Elige un juego</h2><ul class="pg-games">${games}</ul></section>
-<aside class="pg-cta" style="margin-top:28px" aria-label="Habla con alguien"><div><h2>${esc(qText(qp, featured))}</h2><p>Pregúntaselo a una persona real. Una llamada de voz gratis se abre con esta pregunta, en las dos pantallas.</p></div>${ctaRow(qp.code, featured.id)}${FINE}</aside>
-<section class="pg-sec" aria-labelledby="why-h"><h2 id="why-h">Por qué funcionan</h2>
-<p>La parte más difícil de hablar con alguien nuevo es el principio. Una buena pregunta lo resuelve: da a las dos personas algo concreto de qué hablar y, casi siempre, lleva a una historia. Estos juegos son eso, preguntas pensadas para empezar una conversación y que no se apague.</p>
-<p>En ¿Qué prefieres? y Yo nunca nunca cada respuesta se suma a un resultado mundial en vivo, así que puedes ver si eres de la mayoría o de la minoría. Las preguntas para conocer a alguien no tienen respuesta correcta: solo sirven para que la otra persona hable de sí misma.</p>
-</section>
-${faqHtml(HUB.faq)}
-<section class="pg-sec" aria-labelledby="en-h"><h2 id="en-h">¿Practicas inglés?</h2>
-<p>Los mismos juegos y algunos más están <a href="/play/" hreflang="en">en inglés</a>: Would You Rather, This or That, Unpopular Opinions, Never Have I Ever y preguntas profundas. Son una forma sencilla de practicar inglés hablando con alguien real.</p>
-</section>
-</div>
-</main>`;
-  const p = {
-    path: HUB.path, title: HUB.title, description: HUB.description, crumb: 'Juegos de conversación', faq: HUB.faq, collection: true,
-    colors: { acc: '#ff5a4e', pa: '#ff5a4e', pb: '#3a6cff' },
-    about: { '@type': 'Thing', name: 'Juegos de conversación' }, wordCount: S.words(inner),
-    itemList: {
-      '@type': 'ItemList', '@id': `${SITE}${HUB.path}#games`,
-      itemListElement: ES_ORDER.map((slug, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/es/play/${slug}`, name: DECKS[slug].name })),
-    },
-  };
-  return page(p, inner, { hub: true, xp: 'play-eshub', lang: 'es' });
-}
-
-const PAGES = [
-  { path: HUB.path, name: 'Juegos de conversación (español)', description: HUB.description },
-  ...ES_ORDER.map((slug) => ({ path: `/es/play/${slug}`, name: DECKS[slug].name, description: GAMES[slug].description })),
-];
-
-function build() {
-  S.write('es/play/index.html', hubPage());
-  for (const slug of ES_ORDER) S.write(`es/play/${slug}.html`, gamePage(slug));
-  return PAGES.length;
-}
-
-module.exports = { build, PAGES, GAMES };
+module.exports = makeLocale({ lang: 'es', T, games: GAMES, hub: HUB });

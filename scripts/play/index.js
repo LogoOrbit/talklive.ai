@@ -24,7 +24,7 @@ const path = require('path');
 const crypto = require('crypto');
 const S = require('../journal/shared');
 const SOCIAL = require('../data/social');
-const { DECKS, ORDER, ES_ORDER, text: qText } = require('../../server/play');
+const { DECKS, ORDER, LOCAL_ORDER, text: qText } = require('../../server/play');
 // What one item of a deck is called in running text.
 const noun = (deck) => (deck.kind === 'confess' ? 'prompt' : deck.kind === 'opinion' ? 'opinion' : 'question');
 
@@ -37,25 +37,36 @@ function ogUrl(file) {
   try { v = crypto.createHash('sha256').update(fs.readFileSync(path.join(S.PUBLIC, 'og', file))).digest('hex').slice(0, 10); } catch (_) { /* not rendered yet */ }
   return `${SITE}/og/${file}?v=${v}`;
 }
-const OG = { '/play/': ogUrl('play.png'), '/play/api': ogUrl('play.png'), '/es/play/': ogUrl('play-es.png') };
+const OG = { '/play/': ogUrl('play.png'), '/play/api': ogUrl('play.png') };
 for (const slug of ORDER) OG[`/play/${slug}`] = ogUrl(`play-${slug}.png`);
-for (const slug of ES_ORDER) OG[`/es/play/${slug}`] = ogUrl(`play-${slug}.png`);
-
-// The same game in the other language (hreflang), both ways.
-const ALTERNATES = { '/play/': { en: '/play/', es: '/es/play/' }, '/es/play/': { en: '/play/', es: '/es/play/' } };
-for (const slug of ES_ORDER) {
-  const pair = { en: `/play/${DECKS[slug].pair}`, es: `/es/play/${slug}` };
-  ALTERNATES[pair.en] = pair;
-  ALTERNATES[pair.es] = pair;
+for (const [lang, slugs] of Object.entries(LOCAL_ORDER)) {
+  OG[`/${lang}/play/`] = ogUrl(`play-${lang}.png`);
+  for (const slug of slugs) OG[`/${lang}/play/${slug}`] = ogUrl(`play-${slug}.png`);
 }
+
+// The same game in the other languages (hreflang), every way round: an
+// English game and its counterparts share one set, as do the hubs.
+const ALTERNATES = {};
+const hubs = { en: '/play/' };
+const sets = {}; // English slug -> { en, es, pt, ... }
+for (const [lang, slugs] of Object.entries(LOCAL_ORDER)) {
+  hubs[lang] = `/${lang}/play/`;
+  for (const slug of slugs) {
+    const en = DECKS[slug].pair;
+    sets[en] = sets[en] || { en: `/play/${en}` };
+    sets[en][lang] = `/${lang}/play/${slug}`;
+  }
+}
+for (const set of [hubs, ...Object.values(sets)]) for (const p of Object.values(set)) ALTERNATES[p] = set;
 function alternateLinks(pathname) {
   const alt = ALTERNATES[pathname];
   if (!alt) return '';
-  return `<link rel="alternate" hreflang="en" href="${SITE}${alt.en}" />
-<link rel="alternate" hreflang="es" href="${SITE}${alt.es}" />
-<link rel="alternate" hreflang="x-default" href="${SITE}${alt.en}" />
+  return `${Object.entries(alt).map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${p}" />\n`).join('')}<link rel="alternate" hreflang="x-default" href="${SITE}${alt.en}" />
 `;
 }
+// Per page language: og:locale and the share image's alt text.
+const OG_LOCALE = { en: 'en_US', es: 'es_ES', pt: 'pt_BR' };
+const GAMES_OF = { en: 'TalkLive games', es: 'juegos de TalkLive', pt: 'jogos do TalkLive' };
 
 const esc = S.esc;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -284,13 +295,13 @@ ${alternateLinks(p.path)}<meta property="og:type" content="website" />
 <meta property="og:image" content="${og}" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="${esc(p.crumb)} - ${lang === 'es' ? 'juegos de TalkLive' : 'TalkLive games'}" />
-<meta property="og:locale" content="${lang === 'es' ? 'es_ES' : 'en_US'}" />
+<meta property="og:image:alt" content="${esc(p.crumb)} - ${GAMES_OF[lang] || GAMES_OF.en}" />
+<meta property="og:locale" content="${OG_LOCALE[lang] || OG_LOCALE.en}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(p.ogTitle || p.title)}" />
 <meta name="twitter:description" content="${esc(p.description)}" />
 <meta name="twitter:image" content="${og}" />
-<meta name="twitter:image:alt" content="${esc(p.crumb)} - ${lang === 'es' ? 'juegos de TalkLive' : 'TalkLive games'}" />
+<meta name="twitter:image:alt" content="${esc(p.crumb)} - ${GAMES_OF[lang] || GAMES_OF.en}" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/favicon-192.png" />
 <link rel="manifest" href="/site.webmanifest" />
@@ -434,7 +445,7 @@ ${bar('game')}
 ${inner}
 ${footer()}
 <script type="application/json" id="pgData">${data}</script>
-<script defer src="/play.js?v=4255140f46"></script>
+<script defer src="/play.js?v=3dcb588a52"></script>
 </body>
 </html>
 `;
@@ -493,7 +504,7 @@ ${bar('games-h')}
 ${inner}
 ${footer()}
 <script type="application/json" id="pgData">${data}</script>
-<script defer src="/play.js?v=4255140f46"></script>
+<script defer src="/play.js?v=3dcb588a52"></script>
 </body>
 </html>
 `;
@@ -571,7 +582,7 @@ ${bar('widget')}
 ${inner}
 ${footer()}
 <script type="application/json" id="pgData">${JSON.stringify({ api: true, xp: 'api' })}</script>
-<script defer src="/play.js?v=4255140f46"></script>
+<script defer src="/play.js?v=3dcb588a52"></script>
 </body>
 </html>
 `;

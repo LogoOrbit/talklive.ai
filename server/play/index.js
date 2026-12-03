@@ -18,14 +18,18 @@ const experiments = require('../experiments');
 
 const SITE = 'https://talklive.app';
 const ORDER = ['would-you-rather', 'this-or-that', 'unpopular-opinions', 'conversation-starters', 'deep-questions', 'never-have-i-ever'];
-// The Spanish games (/es/play/), each with an English counterpart (`pair`)
-// that a call falls back to when the other person does not use Spanish.
+// The games in other languages (/<lang>/play/), each with an English
+// counterpart (`pair`) that a call falls back to when the other person does
+// not use that language.
 const ES_ORDER = ['que-prefieres', 'yo-nunca-nunca', 'preguntas-para-conocer-a-alguien'];
-const ALL = ORDER.concat(ES_ORDER);
+const PT_ORDER = ['voce-prefere', 'eu-nunca', 'perguntas-para-conhecer-alguem'];
+const LOCAL_ORDER = { es: ES_ORDER, pt: PT_ORDER };
+const ALL = ORDER.concat(...Object.values(LOCAL_ORDER));
 const CODES = {
   'would-you-rather': 'wyr', 'this-or-that': 'tot', 'conversation-starters': 'cs',
   'deep-questions': 'deep', 'never-have-i-ever': 'nhie', 'unpopular-opinions': 'hot',
   'que-prefieres': 'esqp', 'yo-nunca-nunca': 'esyn', 'preguntas-para-conocer-a-alguien': 'escon',
+  'voce-prefere': 'ptvp', 'eu-nunca': 'pten', 'perguntas-para-conhecer-alguem': 'ptcon',
 };
 const BY_CODE = Object.fromEntries(Object.entries(CODES).map(([slug, code]) => [code, slug]));
 
@@ -48,7 +52,12 @@ for (const slug of ALL) {
   });
   DECKS[slug] = { lang: 'en', ...raw, code: CODES[slug], list, byId: new Map(list.map((q) => [q.id, q])) };
 }
-for (const slug of ES_ORDER) if (!DECKS[DECKS[slug].pair]) throw new Error(`play deck ${slug}: no English pair`);
+for (const [lang, slugs] of Object.entries(LOCAL_ORDER)) {
+  for (const slug of slugs) {
+    if (DECKS[slug].lang !== lang) throw new Error(`play deck ${slug}: not in ${lang}`);
+    if (!DECKS[DECKS[slug].pair]) throw new Error(`play deck ${slug}: no English pair`);
+  }
+}
 
 // Where a deck's page lives.
 const pagePath = (deck) => (deck.lang === 'en' ? `/play/${deck.slug}` : `/${deck.lang}/play/${deck.slug}`);
@@ -216,6 +225,10 @@ const EMBED_TEXT = {
     next: 'Otra pregunta', by: 'Preguntas de', talk: 'habla con alguien real', suffix: 'preguntas de TalkLive',
     answered: ' personas respondieron', first: 'Eres una de las primeras {n} personas en responder. Los porcentajes aparecen a las 20.',
   },
+  pt: {
+    next: 'Outra pergunta', by: 'Perguntas do', talk: 'fale com uma pessoa real', suffix: 'perguntas do TalkLive',
+    answered: ' pessoas responderam', first: 'Você está entre as primeiras {n} pessoas a responder. As porcentagens aparecem com 20.',
+  },
 };
 
 function embedHtml(deck, q, opts) {
@@ -285,20 +298,29 @@ function embedHtml(deck, q, opts) {
  * og:url names. Mounted after the page-view counter (server/index.js) so these
  * arrivals count as visits; anything else falls through to the static page.
  */
-const PREVIEW_ES = {
-  prompt: (t) => `${t} Una de las preguntas para conocer a alguien: respóndela, saca la siguiente o házsela a alguien real en una llamada gratis.`,
-  ask: (t) => `${t} Responde y mira qué contestó el resto del mundo. Gratis, sin registro.`,
-  confess: (t, r) => `${t} El ${r.pa} % de ${r.n.toLocaleString('es')} personas lo ha hecho. ¿Y tú?`,
-  choice: (t, r, oa, ob) => `${t} El ${r.pa} % eligió «${oa}» y el ${r.pb} % «${ob}». ¿Tú qué eliges?`,
+const PREVIEW = {
+  es: {
+    prompt: (t) => `${t} Una de las preguntas para conocer a alguien: respóndela, saca la siguiente o házsela a alguien real en una llamada gratis.`,
+    ask: (t) => `${t} Responde y mira qué contestó el resto del mundo. Gratis, sin registro.`,
+    confess: (t, r) => `${t} El ${r.pa} % de ${r.n.toLocaleString('es')} personas lo ha hecho. ¿Y tú?`,
+    choice: (t, r, oa, ob) => `${t} El ${r.pa} % eligió «${oa}» y el ${r.pb} % «${ob}». ¿Tú qué eliges?`,
+  },
+  pt: {
+    prompt: (t) => `${t} Uma das perguntas para conhecer alguém: responda, tire a próxima ou faça a pergunta para uma pessoa real numa chamada grátis.`,
+    ask: (t) => `${t} Responda e veja o que o resto do mundo respondeu. Grátis, sem cadastro.`,
+    confess: (t, r) => `${t} ${r.pa}% de ${r.n.toLocaleString('pt-BR')} pessoas já fizeram isso. E você?`,
+    choice: (t, r, oa, ob) => `${t} ${r.pa}% escolheram "${oa}" e ${r.pb}% "${ob}". E você?`,
+  },
 };
 
 function previewText(deck, q, r) {
   const t = text(deck, q);
-  if (deck.lang === 'es') {
-    if (deck.kind === 'prompt') return PREVIEW_ES.prompt(t);
-    if (!r.shown) return PREVIEW_ES.ask(t);
+  const P = own(PREVIEW, deck.lang) ? PREVIEW[deck.lang] : null;
+  if (P) {
+    if (deck.kind === 'prompt') return P.prompt(t);
+    if (!r.shown) return P.ask(t);
     const [oa, ob] = options(deck, q);
-    return deck.kind === 'confess' ? PREVIEW_ES.confess(t, r) : PREVIEW_ES.choice(t, r, oa, ob);
+    return deck.kind === 'confess' ? P.confess(t, r) : P.choice(t, r, oa, ob);
   }
   if (deck.kind === 'prompt') return `${t} A ${deck.name.toLowerCase()} question: answer it, then draw the next one, or ask a real person on a free call.`;
   if (!r.shown) {
@@ -481,6 +503,6 @@ function mount(app, deps) {
 
 module.exports = {
   sharePreview, pagePath,
-  DECKS, ORDER, ES_ORDER, ALL, CODES, MIN_SHOW, MIN_SHOW_COUNTRY,
+  DECKS, ORDER, ES_ORDER, PT_ORDER, LOCAL_ORDER, ALL, CODES, MIN_SHOW, MIN_SHOW_COUNTRY,
   deckFor, text, options, results, publicItem, pick, validCard, validPick, compactDeck, mount, voteKey, castVote,
 };

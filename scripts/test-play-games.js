@@ -58,9 +58,11 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     // --- The questions API -------------------------------------------------
     let r = await fetch(`${BASE}/api/v1/questions`, { headers: UA });
     let j = await r.json();
-    ok('API index answers', r.status === 200 && j.decks && j.decks.length === 9, j);
+    ok('API index answers', r.status === 200 && j.decks && j.decks.length === 12, j);
     ok('API lists the Spanish games with their Spanish pages', j.decks.filter((d) => d.lang === 'es').map((d) => d.url).join() === [
       'https://talklive.app/es/play/que-prefieres', 'https://talklive.app/es/play/yo-nunca-nunca', 'https://talklive.app/es/play/preguntas-para-conocer-a-alguien'].join(), j.decks.map((d) => d.url));
+    ok('API lists the Portuguese games with their Portuguese pages', j.decks.filter((d) => d.lang === 'pt').map((d) => d.url).join() === [
+      'https://talklive.app/pt/play/voce-prefere', 'https://talklive.app/pt/play/eu-nunca', 'https://talklive.app/pt/play/perguntas-para-conhecer-alguem'].join(), j.decks.map((d) => d.url));
     ok('API is open to every origin', r.headers.get('access-control-allow-origin') === '*');
     ok('API names its licence and credit', /CC BY 4\.0/.test(j.license) && j.attribution.url === 'https://talklive.app/play/?utm_source=api');
 
@@ -88,6 +90,16 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     r = await fetch(`${BASE}/api/v1/questions/yo-nunca-nunca/3`, { headers: UA });
     j = await r.json();
     ok('Yo nunca nunca: the statement with Yo sí / Yo nunca', r.status === 200 && j.item.text === 'Yo nunca nunca he dormido en un aeropuerto.' && j.item.options.join() === 'Yo sí,Yo nunca', j);
+    r = await fetch(`${BASE}/api/v1/questions/voce-prefere/26`, { headers: UA });
+    j = await r.json();
+    ok('Portuguese question reads in Portuguese', r.status === 200 && j.item.text === 'Você prefere poder voltar ao passado ou poder ver o futuro?'
+      && j.item.options.join() === 'Poder voltar ao passado,Poder ver o futuro' && j.item.url === 'https://talklive.app/pt/play/voce-prefere#q26', j);
+    r = await fetch(`${BASE}/api/v1/questions/eu-nunca/3`, { headers: UA });
+    j = await r.json();
+    ok('Eu nunca: the statement with Eu já / Eu nunca', r.status === 200 && j.item.text === 'Eu nunca dormi num aeroporto.' && j.item.options.join() === 'Eu já,Eu nunca', j);
+    r = await fetch(`${BASE}/api/v1/questions/perguntas-para-conhecer-alguem/7`, { headers: UA });
+    j = await r.json();
+    ok('Portuguese get-to-know-you question by id', r.status === 200 && j.item.text === 'Qual é o seu programa perfeito para um domingo?' && !j.item.options, j);
     r = await fetch(`${BASE}/api/play/deck/esyn`, { headers: UA });
     j = await r.json();
     ok('compact Spanish deck carries its language and wording', j.lang === 'es' && j.say && j.say.line === 'Yo nunca nunca {a}.', { lang: j.lang, say: j.say });
@@ -151,6 +163,24 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     ok('a Spanish game is not served under the English path', r.status === 404, r.status);
     r = await fetch(`${BASE}/es/play/would-you-rather?q=2`, { headers: UA });
     ok('an English game is not served under the Spanish path', r.status === 404, r.status);
+    r = await fetch(`${BASE}/pt/play/eu-nunca?q=3&utm_source=share`, { headers: UA });
+    page = await r.text();
+    ok('a shared Portuguese question previews in Portuguese', r.status === 200 && /<html lang="pt"/.test(page)
+      && meta(page, /<meta property="og:title" content="([^"]*)"/) === 'Eu nunca dormi num aeroporto.'
+      && /^Eu nunca dormi num aeroporto\. (Responda e veja|.*E você\?)/.test(meta(page, /<meta property="og:description" content="([^"]*)"/))
+      && meta(page, /<meta property="og:url" content="([^"]*)"/) === 'https://talklive.app/pt/play/eu-nunca?q=3', {
+      title: meta(page, /<meta property="og:title" content="([^"]*)"/), desc: meta(page, /<meta property="og:description" content="([^"]*)"/) });
+    r = await fetch(`${BASE}/pt/play/`, { headers: UA });
+    page = await r.text();
+    ok('the Portuguese games hub is served in Portuguese with every language linked', r.status === 200 && /<html lang="pt"/.test(page)
+      && /hreflang="en" href="https:\/\/talklive\.app\/play\/"/.test(page) && /hreflang="es" href="https:\/\/talklive\.app\/es\/play\/"/.test(page));
+    r = await fetch(`${BASE}/es/play/`, { headers: UA });
+    page = await r.text();
+    ok('the Spanish hub links the Portuguese one', /hreflang="pt" href="https:\/\/talklive\.app\/pt\/play\/"/.test(page));
+    r = await fetch(`${BASE}/pt/play/que-prefieres`, { headers: UA });
+    ok('a Spanish game is not served under the Portuguese path', r.status === 404, r.status);
+    r = await fetch(`${BASE}/es/play/voce-prefere`, { headers: UA });
+    ok('a Portuguese game is not served under the Spanish path', r.status === 404, r.status);
 
     // --- The widget ----------------------------------------------------------
     r = await fetch(`${BASE}/embed/would-you-rather?theme=dark&cat=food`, { headers: { ...UA, Referer: 'https://blog.example.org/post' } });
@@ -164,6 +194,9 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     r = await fetch(`${BASE}/embed/yo-nunca-nunca`, { headers: UA });
     page = await r.text();
     ok('Spanish widget renders in Spanish', r.status === 200 && /<html lang="es"/.test(page) && /Yo nunca nunca/.test(page), page.slice(0, 300));
+    r = await fetch(`${BASE}/embed/voce-prefere`, { headers: UA });
+    page = await r.text();
+    ok('Portuguese widget renders in Portuguese', r.status === 200 && /<html lang="pt"/.test(page) && /Você prefere/.test(page) && /Outra pergunta/.test(page), page.slice(0, 300));
     r = await fetch(`${BASE}/`, { headers: UA });
     ok('the site itself still refuses framing', /frame-ancestors 'none'/.test(r.headers.get('content-security-policy') || ''));
 
@@ -174,6 +207,7 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     ok('server-only step refused from a browser', (await event('xp_play-wyr.a_real')).status === 400);
     ok('ordinary events still work', (await event('share_open')).status === 204);
     ok('Spanish game and hub experiment steps accepted', (await event('xp_play-esqp.b_land')).status === 204 && (await event('xp_play-eshub_land')).status === 204);
+    ok('Portuguese game and hub experiment steps accepted', (await event('xp_play-ptvp.a_land')).status === 204 && (await event('xp_play-pthub_land')).status === 204);
 
     // --- The question card inside a call -----------------------------------
     // A player from a game page: the call opens on that deck and question.
@@ -280,6 +314,10 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     ok('two Spanish speakers keep the Spanish game', es1.game && es2.game && es1.game.deck === 'esqp' && es2.game.q === 26, { a: es1.game, b: es2.game });
     const [mix1, mix2] = await callPair('lucia', { lang: 'es' }, { mode: 'talk', deck: 'esyn', q: 3 }, 'tom', { lang: 'en' });
     ok('with an English speaker the call falls back to the English game', mix1.game && mix2.game && mix1.game.deck === 'nhie' && !mix2.game.q, { a: mix1.game, b: mix2.game });
+    const [pt1, pt2] = await callPair('joana', { lang: 'pt' }, { mode: 'talk', deck: 'pten', q: 3 }, 'rafael', { lang: 'pt' });
+    ok('two Portuguese speakers keep the Portuguese game', pt1.game && pt2.game && pt1.game.deck === 'pten' && pt2.game.q === 3, { a: pt1.game, b: pt2.game });
+    const [px1, px2] = await callPair('bruna', { lang: 'pt' }, { mode: 'talk', deck: 'ptvp', q: 26 }, 'diego', { lang: 'es' });
+    ok('a Portuguese and a Spanish speaker fall back to the English game', px1.game && px2.game && px1.game.deck === 'wyr' && !px2.game.q, { a: px1.game, b: px2.game });
   } catch (err) {
     failed++;
     console.log('FAIL exception', err.message);

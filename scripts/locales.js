@@ -69,6 +69,7 @@ module.exports = [
       { q: 'Preciso de uma conta?', a: 'Não. Abra o site, toque num botão e comece a falar. Sem e-mail, sem telefone, sem cadastro.' },
       { q: 'É anônimo?', a: 'Sim. Você usa um nome temporário e as chamadas são de áudio ponto a ponto, nunca gravadas.' },
     ],
+    read: { h: 'Jogos de conversa', p: 'Sem assunto? Jogue Você prefere?, Eu nunca ou tire perguntas para conhecer alguém, com resultados ao vivo do mundo todo.', href: '/pt/play/', label: 'Jogar grátis →' },
     ctaH: 'Pronto para conhecer alguém novo?',
     ctaP: 'Toda boa conversa começa com um toque. A sua pode começar agora.',
   },

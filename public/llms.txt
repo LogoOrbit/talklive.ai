@@ -71,6 +71,10 @@ Free question games with live world results; every question is also in a free JS
 - [¿Qué prefieres?](https://talklive.app/es/play/que-prefieres): Juega a ¿Qué prefieres? con 150 preguntas divertidas, difíciles y profundas. Elige una opción y mira en vivo qué eligió el resto del mundo.
 - [Yo nunca nunca](https://talklive.app/es/play/yo-nunca-nunca): 120 frases de Yo nunca nunca sobre viajes, comida, internet, trabajo y momentos incómodos. Responde y mira cuánta gente del mundo lo ha hecho.
 - [Preguntas para conocer a alguien](https://talklive.app/es/play/preguntas-para-conocer-a-alguien): 150 preguntas para conocer a alguien: fáciles, divertidas y profundas, ordenadas por tema. Juega con ellas o hazlas en una llamada gratis con alguien real.
+- [Jogos de conversa (português)](https://talklive.app/pt/play/): Jogos de conversa grátis em português: Você prefere?, Eu nunca e perguntas para conhecer alguém, com resultados ao vivo do mundo todo.
+- [Você prefere?](https://talklive.app/pt/play/voce-prefere): Jogue Você prefere? com 150 perguntas engraçadas, difíceis e profundas. Escolha uma opção e veja ao vivo o que o resto do mundo escolheu.
+- [Eu nunca](https://talklive.app/pt/play/eu-nunca): 120 frases de Eu nunca sobre viagens, comida, internet, trabalho e micos. Responda e veja quantas pessoas no mundo já fizeram o mesmo.
+- [Perguntas para conhecer alguém](https://talklive.app/pt/play/perguntas-para-conhecer-alguem): 150 perguntas para conhecer alguém: fáceis, engraçadas e profundas, separadas por tema. Jogue com elas ou faça as perguntas numa chamada grátis.
 
 ## Country guides
 - [India](https://talklive.app/countries/india): Free voice and text chat with people in India - Hindi, English or Hinglish, no sign-up, no camera. Why India talks to strangers like it talks on a long train, and when India is online (IST).

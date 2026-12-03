@@ -93,6 +93,26 @@ const EXPERIMENTS = [
     hypothesis: 'A Spanish hub that ranks for "juegos de conversación" and routes to the Spanish games.',
   },
   {
+    id: 'play-ptvp', name: 'Você prefere? (Portuguese) page', channel: 'SEO tool (Portuguese)', started: '2026-12-03', status: 'running',
+    page: '/pt/play/voce-prefere', variants: ['a', 'b'],
+    hypothesis: 'Brazilian searchers look for "perguntas de você prefere" in large numbers and the results are static lists; a playable version with live results ranks and feeds Portuguese voice calls.',
+  },
+  {
+    id: 'play-pten', name: 'Eu nunca (Portuguese) page', channel: 'SEO tool (Portuguese)', started: '2026-12-03', status: 'running',
+    page: '/pt/play/eu-nunca', variants: ['a', 'b'],
+    hypothesis: '"Eu nunca" is searched as a party game in Brazil; a clean, live-results version ranks and feeds Portuguese voice calls.',
+  },
+  {
+    id: 'play-ptcon', name: 'Perguntas para conhecer alguém page', channel: 'SEO tool (Portuguese)', started: '2026-12-03', status: 'running',
+    page: '/pt/play/perguntas-para-conhecer-alguem', variants: ['a', 'b'],
+    hypothesis: 'People searching for questions to get to know someone are about to talk to someone; a call that opens on the question is the next step.',
+  },
+  {
+    id: 'play-pthub', name: 'Portuguese conversation games hub', channel: 'SEO tool (Portuguese)', started: '2026-12-03', status: 'running',
+    page: '/pt/play/',
+    hypothesis: 'A Portuguese hub that ranks for "jogos de conversa" and routes to the Portuguese games.',
+  },
+  {
     id: 'embed', name: 'Embeddable question widget', channel: 'Distribution', started: '2026-12-03', status: 'running',
     page: '/play/api', rule: { minLand: 1000, minDays: 28, kill: 0.5, scale: 5 },
     hypothesis: 'Other sites embed a free question card; its credit link and players bring visitors.',

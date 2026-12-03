@@ -93,7 +93,8 @@ const isRetired = (p) => { const t = retiredTarget(p); return !!t && t.replace(/
 const TOPIC_GUIDES = require('./topics');
 const COUNTRY_GUIDES = require('./countries');
 const PLAY_GAMES = require('./play');
-const PLAY_ES = require('./play/es');
+// The games in other languages (scripts/play/local.js), one words file each.
+const PLAY_LOCAL = [require('./play/es'), require('./play/pt')];
 
 // --- Journal ----------------------------------------------------------------
 // /blog/ is the TalkLive Journal: ten hand-designed long-form articles plus the
@@ -322,7 +323,7 @@ count += COUNTRY_GUIDES.build();
 
 // Conversation games: /play/, the five games and /play/api (scripts/play).
 count += PLAY_GAMES.build();
-count += PLAY_ES.build();
+for (const L of PLAY_LOCAL) count += L.build();
 
 // Sitemap with hreflang alternates for the home + all landing pages.
 const latestBlogUpdate = BLOG.reduce((latest, post) => {
@@ -593,7 +594,7 @@ function sitemapCluster(loc) {
   if (p.startsWith('/languages')) return 'languages';
   if (p.startsWith('/regions')) return 'regions';
   if (p.startsWith('/blog')) return 'blog';
-  if (p.startsWith('/play/') || p.startsWith('/es/play/')) return 'games';
+  if (/^\/(?:[a-z]{2}\/)?play\//.test(p)) return 'games';
   if (MAIN_PATHS.has(p) || LOCALE_HOMES.has(p)) return 'main';
   return 'pages';
 }
@@ -763,7 +764,7 @@ ${TOPIC_GUIDES.TOPICS.map(t => `- [${t.name}](${SITE}/${t.slug}): ${t.descriptio
 
 ## Conversation games
 Free question games with live world results; every question is also in a free JSON API (CC BY 4.0, credit link to ${SITE}/play/).
-${PLAY_GAMES.PAGES.concat(PLAY_ES.PAGES).map(g => `- [${g.name}](${SITE}${g.path}): ${g.description}`).join('\n')}
+${PLAY_GAMES.PAGES.concat(...PLAY_LOCAL.map(L => L.PAGES)).map(g => `- [${g.name}](${SITE}${g.path}): ${g.description}`).join('\n')}
 
 ## Country guides
 ${COUNTRY_GUIDES.COUNTRIES.map(c => `- [${c.name}](${SITE}/countries/${c.slug}): ${c.description}`).join('\n')}

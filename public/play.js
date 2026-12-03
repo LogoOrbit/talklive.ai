@@ -118,9 +118,10 @@
   var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
   // The page's own language (a Spanish page reads in Spanish whatever the
   // browser's language), and its deck's sentence templates (D.say).
-  var ES = D.lang === 'es';
+  var LANG = D.lang && D.lang !== 'en' ? D.lang : '';
   var say = D.say || {};
-  var T = ES ? {
+  var TT = {};
+  TT.es = {
     of: ' de ', pick: 'Elige una opción para ver qué eligió el resto del mundo.', ask: 'Hazla, respóndela tú también y saca la siguiente.',
     counting: 'Contando…', offline: 'No se pudieron cargar los resultados ahora mismo. Tu respuesta cuenta igual.',
     first: 'Eres la primera persona en responder.', firstN: function (n) { return 'Eres una de las primeras ' + n + ' personas en responder.'; },
@@ -129,7 +130,18 @@
     same: function (pc, n) { return 'El <b>' + pc + '%</b> de ' + n + ' personas eligió lo mismo que tú.'; },
     minority: ' Eres de la minoría.', inC: ' En ', haveC: '% lo ha hecho.', copied: 'Enlace copiado',
     youToo: ' ¿Y tú?', withMe: function (pc) { return ' El ' + pc + '% eligió lo mismo que yo. ¿Y tú?'; },
-  } : {
+  };
+  TT.pt = {
+    of: ' de ', pick: 'Escolha uma opção para ver o que o resto do mundo escolheu.', ask: 'Faça a pergunta, responda também e tire a próxima.',
+    counting: 'Contando…', offline: 'Não foi possível carregar os resultados agora. A sua resposta vale do mesmo jeito.',
+    first: 'Você é a primeira pessoa a responder.', firstN: function (n) { return 'Você está entre as primeiras ' + n + ' pessoas a responder.'; },
+    at20: ' O resultado mundial aparece com 20 respostas.',
+    have: function (pc, n) { return '<b>' + pc + '%</b> de ' + n + ' pessoas já fizeram isso.'; },
+    same: function (pc, n) { return '<b>' + pc + '%</b> de ' + n + ' pessoas escolheram o mesmo que você.'; },
+    minority: ' Você está com a minoria.', inC: ' Em ', haveC: '% já fizeram.', copied: 'Link copiado',
+    youToo: ' E você?', withMe: function (pc) { return ' ' + pc + '% escolheram o mesmo que eu. E você?'; },
+  };
+  TT.en = {
     of: ' of ', pick: 'Pick one to see what everyone else chose.', ask: 'Ask it, answer it yourself, then draw the next one.',
     counting: 'Counting…', offline: 'Could not reach the results right now. Your pick still counts for you.',
     first: 'You are the first person to answer this one.', firstN: function (n) { return 'You are one of the first ' + n + ' people to answer this one.'; },
@@ -139,9 +151,10 @@
     minority: ' You are in the minority.', inC: ' In ', haveC: '% have.', copied: 'Link copied',
     youToo: ' Have you?', withMe: function (pc) { return ' ' + pc + '% of people agree with me. What would you pick?'; },
   };
-  var fmt = function (n) { try { return Number(n).toLocaleString(ES ? 'es' : undefined); } catch (e) { return String(n); } };
+  var T = TT[LANG] || TT.en;
+  var fmt = function (n) { try { return Number(n).toLocaleString(LANG || undefined); } catch (e) { return String(n); } };
   var countryName = function (code) {
-    try { return new Intl.DisplayNames([ES ? 'es' : (navigator.language || 'en')], { type: 'region' }).of(code); } catch (e) { return code; }
+    try { return new Intl.DisplayNames([LANG || navigator.language || 'en'], { type: 'region' }).of(code); } catch (e) { return code; }
   };
   var fill = function (t, q) { return t.replace('{a}', q.a).replace('{b}', q.b || ''); };
 

@@ -7873,7 +7873,7 @@ function loadPlayCall(done) {
   if (playCallLoading) return;
   playCallLoading = true;
   const s = document.createElement('script');
-  s.src = '/play-call.js?v=93a6322f5e';
+  s.src = '/play-call.js?v=996d33d281';
   s.async = true;
   s.onload = () => { playCallLoading = false; done(); };
   s.onerror = () => { playCallLoading = false; };

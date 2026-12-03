@@ -234,6 +234,37 @@ async function counters(dir) {
     await a.page.evaluate(() => setCallState('idle'));
     await a.b.close(); await b.b.close();
 
+    // 2b'. Two people using TalkLive in Portuguese, one from /pt/play/eu-nunca.
+    a = await caller(s.base, 'c_play_card_a6', '/?deck=pten&q=3&lang=pt');
+    b = await caller(s.base, 'c_play_card_b6', '/?lang=pt', { width: 390, height: 760 });
+    browsers.push(a.b, b.b);
+    ok('Portuguese: paired', await pairUp(a, b));
+    ok('Portuguese: the card opens on the statement from the Portuguese page, on both', await until(async () => {
+      const x = await card(a.page);
+      const y = await card(b.page);
+      return x && y && x.game === 'pten' && y.game === 'pten' && x.q === 'Eu nunca dormi num aeroporto.' && y.q === x.q && x.opts.join() === 'Eu já,Eu nunca';
+    }), JSON.stringify([await card(a.page), await card(b.page)]));
+    ok('Portuguese: the menu lists the Portuguese games', (await menu(a.page)) === 'ptvp,pten,ptcon' && (await menu(b.page)) === 'ptvp,pten,ptcon');
+    ok('Portuguese: the instructions are in Portuguese', /As duas pessoas respondem/.test((await card(a.page)).st));
+    await a.page.click('.tlq-o button[data-i="0"]');
+    ok('Portuguese: the picker waits, the other is told', await until(async () => /Esperando a resposta de/.test((await card(a.page)).st) && /já respondeu\. Sua vez\./.test((await card(b.page)).st)));
+    await b.page.click('.tlq-o button[data-i="0"]');
+    ok('Portuguese: both answers show together', await until(async () => /As duas pessoas já fizeram/.test((await card(a.page)).st) && /As duas pessoas já fizeram/.test((await card(b.page)).st)),
+      JSON.stringify([(await card(a.page)).st, (await card(b.page)).st]));
+    await b.page.selectOption('.tlq-sel', 'ptvp');
+    ok('Portuguese: switching to Você prefere? switches both', await until(async () => {
+      const x = await card(a.page);
+      const y = await card(b.page);
+      return x.game === 'ptvp' && y.game === 'ptvp' && x.q === y.q && /^Você prefere .+ ou .+\?$/.test(x.q) && x.opts.every((o) => /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(o));
+    }), JSON.stringify([await card(a.page), await card(b.page)]));
+    if (shots) {
+      await wait(800);
+      await b.page.screenshot({ path: path.join(shots, 'call-card-pt-phone.png') });
+    }
+    ok('Portuguese: no page errors', a.page.errors.concat(b.page.errors).length === 0, a.page.errors.concat(b.page.errors).join(' | '));
+    await a.page.evaluate(() => setCallState('idle'));
+    await a.b.close(); await b.b.close();
+
     // 2c. The same Spanish page with an English speaker: the call falls back
     // to the English game, so both can read it.
     a = await caller(s.base, 'c_play_card_a5', '/?deck=esyn&q=3&lang=es');

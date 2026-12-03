@@ -20,13 +20,15 @@
 
   // The games the card offers, by language: the menu lists the games in the
   // language of the one the call started on (server/index.js callGameFor
-  // starts a Spanish game only when both people use TalkLive in Spanish).
+  // starts a game in another language only when both people use TalkLive in
+  // that language).
   var GAMES = {
     en: [
       ['wyr', 'Would You Rather'], ['tot', 'This or That'], ['cs', 'Conversation starters'],
       ['deep', 'Deep questions'], ['nhie', 'Never Have I Ever'], ['hot', 'Unpopular opinions'],
     ],
     es: [['esqp', '¿Qué prefieres?'], ['esyn', 'Yo nunca nunca'], ['escon', 'Preguntas para conocer a alguien']],
+    pt: [['ptvp', 'Você prefere?'], ['pten', 'Eu nunca'], ['ptcon', 'Perguntas para conhecer alguém']],
   };
   // The card's words. `name` is the partner's display name, or ''.
   var TXT = {
@@ -49,6 +51,16 @@
       same: 'La misma respuesta. ¿Por qué?', diff: 'Respuestas distintas. ¿Quién tiene razón?',
       cBoth: 'Lo han hecho las dos personas. ¿Quién empieza?', cNone: 'Nadie lo ha hecho todavía. ¿Quién se atrevería?', cOne: 'Solo una persona lo ha hecho. Hora de contar la historia.',
       have: function (p) { return ' Lo ha hecho el ' + p + '% de la gente.'; }, world: function (a, b) { return ' El mundo: ' + a + '% / ' + b + '%.'; },
+    },
+    pt: {
+      group: 'Jogo de perguntas', game: 'Jogo', next: 'Outra pergunta', hide: 'Esconder', hideL: 'Esconder o jogo de perguntas', show: 'Mostrar o jogo de perguntas',
+      both: function (name) { return 'Você e ' + (name || 'a outra pessoa'); }, you: 'Você', yours: 'Sua resposta', other: function (name) { return name || 'A outra pessoa'; },
+      prompt: 'Cada um na sua vez: qualquer uma das duas pessoas pode tirar a próxima.', start: 'As duas pessoas respondem e as respostas aparecem juntas.',
+      theyDid: function (name) { return (name || 'A outra pessoa') + ' já respondeu. Sua vez.'; },
+      wait: function (name) { return 'Esperando a resposta de ' + (name || 'a outra pessoa') + '…'; },
+      same: 'A mesma resposta. Por quê?', diff: 'Respostas diferentes. Quem tem razão?',
+      cBoth: 'As duas pessoas já fizeram. Quem conta primeiro?', cNone: 'Ninguém fez ainda. Quem teria coragem?', cOne: 'Só uma pessoa já fez. Hora de contar a história.',
+      have: function (p) { return ' ' + p + '% das pessoas já fizeram.'; }, world: function (a, b) { return ' O mundo: ' + a + '% / ' + b + '%.'; },
     },
   };
   function langOf(code) {
