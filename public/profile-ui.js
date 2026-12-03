@@ -109,7 +109,6 @@
       + '<div class="tlp-badges-head"><strong></strong><label class="tlp-switch"><span></span><span class="switch"><input type="checkbox" id="mpShowBadges" /><span class="switch-slider" aria-hidden="true"></span></span></label></div>'
       + '<div class="tlp-shelf"></div>'
       + '</section>'
-      + '<section class="tlp-badges tlp-bundles"><div class="tlp-badges-head"><strong>My collection</strong></div><div class="tlp-bundles-list"></div></section>'
       + '<div class="tlp-settings"></div>'
       + '</div></section>';
     document.body.appendChild(sheet);
@@ -119,15 +118,6 @@
     sheet.querySelector('.my-profile-scroll').addEventListener('click', onAction);
     sheet.querySelector('#mpShowBadges').addEventListener('change', onShowBadges);
     swipeDown(sheet, function () { close(false); });
-    // Premium bundles you own: preview, equip (public/bundles.js, loaded on demand).
-    (function mountBundles() {
-      var box = sheet.querySelector('.tlp-bundles-list');
-      if (window.TalkLiveBundles) return window.TalkLiveBundles.mountCollection(box);
-      var s = document.createElement('script');
-      s.src = '/bundles.js?v=c46a05c140';
-      s.onload = function () { if (window.TalkLiveBundles) window.TalkLiveBundles.mountCollection(box); };
-      document.head.appendChild(s);
-    }());
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !isOpen()) return;
       if (document.querySelector('.modal-overlay:not(.hidden)')) return;

@@ -305,7 +305,8 @@ function defaults() {
     subscriberSent: {},
     // Community forum threads (server/community.js).
     community: [],
-    // Premium bundles (server/bundles.js).
+    // Premium bundle purchases from before the feature was removed: kept only
+    // so past purchase records are not lost. Nothing reads them.
     bundleOwners: {},
     bundleEquipped: {},
     bundleGrants: {},

@@ -1,6 +1,6 @@
 {
   "/": {
-    "hash": "798be00f44d8dee3",
+    "hash": "fa46227efd9724af",
     "date": "2026-12-03",
     "v": 3
   },
@@ -137,11 +137,6 @@
   "/bn/": {
     "hash": "d92e7848fc215ebf",
     "date": "2026-11-16",
-    "v": 3
-  },
-  "/bundles": {
-    "hash": "3083246655f96bfb",
-    "date": "2026-12-03",
     "v": 3
   },
   "/chatroulette-alternative": {

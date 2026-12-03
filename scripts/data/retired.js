@@ -87,6 +87,8 @@ const RETIRED_POSTS = {
 // titles are what get a site rejected as low-value content, so each one now
 // 301s to the single page that honestly covers the topic.
 const RETIRED_PAGES = {
+  // Premium bundles were removed; old links land on the home page.
+  bundles: '/',
   'random-video-chat': '/voice-chat-vs-video-chat',
   'random-video-call': '/voice-chat-vs-video-chat',
   'stranger-video-call': '/voice-chat-vs-video-chat',

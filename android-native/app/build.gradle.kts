@@ -42,8 +42,8 @@ android {
         applicationId = "app.talklive"
         minSdk = 26
         targetSdk = 36
-        versionCode = 143
-        versionName = "3.18.2"
+        versionCode = 144
+        versionName = "3.19.0"
         buildConfigField("String", "SERVER_URL", "\"https://talklive.app\"")
     }
 
@@ -139,6 +139,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
+    // Installs the baseline profile (src/main/baseline-prof.txt) on sideloaded
+    // installs too, so cold start runs precompiled code.
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.service)

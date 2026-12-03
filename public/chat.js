@@ -289,7 +289,6 @@
     quietHint.classList.remove('hidden');
   }
   function stopSearchLines(keepQuiet) {
-    if (window.TalkLiveBundles) window.TalkLiveBundles.waiting(false);
     clearInterval(searchTimer); searchTimer = null;
     if (!keepQuiet) hideQuietHint();
   }
@@ -299,7 +298,6 @@
     searchIdx = 0;
     searchLine.textContent = lead || t(SEARCH_KEYS[0]);
     stopSearchLines();
-    if (window.tlWithBundles) window.tlWithBundles(false, function (B) { B.waiting(true); });
     searchTimer = setInterval(function () {
       searchIdx = (searchIdx + 1) % SEARCH_KEYS.length;
       searchLine.textContent = t(SEARCH_KEYS[searchIdx]);
@@ -3746,8 +3744,6 @@
     sendAdsConversion();
     currentPartner = data.partner;
     partnerHere = true;
-    // Premium bundles: the partner's connection effect, and your own (public/bundles.js).
-    if (window.tlWithBundles) window.tlWithBundles(!!(data.partner && data.partner.bundle), function (B) { B.onMatched(data.partner); });
     if (games) games.reset(); // never carry the last partner's game or invite over
     // Before anything else: a disabled input cannot take focus, and the box is
     // left disabled when a chat ends. It used to be re-enabled by a second

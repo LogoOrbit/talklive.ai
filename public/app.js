@@ -3555,21 +3555,8 @@ renderAnimalPicker();
 
 // The stranger's animal, shown on their card once the call is actually
 // connected (same moment as their name - never before, see revealPartner).
-function renderPartnerAnimal(animalId, characterId, plus, bundleId) {
+function renderPartnerAnimal(animalId, characterId, plus) {
   if (!partnerAnimalEl) return;
-  // A premium bundle's animated avatar outranks the animal (public/bundles.js).
-  const BB = window.TalkLiveBundles;
-  if (bundleId && BB && BB.ids.includes(bundleId)) {
-    partnerAnimalEl.style.removeProperty('--animal-color');
-    partnerAnimalEl.innerHTML = `
-    <span class="partner-animal-art">${BB.avatar(bundleId, 46)}</span>
-    <span class="partner-animal-text">
-      <span class="partner-animal-label">${escapeHtml(t('bundleLabel') === 'bundleLabel' ? 'Premium bundle' : t('bundleLabel'))}</span>
-      <strong class="partner-animal-name">${escapeHtml(BB.name(bundleId))}</strong>
-    </span>`;
-    partnerAnimalEl.classList.remove('hidden');
-    return;
-  }
   // Their avatar is a movie character rather than an animal: same card, the
   // character's art and name, no trait line.
   const Ch = window.TalkLiveCharacters;
@@ -4010,7 +3997,7 @@ function myProfileIsOpen() { return !!(window.TalkLiveProfile && window.TalkLive
 function renderMyProfileCard() { if (window.TalkLiveProfile) window.TalkLiveProfile.render(); }
 function withProfileUi(cb) {
   if (window.TalkLiveProfile) { cb(window.TalkLiveProfile); return; }
-  loadLazyScript('profile', '/profile-ui.js?v=747beb0132')
+  loadLazyScript('profile', '/profile-ui.js?v=90d6de2239')
     .then(() => window.TalkLiveProfile.ready)
     .then(() => cb(window.TalkLiveProfile), () => showToast(t('errNoConnection'), 'warn'));
 }
@@ -7950,7 +7937,6 @@ function renderTickerItem() {
 }
 
 function startSearchTicker() {
-  if (window.tlWithBundles) window.tlWithBundles(false, (B) => B.waiting(true));
   searchTicker.classList.remove('hidden');
   renderTickerItem();
   clearInterval(tickerInterval);
@@ -7962,7 +7948,6 @@ function startSearchTicker() {
 }
 
 function stopSearchTicker() {
-  if (window.TalkLiveBundles) window.TalkLiveBundles.waiting(false);
   clearInterval(tickerInterval);
   tickerInterval = null;
   searchTicker.classList.add('hidden');
@@ -11308,14 +11293,6 @@ let searchCancelledAt = 0;
 socket.on('matched', async ({ initiator, partner, rematched, callback, samePersonality, sameFilms, filtered, voice, pairId, game }) => {
   if (!callback && !isSearching && Date.now() - searchCancelledAt < 3000) return;
   markSearchAcked();
-  // Premium bundles: the partner's connection effect, and your own (public/bundles.js).
-  if (!rematched && window.tlWithBundles) {
-    window.tlWithBundles(!!(partner && partner.bundle), (B) => {
-      B.onMatched(partner);
-      // The partner card may have drawn before bundles.js arrived.
-      if (partner && partner.bundle && currentPartner && currentPartner.clientId === partner.clientId) renderPartnerAnimal(partner.animal, partner.character, partner.premium, partner.bundle);
-    });
-  }
   // The server picks which calls to listen to for Voice check, and says when
   // this person's own gender filter chose the partner.
   voiceWantedThisCall = !!voice;
@@ -11435,7 +11412,7 @@ function revealPartner() {
   partnerMeta.innerHTML = countryName
     ? `${getFlagImg(partner.countryCode)}<span>${escapeHtml(countryName)}</span>` : '';
   partnerMeta.classList.toggle('hidden', !countryName);
-  renderPartnerAnimal(partner.animal, partner.character, partner.premium, partner.bundle);
+  renderPartnerAnimal(partner.animal, partner.character, partner.premium);
   startPartnerClock(partner.timezone);
   if (window.TalkLiveEngage) window.TalkLiveEngage.onReveal(partner);
   if (twinNoticeFor !== partner) {
@@ -12287,7 +12264,7 @@ window.addEventListener('i18n-changed', () => {
   excludeCountryWidget.renderChips();
   renderInterestTags();
   refreshAnimalLabels();
-  if (currentPartner && !partnerCard.classList.contains('hidden')) renderPartnerAnimal(currentPartner.animal, currentPartner.character, currentPartner.premium, currentPartner.bundle);
+  if (currentPartner && !partnerCard.classList.contains('hidden')) renderPartnerAnimal(currentPartner.animal, currentPartner.character, currentPartner.premium);
 
   if (activeFriendChatId) {
     friendChatTitle.textContent = friendChatName(activeFriendChatId) || t('chat');
@@ -12647,7 +12624,7 @@ window.addEventListener('load', () => {
 function mountCallPosts() {
   const section = document.getElementById('tlCallPosts');
   if (!section || section.dataset.mounted) return;
-  loadLazyScript('posts', '/posts.js?v=d339cd3b20').then(() => window.TalkLivePosts.mount(section, { poll: false, kind: 'post' }), () => {});
+  loadLazyScript('posts', '/posts.js?v=60d229c04a').then(() => window.TalkLivePosts.mount(section, { poll: false, kind: 'post' }), () => {});
 }
 
 // A reply notification: load the home feed now if it is not yet, then open
@@ -12655,18 +12632,18 @@ function mountCallPosts() {
 function openPostFromNotice(postId) {
   const section = document.getElementById('tlPosts');
   if (!section || !postId) return;
-  loadLazyScript('posts', '/posts.js?v=d339cd3b20').then(() => {
+  loadLazyScript('posts', '/posts.js?v=60d229c04a').then(() => {
     window.TalkLivePosts.mount(section, { kind: 'post', launchCard: true });
     if (section.tlOpenPost) section.tlOpenPost(postId);
   }, () => {});
 }
 
-// --- "From TalkLive" posts: right under the Talk / Chat buttons. posts.js is
-// fetched once the page is idle, so it never competes with the first paint. ---
+// --- "From TalkLive" posts: right under the Talk / Chat buttons. The posts
+// request already started in index.html's <head> and posts.js is preloaded
+// there, so the section mounts as soon as this script runs. ---
 {
   const section = document.getElementById('tlPosts');
   if (section) {
-    const go = () => loadLazyScript('posts', '/posts.js?v=d339cd3b20').then(() => window.TalkLivePosts.mount(section, { kind: 'post', launchCard: true }), () => { section.classList.remove('tl-posts-wait'); section.hidden = true; });
-    window.addEventListener('load', () => { (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(go, { timeout: 2500 }); });
+    loadLazyScript('posts', '/posts.js?v=60d229c04a').then(() => window.TalkLivePosts.mount(section, { kind: 'post', launchCard: true }), () => { section.classList.remove('tl-posts-wait'); section.hidden = true; });
   }
 }

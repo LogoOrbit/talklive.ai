@@ -423,7 +423,7 @@ function generateConclusion(runtime, report) {
 }
 
 // --- Module wiring ---
-function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate, deviceIdOfClient, deliverWarning, deliverFeedbackReply, getLiveGames, getUserStats, automod, talkguard, patterns, support, posts, subscribers, community, bundles, grantPlus, onVoiceDecision, onAgeDecision, onFriendRestriction }) {
+function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate, deviceIdOfClient, deliverWarning, deliverFeedbackReply, getLiveGames, getUserStats, automod, talkguard, patterns, support, posts, subscribers, community, grantPlus, onVoiceDecision, onAgeDecision, onFriendRestriction }) {
   if (automod) automod.setAlert(sendAlertEmail);
   try { paymentLog.installPaymentLog(store); } catch (e) { console.log('[owner] payment log not installed:', e.message); }
   const router = express.Router();
@@ -634,7 +634,6 @@ function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate,
   if (posts) posts.mountOwner(router);
   if (subscribers) subscribers.mountOwner(router);
   if (community) community.mountOwner(router);
-  if (bundles) bundles.mountOwner(router);
 
   // People by talk hours with the badge they hold, and a count per badge.
   router.get('/api/badges', (req, res) => {

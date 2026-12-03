@@ -649,8 +649,6 @@ app.use('/api/posts', posts.router);
 // Community forum: same identity, verification and text checks as post comments.
 const community = require('./community').createCommunity(postDeps);
 app.use('/api/community', community.router);
-// Premium collectible bundles (server/bundles.js). Defined below the Play client.
-app.use('/api/bundles', (req, res, next) => bundles.router(req, res, next));
 // The forum's pages carry their topics in the HTML so search engines can read them.
 app.get(['/community', '/community/:id'], community.page);
 app.get('/sitemap-community.xml', community.sitemap);
@@ -1857,16 +1855,9 @@ app.get('/talkguard/model.json', (req, res) => {
   if (req.headers['if-none-match'] === tag) return res.status(304).end();
   res.json(m);
 });
-const bundles = require('./bundles').createBundles({
-  store, httpRateLimit, validIdentityToken, play, playBilling,
-  isBanned: (clientId) => !!store.findActiveBan(clientId, '', {}),
-  // Friend ID (G-XXXX), account username or clientId.
-  resolveWho: (who) => clientIdForFriendId(who) || (accounts.get(String(who).toLowerCase()) || {}).clientId || null,
-});
 const subscribers = createSubscribers({ store, siteUrl: `https://${CANONICAL_HOST}` });
 app.use(subscribers.publicRouter);
 const admin = createAdmin({
-  bundles,
   io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate, deviceIdOfClient, deliverWarning, deliverFeedbackReply, getUserStats, automod, talkguard, patterns, support, posts, subscribers, community,
   getLiveGames: () => gameTracker.live(), grantPlus: (who, days) => grantPlusTo(who, days, 'dashboard'),
   // An appeal was decided: show the person the outcome if they are online.
@@ -6241,8 +6232,6 @@ function publicProfile(p) {
     friendId: publicIdOf(p.clientId) || null,
     // Their top 3 films & shows, shown on the live chat and call screens.
     films: shownFilms(p.clientId),
-    // The premium bundle they wear: both sides play its connection effect.
-    bundle: bundles.equippedOf(p.clientId),
     // Talk-time badges and the profile cover.
     ...profileExtras(p.clientId),
   };

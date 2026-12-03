@@ -310,7 +310,7 @@ ${alternateLinks(p.path)}<meta property="og:type" content="website" />
 <link rel="stylesheet" href="/journal.css?v=${S.CSS_VERSION}" />
 <link rel="stylesheet" href="/play.css?v=ff82eef1f8" />
 ${p.colors ? `<style>:root{--acc:${p.colors.acc};--pa:${p.colors.pa};--pb:${p.colors.pb}}</style>` : ''}
-<script defer src="/pwa.js?v=1b67671ca3"></script>
+<script defer src="/pwa.js?v=115fd3ffa8"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>`;
 }
