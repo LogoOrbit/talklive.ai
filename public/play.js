@@ -121,17 +121,19 @@
 
   function lineFor(q) {
     if (D.kind === 'confess') return 'Never have I ever ' + q.a + '.';
-    if (D.kind === 'prompt') return q.a;
+    if (D.kind === 'prompt' || D.kind === 'opinion') return q.a;
     return D.slug === 'would-you-rather' ? 'Would you rather…' : 'This or that?';
   }
   function optionsFor(q) {
     if (D.kind === 'confess') return ['I have', 'Never'];
+    if (D.kind === 'opinion') return ['Agree', 'Disagree'];
     if (D.slug === 'would-you-rather') return [cap(q.a), cap(q.b)];
     return [q.a, q.b];
   }
   function shareText(q) {
     if (D.kind === 'prompt') return q.a;
     if (D.kind === 'confess') return 'Never have I ever ' + q.a + '. Have you?';
+    if (D.kind === 'opinion') return 'Unpopular opinion: ' + q.a + ' Agree or disagree?';
     if (D.slug === 'would-you-rather') return 'Would you rather ' + q.a + ' or ' + q.b + '?';
     return q.a + ' or ' + q.b + '?';
   }
@@ -201,9 +203,12 @@
       var same = p[mine];
       msg = D.kind === 'confess'
         ? '<b>' + r.pa + '%</b> of ' + fmt(r.n) + ' people have done this.'
-        : '<b>' + same + '%</b> of ' + fmt(r.n) + ' people picked the same as you.' + (same < 35 ? ' You are in the minority.' : '');
+        : D.kind === 'opinion'
+          ? '<b>' + r.pa + '%</b> of ' + fmt(r.n) + ' people agree. ' + (r.pa < 35 ? 'It really is unpopular.' : r.pa > 65 ? 'Not so unpopular after all.' : 'The world is split.')
+          : '<b>' + same + '%</b> of ' + fmt(r.n) + ' people picked the same as you.' + (same < 35 ? ' You are in the minority.' : '');
       if (r.country && r.country.shown) {
-        msg += ' In ' + countryName(r.country.code) + ': ' + (D.kind === 'confess' ? r.country.pa + '% have.' : r.country.pa + '% / ' + r.country.pb + '%.');
+        msg += ' In ' + countryName(r.country.code) + ': ' + (D.kind === 'confess' ? r.country.pa + '% have.'
+          : D.kind === 'opinion' ? r.country.pa + '% agree.' : r.country.pa + '% / ' + r.country.pb + '%.');
       }
     }
     noteEl.innerHTML = msg;
@@ -278,6 +283,7 @@
     var text = shareText(cur);
     var v = voted[cur.id];
     if (v && v.r.shown && D.kind === 'choice') text += ' ' + v.r[v.i ? 'pb' : 'pa'] + '% of people agree with me. What would you pick?';
+    if (v && v.r.shown && D.kind === 'opinion') text = 'Unpopular opinion: ' + cur.a + ' I ' + (v.i ? 'disagree' : 'agree') + ', and so do ' + v.r[v.i ? 'pb' : 'pa'] + '% of people. You?';
     if (navigator.share) {
       navigator.share({ title: document.title, text: text, url: url }).catch(function () {});
       return;

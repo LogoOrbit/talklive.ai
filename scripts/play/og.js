@@ -1,6 +1,6 @@
 // Renders the /play share images (public/og/play*.png) with the site's own
 // fonts, which need a local server on :5077 so @font-face resolves:
-//   PORT=5077 node server/index.js & node scripts/play/og.js
+//   PORT=5077 node server/index.js & node scripts/play/og.js [slug|hub ...]
 /* global document */
 const path = require('path');
 const { chromium } = require('playwright');
@@ -14,6 +14,7 @@ const COLORS = {
   'conversation-starters': ['#6b4cff', '#6b4cff', 'Conversation', 'Starters', 11],
   'deep-questions': ['#2b48b5', '#2b48b5', 'Deep', 'Questions', 2],
   'never-have-i-ever': ['#d61f7c', '#2f2a44', 'Never Have', 'I Ever', 3],
+  'unpopular-opinions': ['#13803d', '#c92a2a', 'Unpopular', 'Opinions', 4],
 };
 const FONT = `@font-face{font-family:B;src:url(/fonts/mag/bricolage-grotesque-latin-700-normal.woff2) format('woff2');font-weight:700}
 @font-face{font-family:B;src:url(/fonts/mag/bricolage-grotesque-latin-400-normal.woff2) format('woff2');font-weight:400}`;
@@ -28,6 +29,8 @@ function page(slug) {
     body = `<div class="opts"><div class="o" style="background:${pa}">${esc(cap(q.a))}</div><div class="or">or</div><div class="o" style="background:${pb}">${esc(cap(q.b))}</div></div>`;
   } else if (deck.kind === 'confess') {
     body = `<div class="card"><div class="q">Never have I ever ${esc(q.a)}.</div><div class="opts small"><div class="o" style="background:${pa}">I have</div><div class="o" style="background:${pb}">Never</div></div></div>`;
+  } else if (deck.kind === 'opinion') {
+    body = `<div class="card"><div class="q">${esc(q.a)}</div><div class="opts small"><div class="o" style="background:${pa}">Agree</div><div class="o" style="background:${pb}">Disagree</div></div></div>`;
   } else {
     body = `<div class="card"><div class="q">${esc(q.a)}</div></div>`;
   }
@@ -48,7 +51,7 @@ h1{font:700 96px/.92 B;letter-spacing:-.04em;margin:18px 0 0}h1 span{color:${pa}
 .f{display:flex;justify-content:space-between;align-items:center;font:700 26px/1 B}
 .f b{background:#1d1630;color:#fff;border-radius:999px;padding:16px 26px;font-size:24px}
 </style></head><body>
-<div><div class="k"><i></i>${hub ? 'Free · Live world results' : deck.kind === 'prompt' ? `${count} questions · Free, no sign-up` : `${count} ${deck.kind === 'confess' ? 'prompts' : 'questions'} · Live world results`}</div><h1>${esc(t1)} <span>${esc(t2)}</span></h1></div>
+<div><div class="k"><i></i>${hub ? 'Free · Live world results' : deck.kind === 'prompt' ? `${count} questions · Free, no sign-up` : `${count} ${deck.kind === 'confess' ? 'prompts' : deck.kind === 'opinion' ? 'hot takes' : 'questions'} · Live world results`}</div><h1>${esc(t1)} <span>${esc(t2)}</span></h1></div>
 ${body}
 <div class="f"><span>talklive.app/play</span><b>Play free, then ask a real person</b></div>
 </body></html>`;
@@ -57,7 +60,9 @@ ${body}
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   await p.goto('http://127.0.0.1:5077/play/', { waitUntil: 'domcontentloaded' });
-  for (const slug of ['', ...ORDER]) {
+  // Optional slugs on the command line ("hub" for the hub image) render only those.
+  const only = process.argv.slice(2);
+  for (const slug of ['', ...ORDER].filter((x) => !only.length || only.includes(x || 'hub'))) {
     await p.setContent(page(slug), { waitUntil: 'load' });
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(150);

@@ -1,11 +1,11 @@
 {
   "/": {
-    "hash": "011ebc3ff716f080",
+    "hash": "798be00f44d8dee3",
     "date": "2026-12-03",
     "v": 3
   },
   "/about": {
-    "hash": "d1a08cd2699296b7",
+    "hash": "a4370107a0f3d839",
     "date": "2026-12-03",
     "v": 3
   },
@@ -140,8 +140,8 @@
     "v": 3
   },
   "/bundles": {
-    "hash": "d4ebb88172743eb2",
-    "date": "2026-11-29",
+    "hash": "3083246655f96bfb",
+    "date": "2026-12-03",
     "v": 3
   },
   "/chatroulette-alternative": {
@@ -150,13 +150,13 @@
     "v": 3
   },
   "/community-guidelines": {
-    "hash": "312f4d3cd5d79600",
-    "date": "2026-11-29",
+    "hash": "c5bafb462c153b5f",
+    "date": "2026-12-03",
     "v": 3
   },
   "/contact": {
-    "hash": "a6c8af31c554ddd8",
-    "date": "2026-11-29",
+    "hash": "1abbe4103df4445f",
+    "date": "2026-12-03",
     "v": 3
   },
   "/countries/afghanistan": {
@@ -345,8 +345,8 @@
     "v": 3
   },
   "/delete-account": {
-    "hash": "c5a2505459271134",
-    "date": "2026-11-29",
+    "hash": "85499ec1a9678095",
+    "date": "2026-12-03",
     "v": 3
   },
   "/emerald-chat-alternative": {
@@ -430,8 +430,8 @@
     "v": 3
   },
   "/news": {
-    "hash": "31b1f4e3597c5bb8",
-    "date": "2026-11-29",
+    "hash": "f104f16688afdc68",
+    "date": "2026-12-03",
     "v": 3
   },
   "/omegle-alternative": {
@@ -445,37 +445,42 @@
     "v": 3
   },
   "/play/": {
-    "hash": "85413237e9019ebd",
+    "hash": "c21013537c36fce3",
     "date": "2026-12-03",
     "v": 3
   },
   "/play/api": {
-    "hash": "434dabdf168cb29e",
+    "hash": "b43830b6d1df4792",
     "date": "2026-12-03",
     "v": 3
   },
   "/play/conversation-starters": {
-    "hash": "7acce72c4f5b6fe1",
+    "hash": "fcef75bd41138d8d",
     "date": "2026-12-03",
     "v": 3
   },
   "/play/deep-questions": {
-    "hash": "ad83f18da18e8bbc",
+    "hash": "3098454b61d6861e",
     "date": "2026-12-03",
     "v": 3
   },
   "/play/never-have-i-ever": {
-    "hash": "3ca00090f788b80c",
+    "hash": "d0561df900efa2e6",
     "date": "2026-12-03",
     "v": 3
   },
   "/play/this-or-that": {
-    "hash": "38accf6e0b7bec17",
+    "hash": "867a8c5a14e0b77d",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/play/unpopular-opinions": {
+    "hash": "135b14548c7d3689",
     "date": "2026-12-03",
     "v": 3
   },
   "/play/would-you-rather": {
-    "hash": "ed8067b42ef19622",
+    "hash": "d73b01e80067b52c",
     "date": "2026-12-03",
     "v": 3
   },
@@ -485,13 +490,13 @@
     "v": 3
   },
   "/pricing": {
-    "hash": "1ca2a6931750ccb5",
-    "date": "2026-11-29",
+    "hash": "23b1ef96b1f2e6eb",
+    "date": "2026-12-03",
     "v": 3
   },
   "/privacy": {
-    "hash": "1b8c8482af2c0069",
-    "date": "2026-11-29",
+    "hash": "da99eb5bd3cab7fe",
+    "date": "2026-12-03",
     "v": 3
   },
   "/pt/": {
@@ -515,8 +520,8 @@
     "v": 3
   },
   "/refund": {
-    "hash": "296ab0b2706b4f54",
-    "date": "2026-11-29",
+    "hash": "9bd39b7535b6e861",
+    "date": "2026-12-03",
     "v": 3
   },
   "/regions/africa": {
@@ -575,8 +580,8 @@
     "v": 3
   },
   "/terms": {
-    "hash": "ffb553a9cfb91def",
-    "date": "2026-11-29",
+    "hash": "e57ef43b2b072d56",
+    "date": "2026-12-03",
     "v": 3
   },
   "/tr/": {
@@ -595,8 +600,8 @@
     "v": 3
   },
   "/what-is-talklive": {
-    "hash": "c39c06457f99bf7c",
-    "date": "2026-11-29",
+    "hash": "fa9cfaa5abcb85f3",
+    "date": "2026-12-03",
     "v": 3
   },
   "/zh/": {

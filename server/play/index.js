@@ -17,10 +17,10 @@
 const experiments = require('../experiments');
 
 const SITE = 'https://talklive.app';
-const ORDER = ['would-you-rather', 'this-or-that', 'conversation-starters', 'deep-questions', 'never-have-i-ever'];
+const ORDER = ['would-you-rather', 'this-or-that', 'unpopular-opinions', 'conversation-starters', 'deep-questions', 'never-have-i-ever'];
 const CODES = {
   'would-you-rather': 'wyr', 'this-or-that': 'tot', 'conversation-starters': 'cs',
-  'deep-questions': 'deep', 'never-have-i-ever': 'nhie',
+  'deep-questions': 'deep', 'never-have-i-ever': 'nhie', 'unpopular-opinions': 'hot',
 };
 const BY_CODE = Object.fromEntries(Object.entries(CODES).map(([slug, code]) => [code, slug]));
 
@@ -44,9 +44,12 @@ for (const slug of ORDER) {
   DECKS[slug] = { ...raw, code: CODES[slug], list, byId: new Map(list.map((q) => [q.id, q])) };
 }
 
+// Own keys only: a request for "__proto__" or "constructor" is not a deck.
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function deckFor(slugOrCode) {
   const s = String(slugOrCode || '').toLowerCase();
-  return DECKS[s] || DECKS[BY_CODE[s]] || null;
+  if (own(DECKS, s)) return DECKS[s];
+  return own(BY_CODE, s) ? DECKS[BY_CODE[s]] : null;
 }
 
 function text(deck, q) {
@@ -59,6 +62,7 @@ function text(deck, q) {
 function options(deck, q) {
   if (deck.kind === 'choice') return deck.slug === 'would-you-rather' ? [cap(q.a), cap(q.b)] : [q.a, q.b];
   if (deck.kind === 'confess') return ['I have', 'Never'];
+  if (deck.kind === 'opinion') return ['Agree', 'Disagree'];
   return null;
 }
 
@@ -244,6 +248,63 @@ function embedHtml(deck, q, opts) {
 }
 
 /*
+ * A shared question (/play/<game>?q=12, the link the Share button makes): the
+ * game page as built, with the title and preview text of that question, so a
+ * link pasted into a chat shows the question itself and, once 20 people have
+ * answered it, how the world split. The canonical link stays the game page;
+ * og:url is the question's own address, because Facebook re-reads whatever
+ * og:url names. Mounted after the page-view counter (server/index.js) so these
+ * arrivals count as visits; anything else falls through to the static page.
+ */
+function previewText(deck, q, r) {
+  const t = text(deck, q);
+  if (deck.kind === 'prompt') return `${t} A ${deck.name.toLowerCase()} question: answer it, then draw the next one, or ask a real person on a free call.`;
+  if (!r.shown) {
+    return deck.kind === 'opinion' ? `Unpopular opinion: ${t} Agree or disagree? Answer, then see how the world split.`
+      : `${t} Answer, then see how everyone else answered. Free, no sign-up.`;
+  }
+  const [oa, ob] = options(deck, q);
+  if (deck.kind === 'confess') return `${t} ${r.pa}% of ${r.n.toLocaleString('en')} people have. Have you?`;
+  if (deck.kind === 'opinion') return `Unpopular opinion: ${t} ${r.pa}% of ${r.n.toLocaleString('en')} people agree. Do you?`;
+  return `${t} ${r.pa}% picked ${oa}, ${r.pb}% picked ${ob}. What would you pick?`;
+}
+
+function sharePreview(publicDir, store) {
+  const fs = require('fs');
+  const path = require('path');
+  const cache = new Map(); // slug -> { mtime, html }
+  const attr = (html, re, value) => html.replace(re, (m, pre) => `${pre}${esc(value)}"`);
+  return (req, res, next) => {
+    const deck = own(DECKS, req.params.slug) ? DECKS[req.params.slug] : null;
+    const id = Number(req.query.q);
+    if (!deck || !Number.isInteger(id) || !deck.byId.has(id)) return next();
+    const file = path.join(publicDir, 'play', `${deck.slug}.html`);
+    let built;
+    try {
+      const mtime = fs.statSync(file).mtimeMs;
+      built = cache.get(deck.slug);
+      if (!built || built.mtime !== mtime) {
+        built = { mtime, html: fs.readFileSync(file, 'utf8') };
+        cache.set(deck.slug, built);
+      }
+    } catch (_) { return next(); }
+    const q = deck.byId.get(id);
+    const title = deck.kind === 'opinion' ? `Unpopular opinion: ${text(deck, q)}` : text(deck, q);
+    const desc = previewText(deck, q, results(store, deck, id));
+    const url = `${SITE}/play/${deck.slug}?q=${id}`;
+    let html = built.html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} - TalkLive</title>`);
+    html = attr(html, /(<meta name="description" content=")[^"]*"/, desc);
+    html = attr(html, /(<meta property="og:title" content=")[^"]*"/, title);
+    html = attr(html, /(<meta property="og:description" content=")[^"]*"/, desc);
+    html = attr(html, /(<meta property="og:url" content=")[^"]*"/, url);
+    html = attr(html, /(<meta name="twitter:title" content=")[^"]*"/, title);
+    html = attr(html, /(<meta name="twitter:description" content=")[^"]*"/, desc);
+    res.set('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.type('html').send(html);
+  };
+}
+
+/*
  * Mounts the routes. deps: { store, httpRateLimit, clientIp, ipBucket,
  * lookupGeo, isBotUserAgent }.
  */
@@ -376,6 +437,7 @@ function mount(app, deps) {
 }
 
 module.exports = {
+  sharePreview,
   DECKS, ORDER, CODES, MIN_SHOW, MIN_SHOW_COUNTRY,
   deckFor, text, options, results, publicItem, pick, validCard, validPick, compactDeck, mount, voteKey, castVote,
 };

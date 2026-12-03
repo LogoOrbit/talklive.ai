@@ -63,9 +63,14 @@ const EXPERIMENTS = [
     hypothesis: 'A party-game search market with live "how many people have" results.',
   },
   {
+    id: 'play-hot', name: 'Unpopular opinions page', channel: 'SEO tool', started: '2026-12-03', status: 'running',
+    page: '/play/unpopular-opinions', variants: ['a', 'b'],
+    hypothesis: 'Hot takes are made to be argued about, and the world split shows whether one really is unpopular; "argue it out on a call" is the product.',
+  },
+  {
     id: 'play-hub', name: 'Conversation games hub', channel: 'SEO tool', started: '2026-12-03', status: 'running',
     page: '/play',
-    hypothesis: 'A hub that ranks for "conversation games" and routes to the five games.',
+    hypothesis: 'A hub that ranks for "conversation games" and routes to the games.',
   },
   {
     id: 'embed', name: 'Embeddable question widget', channel: 'Distribution', started: '2026-12-03', status: 'running',

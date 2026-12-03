@@ -1,6 +1,6 @@
 'use strict';
 /*
- * TalkLive conversation games: /play (the hub), the five games and /play/api.
+ * TalkLive conversation games: /play (the hub), each game and /play/api.
  *
  * A traffic engine of its own, independent of "random chat" searches: people
  * look for would-you-rather questions, conversation starters, deep questions,
@@ -25,6 +25,8 @@ const crypto = require('crypto');
 const S = require('../journal/shared');
 const SOCIAL = require('../data/social');
 const { DECKS, ORDER, text: qText } = require('../../server/play');
+// What one item of a deck is called in running text.
+const noun = (deck) => (deck.kind === 'confess' ? 'prompt' : deck.kind === 'opinion' ? 'opinion' : 'question');
 
 const SITE = S.SITE;
 const DATE = '2026-12-03';
@@ -62,7 +64,7 @@ const GAMES = {
     ],
     intro: [
       'Would you rather is the oldest conversation game there is because it does two jobs at once. It is easy: anyone can answer in a second, with no wrong answer. And it is revealing: the reason someone gives for picking invisibility over flight tells you more than a direct question about them would.',
-      'Every question here is one you can ask a stranger, a date, a class or a group chat. The hard ones are hard, the funny ones are silly, and none of them are crude. Tap a side to see the live split from everyone who has played.',
+      'Every question here is one you can ask a stranger, a date, a coworker or a group chat. The hard ones are hard, the funny ones are silly, and none of them are crude. Tap a side to see the live split from everyone who has played.',
     ],
     faq: [
       { q: 'How do you play Would You Rather?', a: 'One person asks a question with two options, everyone picks one, and then each person explains their choice. There are no points and no wrong answers; the explanations are the game. With two people it works as a conversation; in a group it works best when people answer at the same time and then defend their pick.' },
@@ -90,7 +92,7 @@ const GAMES = {
       ['Compare with everyone', 'Tap your pick to see the world\'s split live.'],
     ],
     intro: [
-      'This or That is speed dating for opinions: two options, no explanation required, and the next one already coming. It is the game people use to break the ice in class, on a first date, in a team meeting or on a stream, because nobody has to be clever to play it.',
+      'This or That is speed dating for opinions: two options, no explanation required, and the next one already coming. It is the game people use to break the ice on a first date, in a team meeting, in a group chat or on a stream, because nobody has to be clever to play it.',
       'The questions below are grouped so you can stay on food or jump to personality. Every one has a live result from everyone who answered it, so you can find out whether pineapple on pizza really divides the world.',
     ],
     faq: [
@@ -175,13 +177,41 @@ const GAMES = {
     ],
     intro: [
       'Never Have I Ever is a confession game with a built-in follow-up: the moment someone admits they have slept in an airport, everyone wants the story. That is why it works on a long call, in a group chat or at a party.',
-      'Every prompt here is about everyday adventures and embarrassments: travel, food, work, the internet, daring moments. Nothing is sexual or crude, so it is safe for a class, a team or a call with a stranger. Answer honestly and see where you stand against everyone else.',
+      'Every prompt here is about everyday adventures and embarrassments: travel, food, work, the internet, daring moments. Nothing is sexual or crude, so it is safe for a team, a group chat or a call with a stranger. Answer honestly and see where you stand against everyone else.',
     ],
     faq: [
       { q: 'What are the rules of Never Have I Ever?', a: 'Players take turns saying something they have never done. Anyone who has done it admits it, traditionally by lowering a finger; the first person out of fingers loses. The scoring is optional; the stories are the point.' },
       { q: 'Are these questions clean?', a: 'Yes. Every prompt here is about travel, food, work, school, the internet and everyday awkward moments. None is sexual, and none involves drinking.' },
       { q: 'What do the percentages mean?', a: 'They show what share of everyone who answered that prompt said "I have". Results appear once 20 people have answered. Answers are counted as totals only; nothing identifies who answered what.' },
       { q: 'Can I play Never Have I Ever with someone online?', a: 'Yes. TalkLive pairs you with another adult for a free voice call. If you start here, the prompt you were on opens on both screens, you both answer, and the answers are revealed together.' },
+    ],
+  },
+  'unpopular-opinions': {
+    title: 'Unpopular Opinions: 150 Hot Takes, Agree or Disagree?',
+    description: `${DECKS['unpopular-opinions'].list.length} unpopular opinions and hot takes about food, phones, work, manners and films. Agree or disagree, then see how many people side with you.`,
+    h1: 'Unpopular <span>Opinions</span>',
+    crumb: 'Unpopular Opinions',
+    colors: { acc: '#c2410c', pa: '#13803d', pb: '#c92a2a' },
+    short: 'Hot takes to agree or disagree with, and the live world split on each.',
+    dek: 'Everyday hot takes on food, phones, work and manners. Agree or disagree, then find out whether your opinion is actually unpopular.',
+    cta: ['Argue it out with a stranger', 'A free voice call opens on this opinion, on both screens.'],
+    answers: [
+      { q: 'What is an unpopular opinion?', a: 'An opinion most people disagree with, or are assumed to. Here every one has a live count, so you can see whether a take is really unpopular or only sounds it.' },
+    ],
+    how: [
+      ['Read the take', '"Breakfast is the most overrated meal of the day."'],
+      ['Pick a side', 'Agree or disagree. No sitting on the fence.'],
+      ['See the split', 'Find out what share of people worldwide agree, and in your country.'],
+    ],
+    intro: [
+      'An unpopular opinion is only fun when someone pushes back. Every take here is about everyday things, such as food, phones, work, manners, travel and films, so you can disagree loudly without anyone getting hurt.',
+      'Tap Agree or Disagree and the live split shows whether the take really is unpopular, or whether everyone secretly agrees. Nothing here touches politics, religion or anyone\'s identity.',
+    ],
+    faq: [
+      { q: 'What are some good unpopular opinions?', a: 'The best ones are about things everyone has a view on: "Cereal is a kind of soup", "Most films are too long", "Arriving early is as rude as arriving late". They are easy to argue either way, which is the point.' },
+      { q: 'How do you play unpopular opinions?', a: 'One person reads a hot take, everyone says whether they agree, and whoever is in the minority has to defend their side. Online, you answer here and see how the world split.' },
+      { q: 'What do the percentages mean?', a: 'They show what share of everyone who answered that opinion agreed with it. Results appear once 20 people have answered. Answers are counted as totals only; nothing identifies who answered what.' },
+      { q: 'Can I argue about these with someone online?', a: 'Yes. TalkLive pairs you with another adult for a free voice call. Start here and the opinion you were on opens on both screens, you both answer, and the answers are revealed together.' },
     ],
   },
 };
@@ -249,7 +279,7 @@ function head(p) {
 <link rel="preload" href="/fonts/mag/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/fonts/mag/bricolage-grotesque-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/journal.css?v=${S.CSS_VERSION}" />
-<link rel="stylesheet" href="/play.css?v=5318004639" />
+<link rel="stylesheet" href="/play.css?v=ff82eef1f8" />
 ${p.colors ? `<style>:root{--acc:${p.colors.acc};--pa:${p.colors.pa};--pb:${p.colors.pb}}</style>` : ''}
 <script defer src="/pwa.js?v=1b67671ca3"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -315,9 +345,10 @@ function itemHtml(deck, q) {
 function gameCard(deck, first) {
   const choice = deck.kind !== 'prompt';
   const opts = choice
-    ? (deck.kind === 'confess' ? ['I have', 'Never'] : deck.slug === 'would-you-rather' ? [cap(first.a), cap(first.b)] : [first.a, first.b])
+    ? (deck.kind === 'confess' ? ['I have', 'Never'] : deck.kind === 'opinion' ? ['Agree', 'Disagree']
+      : deck.slug === 'would-you-rather' ? [cap(first.a), cap(first.b)] : [first.a, first.b])
     : null;
-  const qLine = deck.kind === 'prompt' ? first.a
+  const qLine = deck.kind === 'prompt' || deck.kind === 'opinion' ? first.a
     : deck.kind === 'confess' ? `Never have I ever ${first.a}.`
       : deck.slug === 'would-you-rather' ? 'Would you rather…' : 'This or that?';
   const cats = Object.entries(deck.categories);
@@ -326,7 +357,7 @@ function gameCard(deck, first) {
 <div class="pg-card" id="pgCard" data-id="${first.id}">
 <p class="pg-qk"><span id="pgCat">${esc(deck.categories[first.c])}</span><span id="pgNum">#${first.id} of ${deck.list.length}</span></p>
 <p class="pg-q" id="pgQ">${esc(qLine)}</p>
-${choice ? `<div class="pg-opts" id="pgOpts"><button type="button" class="pg-opt pg-a" data-i="0"><span class="pg-bar"></span><span class="pg-lab">${esc(opts[0])}</span><span class="pg-pc"></span></button><span class="pg-or">or</span><button type="button" class="pg-opt pg-b" data-i="1"><span class="pg-bar"></span><span class="pg-lab">${esc(opts[1])}</span><span class="pg-pc"></span></button></div>` : ''}
+${choice ? `<div class="pg-opts${deck.kind === 'opinion' ? ' pg-two' : ''}" id="pgOpts"><button type="button" class="pg-opt pg-a" data-i="0"><span class="pg-bar"></span><span class="pg-lab">${esc(opts[0])}</span><span class="pg-pc"></span></button>${deck.kind === 'opinion' ? '' : '<span class="pg-or">or</span>'}<button type="button" class="pg-opt pg-b" data-i="1"><span class="pg-bar"></span><span class="pg-lab">${esc(opts[1])}</span><span class="pg-pc"></span></button></div>` : ''}
 <p class="pg-n" id="pgN" aria-live="polite">${choice ? 'Pick one to see what everyone else chose.' : 'Ask it, answer it yourself, then draw the next one.'}</p>
 <div class="pg-tools"><button type="button" class="pg-next" id="pgNext">Next question <span aria-hidden="true">&rarr;</span></button><div class="pg-side"><button type="button" class="pg-ghost" id="pgShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>Share</button></div></div>
 <span class="pg-toast" id="pgToast" role="status"></span>
@@ -356,20 +387,20 @@ ${answersHtml(g.answers)}
 ${g.intro.map((p) => `<p>${esc(p)}</p>`).join('\n')}
 <ol class="pg-steps">${g.how.map(([b, t]) => `<li><b>${esc(b)}</b>${esc(t)}</li>`).join('')}</ol>
 </section>
-<section class="pg-sec" id="all" aria-labelledby="all-h"><h2 id="all-h">All ${deck.list.length} ${esc(deck.name)} ${deck.kind === 'confess' ? 'prompts' : 'questions'}</h2>
-<p>Every ${deck.kind === 'confess' ? 'prompt' : 'question'} in the game, by category. Press Play on any of them to put it on the card above${deck.kind === 'prompt' ? '' : ' and see the live result'}.</p>
+<section class="pg-sec" id="all" aria-labelledby="all-h"><h2 id="all-h">All ${deck.list.length} ${esc(deck.name)}${deck.kind === 'opinion' ? '' : ` ${noun(deck)}s`}</h2>
+<p>Every ${noun(deck)} in the game, by category. Press Play on any of them to put it on the card above${deck.kind === 'prompt' ? '' : ' and see the live result'}.</p>
 <ul class="pg-toc">${byCat.map(([k, v, list]) => `<li><a href="#cat-${k}">${esc(v)} (${list.length})</a></li>`).join('')}</ul>
 ${byCat.map(([k, v, list]) => `<h3 id="cat-${k}">${esc(v)}</h3>\n<ol class="pg-list">${list.map((q) => itemHtml(deck, q)).join('')}</ol>`).join('\n')}
 </section>
 <section class="pg-sec" aria-labelledby="call-h"><h2 id="call-h">Play it with a stranger</h2>
-<p>TalkLive pairs you with another adult for a free voice call: no account, no camera and no phone number. Start the call from this page and the ${deck.kind === 'confess' ? 'prompt' : 'question'} you were on opens on both screens, so the first ten seconds, the ones where most calls between strangers die in silence, already have something in them.</p>
+<p>TalkLive pairs you with another adult for a free voice call: no account, no camera and no phone number. Start the call from this page and the ${noun(deck)} you were on opens on both screens, so the first ten seconds, the ones where most calls between strangers die in silence, already have something in them.</p>
 <p>${deck.kind === 'prompt' ? 'Either of you can draw the next question, and it changes on both screens at once.' : 'You both answer, the two answers appear together, and then you find out why the other person picked the opposite.'} Skip the person, block or report in one tap, whenever you want.</p>
 <blockquote class="pg-quote">${esc(exampleQs[0] || '')}<cite>One of the ${deck.list.length} on this page</cite></blockquote>
 </section>
 ${faqHtml(g.faq)}
 ${otherGames(slug)}
 <section class="pg-sec" aria-labelledby="embed-h"><h2 id="embed-h">Put this game on your site</h2>
-<p>Teachers, streamers, community managers and app makers use these questions. The game is free to embed with one line of HTML, and every question is in a free JSON API. <a href="/play/api">See the developer page</a>.</p>
+<p>Bloggers, streamers, community managers and app makers use these questions. The game is free to embed with one line of HTML, and every question is in a free JSON API. <a href="/play/api">See the developer page</a>.</p>
 </section>
 </div>
 </main>`;
@@ -385,7 +416,7 @@ ${bar('game')}
 ${inner}
 ${footer()}
 <script type="application/json" id="pgData">${data}</script>
-<script defer src="/play.js?v=57abfe7706"></script>
+<script defer src="/play.js?v=c45f75bae2"></script>
 </body>
 </html>
 `;
@@ -394,7 +425,7 @@ ${footer()}
 // --- The hub ------------------------------------------------------------------
 
 const HUB_FAQ = [
-  { q: 'What are conversation games?', a: 'Simple question games that give people something to talk about: Would You Rather, This or That, Never Have I Ever, conversation starters and deep questions. They need no board, no cards and no preparation, which is why they work in class, on dates, on calls and in group chats.' },
+  { q: 'What are conversation games?', a: 'Simple question games that give people something to talk about: Would You Rather, This or That, Never Have I Ever, conversation starters and deep questions. They need no board, no cards and no preparation, which is why they work on dates, on calls, in team meetings and in group chats.' },
   { q: 'Are these games free?', a: 'Yes. Every game is free to play here with no account. The questions are also free to reuse on other sites and apps under CC BY 4.0, with a link back to this page.' },
   { q: 'Where do the live results come from?', a: 'From everyone who answered the same question on these pages, in the embeddable widget or inside a TalkLive call. Only running totals are kept, and percentages appear once 20 people have answered a question.' },
   { q: 'Can I play with a real person?', a: 'Yes. Tap Talk on any game and TalkLive pairs you with another adult for a free voice call that opens on the question you were on. Both of you see it, both answer, and either can draw the next one.' },
@@ -404,7 +435,7 @@ function hubPage() {
   const games = ORDER.map((slug) => {
     const g = GAMES[slug];
     const d = DECKS[slug];
-    return `<li><a href="/play/${slug}" style="--ga:${g.colors.pa};--gb:${g.colors.pb}"><i></i><b>${esc(d.name)}</b><span>${esc(g.short)} ${d.list.length} ${d.kind === 'confess' ? 'prompts' : 'questions'}.</span></a></li>`;
+    return `<li><a href="/play/${slug}" style="--ga:${g.colors.pa};--gb:${g.colors.pb}"><i></i><b>${esc(d.name)}</b><span>${esc(g.short)} ${d.list.length} ${noun(d)}s.</span></a></li>`;
   }).join('');
   const wyr = DECKS['would-you-rather'];
   const featured = wyr.list.find((q) => q.c === 'hard') || wyr.list[0];
@@ -444,7 +475,7 @@ ${bar('games-h')}
 ${inner}
 ${footer()}
 <script type="application/json" id="pgData">${data}</script>
-<script defer src="/play.js?v=57abfe7706"></script>
+<script defer src="/play.js?v=c45f75bae2"></script>
 </body>
 </html>
 `;
@@ -469,7 +500,7 @@ function apiPage() {
 <header class="pg-head">
 <p class="pg-kick"><i aria-hidden="true"></i>Free &middot; No key &middot; CC BY 4.0</p>
 <h1>Questions <span>API</span> &amp; Widget</h1>
-<p class="pg-dek">${total} conversation questions as free JSON, and a one-line widget with live world results. For Discord bots, streams, classrooms, apps and sites.</p>
+<p class="pg-dek">${total} conversation questions as free JSON, and a one-line widget with live world results. For Discord bots, streams, apps and sites.</p>
 </header>
 <section class="pg-sec" id="widget" aria-labelledby="w-h"><h2 id="w-h">The widget: one line of HTML</h2>
 <p>Paste this where you want the game. It shows a question, lets your visitors answer, shows them what the world picked, and draws the next one. No cookies, no tracking scripts, about 6 kB.</p>
@@ -522,7 +553,7 @@ ${bar('widget')}
 ${inner}
 ${footer()}
 <script type="application/json" id="pgData">${JSON.stringify({ api: true, xp: 'api' })}</script>
-<script defer src="/play.js?v=57abfe7706"></script>
+<script defer src="/play.js?v=c45f75bae2"></script>
 </body>
 </html>
 `;

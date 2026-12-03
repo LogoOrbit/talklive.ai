@@ -20,7 +20,7 @@
 
   var GAMES = [
     ['wyr', 'Would You Rather'], ['tot', 'This or That'], ['cs', 'Conversation starters'],
-    ['deep', 'Deep questions'], ['nhie', 'Never Have I Ever'],
+    ['deep', 'Deep questions'], ['nhie', 'Never Have I Ever'], ['hot', 'Unpopular opinions'],
   ];
   var decks = {};
   var loading = {};
@@ -88,12 +88,13 @@
   function cap(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
   function lineFor(deck, it) {
     if (deck.kind === 'confess') return 'Never have I ever ' + it[2] + '.';
-    if (deck.kind === 'prompt') return it[2];
+    if (deck.kind === 'prompt' || deck.kind === 'opinion') return it[2];
     if (deck.deck === 'wyr') return 'Would you rather ' + it[2] + ' or ' + it[3] + '?';
     return it[2] + ' or ' + it[3] + '?';
   }
   function optsFor(deck, it) {
     if (deck.kind === 'confess') return ['I have', 'Never'];
+    if (deck.kind === 'opinion') return ['Agree', 'Disagree'];
     if (deck.deck === 'wyr') return [cap(it[2]), cap(it[3])];
     return [it[2], it[3]];
   }
@@ -207,13 +208,17 @@
       st.innerHTML = '';
       var b = document.createElement('b');
       b.textContent = S.mine === S.theirs
-        ? (deck.kind === 'confess' ? (S.mine === 0 ? 'You both have. Who goes first?' : 'Neither of you has. Would you?') : 'Same answer. Why?')
-        : (deck.kind === 'confess' ? 'One of you has. Story time.' : 'You disagree. Talk about it.');
+        ? (deck.kind === 'confess' ? (S.mine === 0 ? 'You both have. Who goes first?' : 'Neither of you has. Would you?')
+          : deck.kind === 'opinion' ? (S.mine === 0 ? 'You both agree. Is it really unpopular?' : 'You both disagree. Who would argue for it?')
+            : 'Same answer. Why?')
+        : (deck.kind === 'confess' ? 'One of you has. Story time.'
+          : deck.kind === 'opinion' ? 'Opposite sides. Argue it out.' : 'You disagree. Talk about it.');
       st.appendChild(b);
       if (S.world && S.world.shown) {
         st.appendChild(document.createTextNode(deck.kind === 'confess'
           ? ' ' + S.world.pa + '% of people have.'
-          : ' The world: ' + S.world.pa + '% / ' + S.world.pb + '%.'));
+          : deck.kind === 'opinion' ? ' ' + S.world.pa + '% of people agree.'
+            : ' The world: ' + S.world.pa + '% / ' + S.world.pb + '%.'));
       }
     }
   }

@@ -7873,7 +7873,7 @@ function loadPlayCall(done) {
   if (playCallLoading) return;
   playCallLoading = true;
   const s = document.createElement('script');
-  s.src = '/play-call.js?v=a2e3edeff1';
+  s.src = '/play-call.js?v=f0761a19ef';
   s.async = true;
   s.onload = () => { playCallLoading = false; done(); };
   s.onerror = () => { playCallLoading = false; };
@@ -12406,7 +12406,7 @@ try {
   }
   // ?deck=wyr&q=12 from a /play game page: the call opens on that game.
   const deepDeck = String(params.get('deck') || '').toLowerCase();
-  if (/^(wyr|tot|cs|deep|nhie)$/.test(deepDeck)) playIntent = { deck: deepDeck, q: Number(params.get('q')) || 0 };
+  if (/^[a-z]{2,6}$/.test(deepDeck)) playIntent = { deck: deepDeck, q: Number(params.get('q')) || 0 };
   // Arrivals through the games' distribution, counted against their
   // experiment: a widget's or the API credit's link, or a shared question.
   const arrival = String(params.get('utm_source') || '').toLowerCase();

@@ -41,6 +41,7 @@ body.pg{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 "Bri
 .pg-qk{font:700 13px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 12px;display:flex;justify-content:space-between;gap:10px}
 .pg-q{font:700 clamp(26px,4.4vw,38px)/1.15 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 18px;min-height:1.2em}
 .pg-opts{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:0 0 14px}
+.pg-opts.pg-two{grid-template-columns:1fr 1fr}
 .pg-opts[hidden]{display:none}
 .pg-or{align-self:center;font:700 13px/1 "Bricolage Grotesque",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);background:var(--soft);border-radius:999px;padding:8px 9px}
 .pg-opt{position:relative;overflow:hidden;border:0;border-radius:20px;padding:18px 16px;min-height:112px;font:700 clamp(17px,2.4vw,21px)/1.25 "Bricolage Grotesque",system-ui,sans-serif;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .12s ease}

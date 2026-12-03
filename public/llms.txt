@@ -62,6 +62,7 @@ Free question games with live world results; every question is also in a free JS
 - [Conversation Games](https://talklive.app/play/): Free conversation games with live world results.
 - [Would You Rather](https://talklive.app/play/would-you-rather): 225 Would You Rather questions, from funny to impossible. Pick one, see live what the world chose, then ask a real stranger. Free, no sign-up.
 - [This or That](https://talklive.app/play/this-or-that): 150 This or That questions on food, travel, films, music and personality. Pick one, see the world's split live, then try them on a real person.
+- [Unpopular Opinions](https://talklive.app/play/unpopular-opinions): 150 unpopular opinions and hot takes about food, phones, work, manners and films. Agree or disagree, then see how many people side with you.
 - [Conversation Starters](https://talklive.app/play/conversation-starters): 215 conversation starters for strangers, dates, friends and new people: easy openers, funny questions, what-ifs and deeper ones. Draw one at random.
 - [Deep Questions](https://talklive.app/play/deep-questions): 120 deep questions to ask friends, a partner or a stranger: about values, people, the past, the future and the big questions. Free, draw one at random.
 - [Never Have I Ever](https://talklive.app/play/never-have-i-ever): 120 Never Have I Ever prompts on travel, food, work, the internet and awkward moments. Answer and see how many people have done it, live.

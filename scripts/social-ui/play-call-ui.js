@@ -162,6 +162,15 @@ async function counters(dir) {
       return x.game === 'deep' && y.game === 'deep' && x.q === y.q && x.optsHidden && /Take turns/.test(x.st);
     }), JSON.stringify([await card(a.page), await card(b.page)]));
 
+    await a.page.selectOption('.tlq-sel', 'hot');
+    ok('unpopular opinions: the same take, Agree or Disagree, on both', await until(async () => {
+      const x = await card(a.page);
+      const y = await card(b.page);
+      return x.game === 'hot' && y.game === 'hot' && x.q === y.q && /\.$/.test(x.q) && x.opts.join() === 'Agree,Disagree' && y.opts.join() === 'Agree,Disagree';
+    }), JSON.stringify([await card(a.page), await card(b.page)]));
+    await a.page.click('.tlq-o button[data-i="0"]');
+    await b.page.click('.tlq-o button[data-i="1"]');
+    ok('opposite sides are told to argue it out', await until(async () => /Opposite sides/.test((await card(a.page)).st) && /Opposite sides/.test((await card(b.page)).st)));
     await a.page.click('.tlq-hide');
     ok('hide collapses the card to a pill', await until(async () => { const x = await card(a.page); return x.hidden && x.pill; }));
     await a.page.click('.tlq-pill');

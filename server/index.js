@@ -2358,6 +2358,9 @@ app.get('/vendor/socket.io.min.js', (req, res) => {
   res.sendFile(SOCKET_IO_CLIENT, { cacheControl: false, headers: { 'Cache-Control': /[?&]v=/.test(req.url) ? 'public, max-age=31536000, immutable' : 'public, max-age=86400' } });
 });
 
+// A shared game question gets that question as its link preview (server/play).
+app.get('/play/:slug', games.sharePreview(PUBLIC_DIR, store));
+
 // Minified copies of the scripts (scripts/minify-assets.js, run in CI), each
 // served only while it still matches the source in public/.
 app.use(minifiedScripts(PUBLIC_DIR, path.join(__dirname, '..', 'build', 'min'), staticHeaders));

@@ -58,7 +58,7 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     // --- The questions API -------------------------------------------------
     let r = await fetch(`${BASE}/api/v1/questions`, { headers: UA });
     let j = await r.json();
-    ok('API index answers', r.status === 200 && j.decks && j.decks.length === 5, j);
+    ok('API index answers', r.status === 200 && j.decks && j.decks.length === 6, j);
     ok('API is open to every origin', r.headers.get('access-control-allow-origin') === '*');
     ok('API names its licence and credit', /CC BY 4\.0/.test(j.license) && j.attribution.url === 'https://talklive.app/play/?utm_source=api');
 
@@ -72,6 +72,13 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     ok('one question by id', r.status === 200 && j.item.id === 1 && !j.item.options, j);
     r = await fetch(`${BASE}/api/v1/questions/nope`, { headers: UA });
     ok('unknown deck is a 404', r.status === 404);
+    for (const k of ['__proto__', 'constructor', 'toString']) {
+      r = await fetch(`${BASE}/api/v1/questions/${k}/random`, { headers: UA });
+      ok(`"${k}" is not a deck`, r.status === 404, r.status);
+    }
+    r = await fetch(`${BASE}/api/v1/questions/unpopular-opinions/4`, { headers: UA });
+    j = await r.json();
+    ok('unpopular opinions: a statement with Agree / Disagree', r.status === 200 && j.item.text === 'Cereal is a kind of soup.' && j.item.options.join() === 'Agree,Disagree', j);
     r = await fetch(`${BASE}/api/v1/questions/deep-questions/random?category=zzz`, { headers: UA });
     ok('unknown category is a 400', r.status === 400);
     r = await fetch(`${BASE}/api/play/deck/tot`, { headers: UA });
@@ -100,6 +107,26 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     ok('batch results', j.results['2'].n === 20 && j.results['3'].n === 0 && !j.results['99999'], j);
     const bot = await (await vote({ deck: 'wyr', id: 3, choice: 0, vid: 'botvoter000001' }, { 'User-Agent': 'Googlebot/2.1' })).json();
     ok('crawlers do not vote', bot.n === 0, bot);
+    const hot = await (await vote({ deck: 'hot', id: 4, choice: 1, vid: 'hotvoter000001' })).json();
+    ok('an unpopular opinion takes a vote', hot.n === 1, hot);
+
+    // --- Share previews ------------------------------------------------------
+    const meta = (h, re) => ((re.exec(h) || [])[1] || '');
+    r = await fetch(`${BASE}/play/would-you-rather?q=2&utm_source=share`, { headers: UA });
+    let page = await r.text();
+    ok('a shared question is the game page', r.status === 200 && /id="pgCard"/.test(page) && /text\/html/.test(r.headers.get('content-type')));
+    ok('its preview title is the question', meta(page, /<meta property="og:title" content="([^"]*)"/).startsWith('Would you rather '), meta(page, /<meta property="og:title" content="([^"]*)"/));
+    ok('its preview text carries the world split at 20 answers', /\d+% picked .+, \d+% picked .+\. What would you pick\?/.test(meta(page, /<meta property="og:description" content="([^"]*)"/)), meta(page, /<meta property="og:description" content="([^"]*)"/));
+    ok('og:url is the question, canonical stays the game page', meta(page, /<meta property="og:url" content="([^"]*)"/) === 'https://talklive.app/play/would-you-rather?q=2'
+      && meta(page, /<link rel="canonical" href="([^"]*)"/) === 'https://talklive.app/play/would-you-rather');
+    r = await fetch(`${BASE}/play/unpopular-opinions?q=4`, { headers: UA });
+    page = await r.text();
+    ok('an opinion preview asks agree or disagree before 20 answers', /^Unpopular opinion: Cereal is a kind of soup\. Agree or disagree\?/.test(meta(page, /<meta property="og:description" content="([^"]*)"/)), meta(page, /<meta property="og:description" content="([^"]*)"/));
+    r = await fetch(`${BASE}/play/would-you-rather?q=999999`, { headers: UA });
+    page = await r.text();
+    ok('an unknown question gets the plain page', r.status === 200 && /<meta property="og:url" content="https:\/\/talklive\.app\/play\/would-you-rather"/.test(page));
+    r = await fetch(`${BASE}/play/__proto__?q=1`, { headers: UA });
+    ok('"__proto__" is not a game page', r.status === 404, r.status);
 
     // --- The widget ----------------------------------------------------------
     r = await fetch(`${BASE}/embed/would-you-rather?theme=dark&cat=food`, { headers: { ...UA, Referer: 'https://blog.example.org/post' } });
@@ -198,7 +225,7 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
       ok('bad tag kept out of the counters', !Object.keys(f).some((k) => /not-a-real-tag/.test(k)));
       ok('in-call pick counted as a world vote', f.play_vote_call === 1, f.play_vote_call);
       ok('card use counted once per call', f.play_call_used === 1, f.play_call_used);
-      ok('page votes counted', f.play_vote === 20, f.play_vote);
+      ok('page votes counted', f.play_vote === 21, f.play_vote);
       ok('votes stored as aggregates only', doc.play && doc.play.v && doc.play.v['wyr:2'] && JSON.stringify(doc.play).indexOf('voter') === -1);
       ok('embedding host noted', doc.play && doc.play.hosts && doc.play.hosts['blog.example.org'] >= 1, doc.play && doc.play.hosts);
     }
