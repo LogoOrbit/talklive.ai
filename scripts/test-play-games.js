@@ -60,7 +60,7 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     let j = await r.json();
     ok('API index answers', r.status === 200 && j.decks && j.decks.length === 5, j);
     ok('API is open to every origin', r.headers.get('access-control-allow-origin') === '*');
-    ok('API names its licence and credit', /CC BY 4\.0/.test(j.license) && j.attribution.url === 'https://talklive.app/play');
+    ok('API names its licence and credit', /CC BY 4\.0/.test(j.license) && j.attribution.url === 'https://talklive.app/play/?utm_source=api');
 
     r = await fetch(`${BASE}/api/v1/questions/would-you-rather/random?count=3&category=funny`, { headers: UA });
     j = await r.json();
@@ -142,6 +142,14 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     a.emit('play-card', { deck: 'wyr', id: 7, text: '<script>' });
     card = await got;
     ok('only deck and id are relayed', card && Object.keys(card).sort().join() === 'deck,id', card);
+    got = maybe(b, 'play-card', 800);
+    a.emit('play-card', { deck: 'wyr', id: 7, v: 4 });
+    card = await got;
+    ok('the card count rides along when it is a number', card && card.v === 4, card);
+    got = maybe(b, 'play-card', 800);
+    a.emit('play-card', { deck: 'wyr', id: 7, v: '4; drop' });
+    card = await got;
+    ok('a bad card count is dropped', card && !('v' in card), card);
     got = maybe(b, 'play-card', 800);
     a.emit('play-card', { deck: 'wyr', id: 999999 });
     ok('a fake question is not relayed', (await got) === null);

@@ -92,6 +92,7 @@ const { retiredTarget } = require('./data/retired');
 const isRetired = (p) => { const t = retiredTarget(p); return !!t && t.replace(/\/$/, '') !== p.replace(/\/$/, ''); };
 const TOPIC_GUIDES = require('./topics');
 const COUNTRY_GUIDES = require('./countries');
+const PLAY_GAMES = require('./play');
 
 // --- Journal ----------------------------------------------------------------
 // /blog/ is the TalkLive Journal: ten hand-designed long-form articles plus the
@@ -317,6 +318,9 @@ count += JOURNAL.build();
 // Topic and country guides, each designed on its own.
 count += TOPIC_GUIDES.build();
 count += COUNTRY_GUIDES.build();
+
+// Conversation games: /play/, the five games and /play/api (scripts/play).
+count += PLAY_GAMES.build();
 
 // Sitemap with hreflang alternates for the home + all landing pages.
 const latestBlogUpdate = BLOG.reduce((latest, post) => {
@@ -587,12 +591,13 @@ function sitemapCluster(loc) {
   if (p.startsWith('/languages')) return 'languages';
   if (p.startsWith('/regions')) return 'regions';
   if (p.startsWith('/blog')) return 'blog';
+  if (p.startsWith('/play/')) return 'games';
   if (MAIN_PATHS.has(p) || LOCALE_HOMES.has(p)) return 'main';
   return 'pages';
 }
 
 // Declaration order in the index, most important cluster first.
-const SITEMAP_CLUSTERS = ['main', 'pages', 'countries', 'regions', 'languages', 'blog'];
+const SITEMAP_CLUSTERS = ['main', 'pages', 'games', 'countries', 'regions', 'languages', 'blog'];
 
 /*
  * Every indexable URL as a {loc, lastmod, xml} record, from both sources: the
@@ -753,6 +758,10 @@ ${SOCIAL.LISTINGS.map(p => `- ${p.name}: ${p.url}`).join('\n')}
 
 ## Guides
 ${TOPIC_GUIDES.TOPICS.map(t => `- [${t.name}](${SITE}/${t.slug}): ${t.description}`).join('\n')}
+
+## Conversation games
+Free question games with live world results; every question is also in a free JSON API (CC BY 4.0, credit link to ${SITE}/play/).
+${PLAY_GAMES.PAGES.map(g => `- [${g.name}](${SITE}${g.path}): ${g.description}`).join('\n')}
 
 ## Country guides
 ${COUNTRY_GUIDES.COUNTRIES.map(c => `- [${c.name}](${SITE}/countries/${c.slug}): ${c.description}`).join('\n')}

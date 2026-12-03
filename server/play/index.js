@@ -139,7 +139,10 @@ function validCard(data) {
   const deck = deckFor(data && data.deck);
   const id = Number(data && data.id);
   if (!deck || !Number.isInteger(id) || !deck.byId.has(id)) return null;
-  return { deck: deck.code, id };
+  // v: the sender's card count, which settles two cards drawn at once
+  // (public/play-call.js). Anything else is dropped.
+  const v = Number(data.v);
+  return Number.isInteger(v) && v > 0 && v < 1e6 ? { deck: deck.code, id, v } : { deck: deck.code, id };
 }
 
 function validPick(data) {
@@ -213,7 +216,7 @@ function embedHtml(deck, q, opts) {
 <div class="o" id="o"${opt ? '' : ' hidden'}>${opt ? opt.map((o, i) => `<button type="button" data-i="${i}"><span class="bar"></span><span class="lab">${esc(o)}</span><span class="pc"></span></button>`).join('') : ''}</div>
 <p class="n" id="n" aria-live="polite"></p>
 <div class="r"><button type="button" class="next" id="next">Next question</button>
-<span class="by">Questions by <a href="${SITE}/play/${deck.slug}?utm_source=embed" target="_blank" rel="noopener">TalkLive</a> · <a href="${SITE}/?talk=1&amp;utm_source=embed" target="_blank" rel="noopener">talk to a stranger</a></span></div>
+<span class="by">Questions by <a href="${SITE}/play/${deck.slug}?utm_source=embed" target="_blank" rel="noopener">TalkLive</a> · <a href="${SITE}/?talk=1&amp;deck=${deck.code}&amp;utm_source=embed" target="_blank" rel="noopener">talk to a stranger</a></span></div>
 </div>
 <script>
 (function(){
@@ -264,8 +267,8 @@ function mount(app, deps) {
     res.json({
       name: 'TalkLive questions API',
       docs: `${SITE}/play/api`,
-      license: 'CC BY 4.0: free to use, including commercially, with a visible credit link to TalkLive (https://talklive.app/play).',
-      attribution: { text: 'Questions by TalkLive', url: `${SITE}/play` },
+      license: 'CC BY 4.0: free to use, including commercially, with a visible credit link to TalkLive (https://talklive.app/play/).',
+      attribution: { text: 'Questions by TalkLive', url: `${SITE}/play/?utm_source=api` },
       decks: ORDER.map((slug) => {
         const d = DECKS[slug];
         return { id: slug, name: d.name, kind: d.kind, count: d.list.length, categories: d.categories, url: `${SITE}/play/${slug}` };
@@ -283,7 +286,7 @@ function mount(app, deps) {
     countApi(req);
     res.set('Cache-Control', 'no-store');
     res.json({
-      attribution: { text: 'Questions by TalkLive', url: `${SITE}/play/${deck.slug}` },
+      attribution: { text: 'Questions by TalkLive', url: `${SITE}/play/${deck.slug}?utm_source=api` },
       items: pick(deck, { category, count, exclude }).map((q) => publicItem(deck, q, store)),
     });
   });
@@ -294,7 +297,7 @@ function mount(app, deps) {
     if (!q) return res.status(404).json({ error: 'No such question.' });
     countApi(req);
     res.set('Cache-Control', 'public, max-age=60');
-    res.json({ attribution: { text: 'Questions by TalkLive', url: `${SITE}/play/${deck.slug}` }, item: publicItem(deck, q, store) });
+    res.json({ attribution: { text: 'Questions by TalkLive', url: `${SITE}/play/${deck.slug}?utm_source=api` }, item: publicItem(deck, q, store) });
   });
 
   app.get('/api/v1/questions/:deck', httpRateLimit('qapi', 120, 60000), api, (req, res) => {
@@ -304,7 +307,7 @@ function mount(app, deps) {
     countApi(req);
     res.set('Cache-Control', 'public, max-age=300');
     res.json({
-      attribution: { text: 'Questions by TalkLive', url: `${SITE}/play/${deck.slug}` },
+      attribution: { text: 'Questions by TalkLive', url: `${SITE}/play/${deck.slug}?utm_source=api` },
       deck: { id: deck.slug, name: deck.name, kind: deck.kind, categories: deck.categories },
       items: deck.list.filter((q) => !category || q.c === category).map((q) => publicItem(deck, q)),
     });

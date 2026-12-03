@@ -65,8 +65,8 @@
     "v": 3
   },
   "/blog/introvert-guide-to-talking-to-strangers": {
-    "hash": "065d2531b2d3be37",
-    "date": "2026-10-19",
+    "hash": "a67f52c8a5cdcfd6",
+    "date": "2026-12-03",
     "v": 3
   },
   "/blog/loneliness-what-actually-helps": {
@@ -105,8 +105,8 @@
     "v": 3
   },
   "/blog/what-to-talk-about-with-a-stranger": {
-    "hash": "ff48647a08ac4fb8",
-    "date": "2026-10-19",
+    "hash": "56f75be1726ef6fa",
+    "date": "2026-12-03",
     "v": 3
   },
   "/blog/why-a-call-beats-texting": {
@@ -441,6 +441,41 @@
   },
   "/ometv-alternative": {
     "hash": "9ae530873b04ab86",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/play/": {
+    "hash": "85413237e9019ebd",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/play/api": {
+    "hash": "434dabdf168cb29e",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/play/conversation-starters": {
+    "hash": "7acce72c4f5b6fe1",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/play/deep-questions": {
+    "hash": "ad83f18da18e8bbc",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/play/never-have-i-ever": {
+    "hash": "3ca00090f788b80c",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/play/this-or-that": {
+    "hash": "38accf6e0b7bec17",
+    "date": "2026-12-03",
+    "v": 3
+  },
+  "/play/would-you-rather": {
+    "hash": "ed8067b42ef19622",
     "date": "2026-12-03",
     "v": 3
   },

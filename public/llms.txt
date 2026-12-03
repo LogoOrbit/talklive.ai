@@ -57,6 +57,16 @@ Key facts: voice-only or text-only modes; optional country and interest preferen
 - [All Guides](https://talklive.app/resources): Every TalkLive guide in one place: talking to strangers, voice and text chat, safety and privacy, making friends, languages and country guides - and the editorial standards they are written to.
 - [Android app](https://talklive.app/android): TalkLive for Android: free random voice calls and text chats that keep going with the screen off. Every permission explained, how to install it safely, and web vs app.
 
+## Conversation games
+Free question games with live world results; every question is also in a free JSON API (CC BY 4.0, credit link to https://talklive.app/play/).
+- [Conversation Games](https://talklive.app/play/): Free conversation games with live world results.
+- [Would You Rather](https://talklive.app/play/would-you-rather): 225 Would You Rather questions, from funny to impossible. Pick one, see live what the world chose, then ask a real stranger. Free, no sign-up.
+- [This or That](https://talklive.app/play/this-or-that): 150 This or That questions on food, travel, films, music and personality. Pick one, see the world's split live, then try them on a real person.
+- [Conversation Starters](https://talklive.app/play/conversation-starters): 215 conversation starters for strangers, dates, friends and new people: easy openers, funny questions, what-ifs and deeper ones. Draw one at random.
+- [Deep Questions](https://talklive.app/play/deep-questions): 120 deep questions to ask friends, a partner or a stranger: about values, people, the past, the future and the big questions. Free, draw one at random.
+- [Never Have I Ever](https://talklive.app/play/never-have-i-ever): 120 Never Have I Ever prompts on travel, food, work, the internet and awkward moments. Answer and see how many people have done it, live.
+- [Questions API & widget](https://talklive.app/play/api): Free JSON API and embeddable widget for the questions.
+
 ## Country guides
 - [India](https://talklive.app/countries/india): Free voice and text chat with people in India - Hindi, English or Hinglish, no sign-up, no camera. Why India talks to strangers like it talks on a long train, and when India is online (IST).
 - [Pakistan](https://talklive.app/countries/pakistan): Free voice and text chat with people in Pakistan - Urdu, Punjabi or English, no sign-up, no camera, with an Urdu interface. Why Pakistan talks late, and when it is online (PKT).

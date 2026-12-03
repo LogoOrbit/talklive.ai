@@ -105,11 +105,20 @@ const typingIndicator = document.getElementById('typingIndicator');
 
 // Every partner search declares which pool it joins. The main app is voice
 // only now - text chat lives on its own dedicated page at /chat.
+// A call started from a /play game page (?deck=wyr&q=12, see the deep-link
+// block at the bottom): searches carry the deck, and the first one the
+// question that was on the page's card, so the call opens on it.
+let playIntent = null;
 function findPartnerPayload() {
   // The animal rides along with the search itself, so switching it between two
   // calls takes effect on the very next match without waiting for a
   // re-register round trip.
-  return { mode: 'talk', animal: myAnimal };
+  const out = { mode: 'talk', animal: myAnimal };
+  if (playIntent) {
+    out.deck = playIntent.deck;
+    if (playIntent.q) { out.q = playIntent.q; playIntent.q = 0; }
+  }
+  return out;
 }
 
 // Every search goes through here so one watchdog can tell an acknowledged
@@ -1003,6 +1012,24 @@ let pendingInviteToken = null;
 try {
   pendingInviteToken = new URLSearchParams(location.search).get('invite');
 } catch (e) { /* very old browser without URLSearchParams - ignore */ }
+
+// First touch for the acquisition experiments (server/experiments.js): a
+// browser with no TalkLive identity yet keeps the experiment it arrived
+// through, and sends it with every registration so its searches and
+// conversations are credited to it. Set here for arrivals from a shared
+// question, the embeddable widget or the questions API's credit link; the
+// /play pages set it themselves (public/play.js). Never overwritten.
+const ACQ_ARRIVALS = { share: 'share-q', embed: 'embed', api: 'api' };
+const acqTag = (() => {
+  try {
+    const have = localStorage.getItem('tl_acq');
+    if (have) return have;
+    if (localStorage.getItem('talklive_client_id')) return '';
+    const tag = ACQ_ARRIVALS[String(new URLSearchParams(location.search).get('utm_source') || '').toLowerCase()] || '';
+    if (tag) localStorage.setItem('tl_acq', tag);
+    return tag;
+  } catch (_) { return ''; }
+})();
 
 function getClientId() {
   let id = localStorage.getItem('talklive_client_id');
@@ -7834,16 +7861,53 @@ function hideCallIcebreaker() {
   if (callIcebreakerEl) callIcebreakerEl.classList.add('hidden');
 }
 
+// --- The shared question card (public/play-call.js) ---------------------------
+// A call whose 'matched' event carries `game` (one started from a /play page,
+// or arm "a" of the call-game experiment) gets the card instead of the
+// one-line opener above: both people see the same question, answer it, and
+// see each other's answer. Loaded only for those calls.
+let currentCallGame = null;
+let playCallLoading = false;
+function loadPlayCall(done) {
+  if (window.TalkLivePlayCall) { done(); return; }
+  if (playCallLoading) return;
+  playCallLoading = true;
+  const s = document.createElement('script');
+  s.src = '/play-call.js?v=a2e3edeff1';
+  s.async = true;
+  s.onload = () => { playCallLoading = false; done(); };
+  s.onerror = () => { playCallLoading = false; };
+  document.head.appendChild(s);
+}
+function startCallGame() {
+  const game = currentCallGame;
+  loadPlayCall(() => {
+    if (callState !== 'connected' || currentCallGame !== game || !callIcebreakerEl) return;
+    window.TalkLivePlayCall.start({
+      deck: game.deck, q: game.q, pairId: currentPairId, initiator: amCallInitiator, mount: callIcebreakerEl,
+      send: (event, data) => socket.emit(event, data),
+      partnerName: () => (currentPartner && currentPartner.username) || '',
+    });
+  });
+}
+function stopCallGame() {
+  if (window.TalkLivePlayCall) window.TalkLivePlayCall.stop();
+}
+socket.on('play-card', (msg) => { if (window.TalkLivePlayCall) window.TalkLivePlayCall.card(msg); });
+socket.on('play-pick', (msg) => { if (window.TalkLivePlayCall) window.TalkLivePlayCall.pick(msg); });
+
 function syncCallIcebreaker(state) {
   if (!callIcebreakerEl) return;
   if (state === 'reconnecting') return; // same call - leave it as it is
   if (state !== 'connected') {
     hideCallIcebreaker();
+    stopCallGame();
     if (state === 'searching' || state === 'idle' || state === 'disconnected') callIcebreakerUsed = false;
     return;
   }
   if (callIcebreakerUsed) return;
   callIcebreakerUsed = true;
+  if (currentCallGame) { startCallGame(); return; }
   loadIcebreakers(() => {
     if (callState !== 'connected') return;
     showNextCallIcebreaker();
@@ -9253,6 +9317,7 @@ function registerProfile() {
     acceptCalls: acceptCallsEnabled,
     // Signed in: the account's permanent friend ID arrives with the resume.
     signedIn: !!sessionToken,
+    acq: acqTag || undefined,
   });
 }
 
@@ -10607,6 +10672,20 @@ if (fvFirstTime) {
 // retention number growth compounds on. First visits are fv_*_session; a
 // browser that predates this counter is a return_visit with no gap bucket on
 // its first day. Only pages that load app.js count (not /chat opened directly).
+// A browser that first came through an acquisition experiment, back on a
+// later day: once a day, under the same key public/play.js uses.
+(function trackExperimentReturn() {
+  try {
+    const acq = localStorage.getItem('tl_acq');
+    if (!acq) return;
+    const today = String(Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
+    const last = localStorage.getItem('tl_xp_day');
+    if (last === today) return;
+    localStorage.setItem('tl_xp_day', today);
+    if (last) trackGrowthEvent('xp_' + acq + '_return');
+  } catch (_) { /* storage blocked: not counted */ }
+}());
+
 (function trackReturnVisit() {
   try {
     const key = 'tl_last_visit_day';
@@ -11226,7 +11305,7 @@ function sendAdsConversion() {
 // A match the server made while the Cancel was on its way: the server takes it
 // back (undoCancelledPairing), so it is not shown either.
 let searchCancelledAt = 0;
-socket.on('matched', async ({ initiator, partner, rematched, callback, samePersonality, sameFilms, filtered, voice, pairId }) => {
+socket.on('matched', async ({ initiator, partner, rematched, callback, samePersonality, sameFilms, filtered, voice, pairId, game }) => {
   if (!callback && !isSearching && Date.now() - searchCancelledAt < 3000) return;
   markSearchAcked();
   // Premium bundles: the partner's connection effect, and your own (public/bundles.js).
@@ -11257,6 +11336,7 @@ socket.on('matched', async ({ initiator, partner, rematched, callback, samePerso
   // Ending the old call (just above) clears this, so it is set again here.
   voiceWantedThisCall = !!voice;
   currentPairId = typeof pairId === 'string' ? pairId : null;
+  currentCallGame = game && typeof game.deck === 'string' ? game : null;
   if (typeof friendsDropdown !== 'undefined') closeSidePanel(friendsDropdown, friendsOverlay);
   if (callback && historyPanel.classList.contains('open')) closeHistoryPanel();
   enterCallUI();
@@ -12324,6 +12404,15 @@ try {
       if (socket.connected) registerProfile();
     }
   }
+  // ?deck=wyr&q=12 from a /play game page: the call opens on that game.
+  const deepDeck = String(params.get('deck') || '').toLowerCase();
+  if (/^(wyr|tot|cs|deep|nhie)$/.test(deepDeck)) playIntent = { deck: deepDeck, q: Number(params.get('q')) || 0 };
+  // Arrivals through the games' distribution, counted against their
+  // experiment: a widget's or the API credit's link, or a shared question.
+  const arrival = String(params.get('utm_source') || '').toLowerCase();
+  if (arrival === 'embed') trackGrowthEvent('xp_embed_cta');
+  else if (arrival === 'api') trackGrowthEvent('xp_api_land');
+  else if (arrival === 'share') trackGrowthEvent('xp_share-q_land');
   // ?talk=1: the visitor already pressed "Tap to Talk" on a landing page, so
   // start the call flow instead of showing them a second button to press. The
   // same gates run (age consent, avatar, mic explainer); only the repeat tap

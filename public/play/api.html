@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Free Questions API &amp; Embed Widget - Would You Rather &amp; More</title>
+<meta name="description" content="830 conversation questions as a free JSON API and a one-line embeddable widget: Would You Rather, This or That, Never Have I Ever and more." />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta name="theme-color" content="#fff8ee" />
+<meta name="author" content="TalkLive" />
+<link rel="canonical" href="https://talklive.app/play/api" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="TalkLive" />
+<meta property="og:title" content="Free Questions API &amp; Embed Widget - TalkLive" />
+<meta property="og:description" content="830 conversation questions as a free JSON API and a one-line embeddable widget: Would You Rather, This or That, Never Have I Ever and more." />
+<meta property="og:url" content="https://talklive.app/play/api" />
+<meta property="og:image" content="https://talklive.app/og/play.png?v=dba80d88ca" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Questions API - TalkLive games" />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@talkliveapp" />
+<meta name="twitter:title" content="Free Questions API &amp; Embed Widget - TalkLive" />
+<meta name="twitter:description" content="830 conversation questions as a free JSON API and a one-line embeddable widget: Would You Rather, This or That, Never Have I Ever and more." />
+<meta name="twitter:image" content="https://talklive.app/og/play.png?v=dba80d88ca" />
+<meta name="twitter:image:alt" content="Questions API - TalkLive games" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/favicon-192.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="preload" href="/fonts/mag/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/mag/bricolage-grotesque-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/journal.css?v=a8819dfb30" />
+<link rel="stylesheet" href="/play.css?v=5318004639" />
+
+<script defer src="/pwa.js?v=1b67671ca3"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://talklive.app/#organization","name":"TalkLive","url":"https://talklive.app/","sameAs":["https://www.instagram.com/talklive.app/","https://www.facebook.com/people/TalkLive/61591751700039/","https://x.com/talkliveapp","https://www.tiktok.com/@talkliveapp","https://www.youtube.com/@talkliveapp","https://www.pinterest.com/talklive.app/","https://www.crunchbase.com/organization/talklive"],"logo":{"@type":"ImageObject","url":"https://talklive.app/favicon-192.png","width":192,"height":192}},{"@type":"WebSite","@id":"https://talklive.app/#website","url":"https://talklive.app/","name":"TalkLive","publisher":{"@id":"https://talklive.app/#organization"}},{"@type":"WebPage","@id":"https://talklive.app/play/api#webpage","url":"https://talklive.app/play/api","name":"Free Questions API & Embed Widget - Would You Rather & More","description":"830 conversation questions as a free JSON API and a one-line embeddable widget: Would You Rather, This or That, Never Have I Ever and more.","inLanguage":"en","datePublished":"2026-12-03","dateModified":"2026-12-03","wordCount":603,"about":{"@type":"Thing","name":"Free questions API"},"isPartOf":{"@id":"https://talklive.app/#website"},"publisher":{"@id":"https://talklive.app/#organization"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://talklive.app/og/play.png?v=dba80d88ca","width":1200,"height":630}},{"@type":"BreadcrumbList","@id":"https://talklive.app/play/api#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://talklive.app/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://talklive.app/play/"},{"@type":"ListItem","position":3,"name":"Questions API","item":"https://talklive.app/play/api"}]},{"@type":"FAQPage","@id":"https://talklive.app/play/api#faq","mainEntity":[{"@type":"Question","name":"Is the questions API really free?","acceptedAnswer":{"@type":"Answer","text":"Yes, including for commercial use. The only condition is the CC BY 4.0 licence: show a visible credit, \"Questions by TalkLive\", linking to https://talklive.app/play/ wherever the questions appear."}},{"@type":"Question","name":"Do I need an API key?","acceptedAnswer":{"@type":"Answer","text":"No. Requests are anonymous and limited to 120 a minute per IP address, which is plenty for a bot or an app that caches. If you need more, cache the full deck: GET /api/v1/questions/{deck} returns every question at once."}},{"@type":"Question","name":"Will question ids change?","acceptedAnswer":{"@type":"Answer","text":"No. Ids are permanent: new questions are only ever added at the end, and a retired question keeps its id and simply stops being served. You can store ids safely."}},{"@type":"Question","name":"Does the widget track my visitors?","acceptedAnswer":{"@type":"Answer","text":"No. The widget sets no cookies and loads no third-party scripts. It records that it was shown and which site embedded it, and counts answers as totals, with nothing that identifies a person."}}]}]}</script>
+<link rel="stylesheet" href="/site-chrome.css?v=bdf16dcf4a" />
+</head>
+<body class="pg pg-api">
+<a class="skip" href="#widget">Skip to the game</a>
+<header class="c-bar">
+  <a class="c-brand" href="/">TalkLive</a>
+  <nav class="tl-hnav" aria-label="Site"><a href="/">Home</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/pricing">Pricing</a><a class="c-bar-talk" href="/?talk=1&amp;utm_source=play" rel="nofollow">Talk now</a></nav>
+</header>
+<main id="story">
+<div class="pg-wrap">
+<header class="pg-head">
+<p class="pg-kick"><i aria-hidden="true"></i>Free &middot; No key &middot; CC BY 4.0</p>
+<h1>Questions <span>API</span> &amp; Widget</h1>
+<p class="pg-dek">830 conversation questions as free JSON, and a one-line widget with live world results. For Discord bots, streams, classrooms, apps and sites.</p>
+</header>
+<section class="pg-sec" id="widget" aria-labelledby="w-h"><h2 id="w-h">The widget: one line of HTML</h2>
+<p>Paste this where you want the game. It shows a question, lets your visitors answer, shows them what the world picked, and draws the next one. No cookies, no tracking scripts, about 6 kB.</p>
+<pre class="pg-code">&lt;iframe src="https://talklive.app/embed/would-you-rather" width="100%" height="330"
+  style="border:0;max-width:520px" title="Would You Rather" loading="lazy"&gt;&lt;/iframe&gt;</pre>
+<p>Use any game in place of <code>would-you-rather</code>: <code>this-or-that</code>, <code>never-have-i-ever</code>, <code>conversation-starters</code>, <code>deep-questions</code>. Add <code>?theme=dark</code> for a dark card and <code>?cat=funny</code> to stay in one category.</p>
+<iframe class="pg-embed-demo" src="/embed/would-you-rather" title="Would You Rather widget preview" loading="lazy"></iframe>
+</section>
+<section class="pg-sec" id="api" aria-labelledby="a-h"><h2 id="a-h">The API</h2>
+<p>JSON over HTTPS, no key, CORS open to every origin, 120 requests a minute per IP.</p>
+<table><thead><tr><th>Request</th><th>Returns</th></tr></thead><tbody>
+<tr><td><code>GET /api/v1/questions</code></td><td>The decks, their sizes and categories</td></tr>
+<tr><td><code>GET /api/v1/questions/{deck}/random</code></td><td>Random questions. <code>count</code> (1 to 10), <code>category</code>, <code>exclude</code> (ids, comma-separated)</td></tr>
+<tr><td><code>GET /api/v1/questions/{deck}/{id}</code></td><td>One question, with its live vote split for two-option decks</td></tr>
+<tr><td><code>GET /api/v1/questions/{deck}</code></td><td>The whole deck, optionally one <code>category</code>; cache it</td></tr>
+</tbody></table>
+<pre class="pg-code">curl https://talklive.app/api/v1/questions/would-you-rather/random?count=1
+
+{
+  "attribution": { "text": "Questions by TalkLive", "url": "https://talklive.app/play/would-you-rather?utm_source=api" },
+  "items": [{
+    "id": 42, "deck": "would-you-rather", "category": "hard", "categoryName": "Hard choices",
+    "text": "Would you rather ... or ...?",
+    "url": "https://talklive.app/play/would-you-rather#q42",
+    "options": ["...", "..."],
+    "votes": { "total": 1234, "percent": [58, 42] }
+  }]
+}</pre>
+<table><thead><tr><th>Deck</th><th>Game</th><th>Questions</th><th>Categories</th></tr></thead><tbody><tr><td><code>would-you-rather</code></td><td>Would You Rather</td><td>225</td><td><code>funny</code> <code>hard</code> <code>deep</code> <code>adventure</code> <code>food</code> <code>powers</code> <code>life</code> <code>online</code> <code>social</code></td></tr><tr><td><code>this-or-that</code></td><td>This or That</td><td>150</td><td><code>food</code> <code>life</code> <code>fun</code> <code>you</code> <code>travel</code> <code>random</code></td></tr><tr><td><code>conversation-starters</code></td><td>Conversation Starters</td><td>215</td><td><code>easy</code> <code>know</code> <code>funny</code> <code>whatif</code> <code>culture</code> <code>media</code> <code>food</code> <code>memories</code> <code>meaning</code></td></tr><tr><td><code>deep-questions</code></td><td>Deep Questions</td><td>120</td><td><code>self</code> <code>people</code> <code>life</code> <code>past</code> <code>future</code> <code>big</code></td></tr><tr><td><code>never-have-i-ever</code></td><td>Never Have I Ever</td><td>120</td><td><code>travel</code> <code>awkward</code> <code>food</code> <code>online</code> <code>daring</code> <code>work</code></td></tr></tbody></table>
+</section>
+<section class="pg-sec" aria-labelledby="l-h"><h2 id="l-h">Licence and credit</h2>
+<p>The questions are © TalkLive and licensed under Creative Commons Attribution 4.0 (CC BY 4.0): use them anywhere, including commercially, translate and adapt them, as long as you show a visible credit, <b>Questions by TalkLive</b>, linking to <a href="/play/">talklive.app/play</a>. The widget carries its credit itself.</p>
+<p>Questions are written for adults and kept clean: nothing sexual, nothing about drinking, nothing that targets a group. Ids never change.</p>
+</section>
+<section class="c-faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions people ask</h2><details><summary>Is the questions API really free?</summary><p>Yes, including for commercial use. The only condition is the CC BY 4.0 licence: show a visible credit, &quot;Questions by TalkLive&quot;, linking to https://talklive.app/play/ wherever the questions appear.</p></details><details><summary>Do I need an API key?</summary><p>No. Requests are anonymous and limited to 120 a minute per IP address, which is plenty for a bot or an app that caches. If you need more, cache the full deck: GET /api/v1/questions/{deck} returns every question at once.</p></details><details><summary>Will question ids change?</summary><p>No. Ids are permanent: new questions are only ever added at the end, and a retired question keeps its id and simply stops being served. You can store ids safely.</p></details><details><summary>Does the widget track my visitors?</summary><p>No. The widget sets no cookies and loads no third-party scripts. It records that it was shown and which site embedded it, and counts answers as totals, with nothing that identifies a person.</p></details></section>
+<section class="pg-sec" aria-labelledby="more-h"><h2 id="more-h">More conversation games</h2><ul class="pg-games"><li><a href="/play/would-you-rather" style="--ga:#ff5a4e;--gb:#3a6cff"><i></i><b>Would You Rather</b><span>Two options, one choice, and the live answer of everyone who played.</span></a></li><li><a href="/play/this-or-that" style="--ga:#ff8a00;--gb:#00a99d"><i></i><b>This or That</b><span>Two words, one pick, a second each. The fastest way to learn someone.</span></a></li><li><a href="/play/conversation-starters" style="--ga:#6b4cff;--gb:#6b4cff"><i></i><b>Conversation Starters</b><span>Questions that are easy to answer and hard to answer in one word.</span></a></li><li><a href="/play/deep-questions" style="--ga:#2b48b5;--gb:#2b48b5"><i></i><b>Deep Questions</b><span>For when small talk is done and you want the real conversation.</span></a></li><li><a href="/play/never-have-i-ever" style="--ga:#d61f7c;--gb:#2f2a44"><i></i><b>Never Have I Ever</b><span>Confess, then find out how many people have done the same thing.</span></a></li><li><a href="/play/api" style="--ga:#1d1630;--gb:#9a90b8"><i></i><b>Questions API &amp; widget</b><span>Put these games on your site, stream or app, free.</span></a></li></ul></section>
+</div>
+</main>
+<footer class="j-foot">
+<div class="tl-foot">
+<nav class="tl-foot-main" aria-label="Footer"><a href="/">Home</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/pricing">Pricing</a></nav>
+<nav class="tl-social" data-social aria-label="TalkLive on social media"><a href="https://www.instagram.com/talklive.app/" rel="me noopener" target="_blank" aria-label="TalkLive on Instagram (@talklive.app)" title="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a><a href="https://www.facebook.com/people/TalkLive/61591751700039/" rel="me noopener" target="_blank" aria-label="TalkLive on Facebook (TalkLive)" title="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg></a><a href="https://x.com/talkliveapp" rel="me noopener" target="_blank" aria-label="TalkLive on X (@talkliveapp)" title="X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.5 3.5h5.2l11.8 17h-5.2z"/><path d="M19.8 3.5 4.2 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a><a href="https://www.tiktok.com/@talkliveapp" rel="me noopener" target="_blank" aria-label="TalkLive on TikTok (@talkliveapp)" title="TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M14 3.5v11.2a3.7 3.7 0 1 1-3.7-3.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M14 3.5c.4 2.7 2.3 4.6 5 4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a><a href="https://www.youtube.com/@talkliveapp" rel="me noopener" target="_blank" aria-label="TalkLive on YouTube (@talkliveapp)" title="YouTube"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M6.5 5h11A4.5 4.5 0 0 1 22 9.5v5a4.5 4.5 0 0 1-4.5 4.5h-11A4.5 4.5 0 0 1 2 14.5v-5A4.5 4.5 0 0 1 6.5 5zm3.5 3.6v6.8l5.6-3.4z"/></svg></a><a href="https://www.pinterest.com/talklive.app/" rel="me noopener" target="_blank" aria-label="TalkLive on Pinterest (@talklive.app)" title="Pinterest"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.6 8.2c2.6-.6 4.6.8 4.3 3.1-.3 2.3-2.5 3.4-4.3 2.4M11.9 9.6 9.8 20.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a><a href="mailto:info@talklive.app" aria-label="Email info@talklive.app" title="info@talklive.app"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a></nav>
+<div class="tl-foot-sub" data-subscribe-slot></div>
+<nav class="tl-foot-more" aria-label="More"><a href="/community">Community</a><a href="/community-guidelines">Community Guidelines</a><a href="/safety">Safety Center</a><a href="/refund">Refund Policy</a><a href="/blog/">Blog</a><a href="/play/">Conversation Games</a><a href="/news">News</a></nav>
+<p class="tl-foot-copy">&copy; 2026 TalkLive &middot; 18+ only &middot; <a href="mailto:info@talklive.app">info@talklive.app</a></p>
+</div>
+</footer>
+<script type="application/json" id="pgData">{"api":true,"xp":"api"}</script>
+<script defer src="/play.js?v=57abfe7706"></script>
+<!-- Google tag (gtag.js) - see scripts/migrate-analytics.js -->
+<script>(function(){var d=0;function g(){if(d)return;d=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-713E3C1RH1';document.head.appendChild(s);}function i(){setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,200);})(g,{timeout:2000});},3500);}['pointerdown','keydown','scroll'].forEach(function(e){addEventListener(e,g,{once:true,passive:true});});if(document.readyState==='complete')i();else addEventListener('load',i);})();</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied',
+    region: ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'],
+    wait_for_update: 500
+  });
+  gtag('set', 'ads_data_redaction', true);
+  gtag('js', new Date());
+  gtag('config', 'G-713E3C1RH1');
+  gtag('config', 'AW-18500257801');
+</script>
+</body>
+</html>

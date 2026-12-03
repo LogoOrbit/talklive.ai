@@ -6649,7 +6649,10 @@ function callGameFor(a, b, mode, bots) {
   if (mode !== 'talk' || bots) return null;
   const from = a.playDeck ? a : (b.playDeck ? b : null);
   if (from) return { deck: from.playDeck, q: from.playQ || null, arm: '' };
-  if (!CALL_GAME_SHARE) return null;
+  // The questions are written in English: the trial runs only between two
+  // people whose interface is English, so nobody is shown a card they cannot
+  // read and the experiment measures the card, not a language barrier.
+  if (!CALL_GAME_SHARE || (a.lang && a.lang !== 'en') || (b.lang && b.lang !== 'en')) return null;
   return { deck: 'wyr', q: null, arm: Math.random() < CALL_GAME_SHARE ? 'a' : 'b' };
 }
 
