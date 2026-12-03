@@ -231,8 +231,15 @@
     var btns = optsEl.querySelectorAll('.pg-opt');
     var p = [r.pa, r.pb];
     for (var k = 0; k < btns.length; k++) {
-      btns[k].disabled = true;
+      // Both stay clickable: tapping the other option changes the answer.
+      btns[k].disabled = false;
+      btns[k].setAttribute('aria-pressed', k === mine ? 'true' : 'false');
       btns[k].classList.toggle('pg-mine', k === mine);
+      if (!r.shown) {
+        btns[k].querySelector('.pg-bar').style.width = '0';
+        btns[k].querySelector('.pg-pc').textContent = '';
+        btns[k].classList.remove('pg-lose');
+      }
       if (r.shown) {
         btns[k].querySelector('.pg-bar').style.width = p[k] + '%';
         btns[k].querySelector('.pg-pc').textContent = p[k] + '%';
@@ -271,11 +278,12 @@
       if (!b || b.disabled || !cur) return;
       var idx = Number(b.getAttribute('data-i'));
       var q = cur;
+      var before = voted[q.id];
+      if (before && before.i === idx) return;
       var btns = optsEl.querySelectorAll('.pg-opt');
-      for (var k = 0; k < btns.length; k++) btns[k].disabled = true;
-      b.classList.add('pg-mine');
+      for (var k = 0; k < btns.length; k++) { btns[k].disabled = true; btns[k].classList.toggle('pg-mine', btns[k] === b); }
       noteEl.textContent = T.counting;
-      engaged();
+      if (!before) engaged();
       fetch('/api/play/vote', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ deck: D.deck, id: q.id, choice: idx, vid: vid }),
@@ -283,7 +291,10 @@
         voted[q.id] = { r: r, i: idx };
         if (cur === q) paint(r, idx);
       }).catch(function () {
-        if (cur === q) noteEl.textContent = T.offline;
+        if (cur !== q) return;
+        if (before) paint(before.r, before.i);
+        else for (var k = 0; k < btns.length; k++) { btns[k].disabled = false; btns[k].classList.remove('pg-mine'); }
+        noteEl.textContent = T.offline;
       });
     });
   }

@@ -3845,6 +3845,20 @@ function playVote(key, choice, country) {
   return rec;
 }
 
+// Someone changed their answer: their vote moves from one option to the other.
+function playMoveVote(key, from, country) {
+  const v = playData().v;
+  if (RESERVED_KEYS.has(key) || !Object.prototype.hasOwnProperty.call(v, key) || !Array.isArray(v[key])) return null;
+  const rec = v[key];
+  const i = from ? 1 : 0;
+  rec[i] = Math.max(0, (Number(rec[i]) || 0) - 1);
+  rec[1 - i] = (Number(rec[1 - i]) || 0) + 1;
+  const c = country && rec[2] && Array.isArray(rec[2][country]) ? rec[2][country] : null;
+  if (c) { c[i] = Math.max(0, (Number(c[i]) || 0) - 1); c[1 - i] = (Number(c[1 - i]) || 0) + 1; }
+  save();
+  return rec;
+}
+
 function playCounts(key) {
   const v = playData().v;
   return Object.prototype.hasOwnProperty.call(v, key) && Array.isArray(v[key]) ? v[key] : null;
@@ -4452,6 +4466,7 @@ module.exports = {
   recordPeakLive,
   recordFeature,
   playVote,
+  playMoveVote,
   playCounts,
   playTotalVotes,
   playNoteHost,

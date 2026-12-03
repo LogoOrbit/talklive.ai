@@ -126,6 +126,10 @@ const event = (name, headers = {}) => fetch(`${BASE}/events`, {
     ok('same voter twice is not counted again', dupe.n === 19, dupe);
     const twentieth = await (await vote({ deck: 'wyr', id: 2, choice: 0, vid: 'voter000000099' })).json();
     ok('at 20 answers percentages appear', twentieth.n === 20 && twentieth.shown && twentieth.pa + twentieth.pb === 100, twentieth);
+    const changed = await (await vote({ deck: 'wyr', id: 2, choice: 0, vid: 'voter000000000' })).json();
+    ok('changing an answer moves the vote, never counts it twice', changed.n === 20 && changed.pa === twentieth.pa + 5, { before: twentieth, after: changed });
+    const back = await (await vote({ deck: 'wyr', id: 2, choice: 1, vid: 'voter000000000' })).json();
+    ok('changing it back moves it back', back.n === 20 && back.pa === twentieth.pa, back);
     r = await fetch(`${BASE}/api/play/results?deck=wyr&ids=2,3,99999`, { headers: UA });
     j = await r.json();
     ok('batch results', j.results['2'].n === 20 && j.results['3'].n === 0 && !j.results['99999'], j);

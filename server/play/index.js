@@ -92,23 +92,29 @@ function options(deck, q) {
 
 function voteKey(deck, id) { return `${deck.code}:${id}`; }
 
-const seenVotes = new Map(); // `${voter}|${key}` -> expiry
+const seenVotes = new Map(); // `${voter}|${key}` -> { t: expiry, c: choice, cc: country }
 const VOTE_TTL = 48 * 3600 * 1000;
 function sweepVotes(now = Date.now()) {
-  for (const [k, t] of seenVotes) if (t <= now) seenVotes.delete(k);
+  for (const [k, s] of seenVotes) if (s.t <= now) seenVotes.delete(k);
 }
 
-// One vote into the world counts. False when this voter already answered this
-// question in the last two days (the vote is then simply not counted again).
+// One vote into the world counts. A voter who answers the same question again
+// within two days changes their answer: the vote moves, it is never counted
+// twice. False when nothing new was counted.
 function castVote(store, deck, id, choice, country, voter, src) {
   const key = voteKey(deck, id);
   const k = voter ? `${voter}|${key}` : '';
-  if (k && seenVotes.has(k)) return false;
+  const prev = k ? seenVotes.get(k) : null;
+  if (prev) {
+    if (prev.c !== choice) { store.playMoveVote(key, prev.c, prev.cc); prev.c = choice; }
+    return false;
+  }
+  const cc = /^[A-Z]{2}$/.test(country || '') && country !== 'XX' ? country : '';
   if (k) {
     if (seenVotes.size > 300000) seenVotes.clear();
-    seenVotes.set(k, Date.now() + VOTE_TTL);
+    seenVotes.set(k, { t: Date.now() + VOTE_TTL, c: choice, cc });
   }
-  store.playVote(key, choice, /^[A-Z]{2}$/.test(country || '') && country !== 'XX' ? country : '');
+  store.playVote(key, choice, cc);
   store.recordFeature(src === 'call' ? 'play_vote_call' : src === 'embed' ? 'play_vote_embed' : 'play_vote');
   return true;
 }
@@ -276,11 +282,11 @@ function embedHtml(deck, q, opts) {
     if(item.options){o.hidden=false;item.options.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.setAttribute('data-i',i);b.innerHTML='<span class="bar"></span><span class="lab"></span><span class="pc"></span>';b.querySelector('.lab').textContent=t;o.appendChild(b);});}else{o.hidden=true;}
     size();}
   function paint(r,mine){var bs=$('o').querySelectorAll('button');var p=[r.pa,r.pb];
-    for(var i=0;i<bs.length;i++){bs[i].disabled=true;if(i===mine)bs[i].className='mine';if(r.shown){bs[i].querySelector('.bar').style.width=p[i]+'%';bs[i].querySelector('.pc').textContent=p[i]+'%';}}
+    for(var i=0;i<bs.length;i++){bs[i].className=i===mine?'mine':'';if(r.shown){bs[i].querySelector('.bar').style.width=p[i]+'%';bs[i].querySelector('.pc').textContent=p[i]+'%';}}
     $('n').textContent=r.shown?(r.n.toLocaleString()+${JSON.stringify(T.answered)}):(${JSON.stringify(T.first)}.replace('{n}',r.n));size();}
-  $('o').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled||busy)return;busy=true;var i=+b.getAttribute('data-i');
+  $('o').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||busy)return;var i=+b.getAttribute('data-i');if(cur.mine===i)return;var first=cur.mine==null;busy=true;var q=cur;
     fetch('/api/play/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deck:S.deck,id:cur.id,choice:i,vid:vid,src:'embed'})})
-    .then(function(r){return r.json()}).then(function(r){busy=false;paint(r,i);}).catch(function(){busy=false;});ev('xp_embed_engage');});
+    .then(function(r){return r.json()}).then(function(r){busy=false;q.mine=i;if(cur===q)paint(r,i);}).catch(function(){busy=false;});if(first)ev('xp_embed_engage');});
   $('next').addEventListener('click',function(){if(busy)return;busy=true;
     fetch('/api/v1/questions/'+S.slug+'/random?exclude='+seen.slice(-40).join(',')+(S.cat?'&category='+encodeURIComponent(S.cat):''))
     .then(function(r){return r.json()}).then(function(r){busy=false;var it=r.items&&r.items[0];if(it){seen.push(it.id);show(it);}}).catch(function(){busy=false;});ev('xp_embed_engage');});

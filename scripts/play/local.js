@@ -115,7 +115,7 @@ ${bar()}
 ${inner}
 ${footer()}
 <script type="application/json" id="pgData">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
-<script defer src="/play.js?v=3dcb588a52"></script>
+<script defer src="/play.js?v=9773066811"></script>
 </body>
 </html>
 `;
