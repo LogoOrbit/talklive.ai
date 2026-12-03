@@ -7,6 +7,11 @@ name: Android emulator test
 # report.md and logs as the "emulator-run" artifact.
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Test the optimised (minified) release build instead of the debug build'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['android-native/**', 'server/**', 'public/app.js', '.github/workflows/android-emulator.yml']
@@ -48,7 +53,13 @@ jobs:
       # The emulator reaches the host machine at 10.0.2.2.
       - name: Build the test app against the local server
         working-directory: android-native
-        run: ./gradlew --no-daemon assembleDebug -PserverUrl=http://10.0.2.2:5000
+        run: |
+          if [ "${{ inputs.release }}" = "true" ]; then
+            ./gradlew --no-daemon assembleRelease -PtestBuild -PemulatorAbi -PserverUrl=http://10.0.2.2:5000
+            echo "APK=$(ls $GITHUB_WORKSPACE/android-native/app/build/outputs/apk/release/*.apk | head -1)" >> "$GITHUB_ENV"
+          else
+            ./gradlew --no-daemon assembleDebug -PserverUrl=http://10.0.2.2:5000
+          fi
 
       - name: Start the local server
         run: |

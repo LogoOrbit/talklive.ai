@@ -93,6 +93,10 @@ android {
             if (project.hasProperty("testBuild")) {
                 applicationIdSuffix = ".debug"
                 signingConfig = signingConfigs.getByName("debug")
+                // The emulator check runs this optimised build against a local
+                // server: -PserverUrl=http://10.0.2.2:5000 -PemulatorAbi
+                (project.findProperty("serverUrl") as String?)?.let { buildConfigField("String", "SERVER_URL", "\"$it\"") }
+                if (project.hasProperty("emulatorAbi")) ndk { abiFilters += "x86_64" }
             }
         }
     }
