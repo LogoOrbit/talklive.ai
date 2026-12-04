@@ -218,10 +218,6 @@ function createPlayBilling({
     async consume(productId, purchaseToken) {
       await call('POST', `purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:consume`, {});
     },
-    /** A one-time product that is kept (a bundle): acknowledged, never consumed. */
-    async acknowledgeProduct(productId, purchaseToken) {
-      await call('POST', `purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`, {});
-    },
     /** Play refunds purchases not acknowledged within 3 days. */
     async acknowledge(productId, purchaseToken) {
       await call('POST', `purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`, {});

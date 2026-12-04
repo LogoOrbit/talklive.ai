@@ -88,15 +88,6 @@ class PlayBilling @Inject constructor(
 
     private var details: ProductDetails? = null
     private var passDetails: Map<String, ProductDetails> = emptyMap()
-    private var bundleDetails: Map<String, ProductDetails> = emptyMap()
-
-    /** Premium bundles: Play's price per product id (bundle_*), for this person's country. */
-    private val _bundlePrices = MutableStateFlow<Map<String, String>>(emptyMap())
-    val bundlePrices: StateFlow<Map<String, String>> = _bundlePrices
-
-    /** Goes up every time the server confirms a bundle purchase; the bundles screen reloads on it. */
-    private val _bundlesChanged = MutableStateFlow(0)
-    val bundlesChanged: StateFlow<Int> = _bundlesChanged
 
     private val client: BillingClient = BillingClient.newBuilder(context)
         .setListener { result, purchases -> onPurchases(result, purchases) }
@@ -150,14 +141,6 @@ class PlayBilling @Inject constructor(
             PlusPass(d.productId, PASS_DAYS[d.productId] ?: return@mapNotNull null, offer.formattedPrice, offer.priceAmountMicros, offer.priceCurrencyCode)
         }.sortedBy { it.days }
         _state.value = if (plans.isEmpty() && passes.isEmpty()) BillingState.Unavailable else BillingState.Ready(plans, passes)
-        // Premium bundles (one-time, kept for good).
-        val bundleParams = QueryProductDetailsParams.newBuilder().setProductList(BUNDLE_PRODUCTS.map {
-            QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(BillingClient.ProductType.INAPP).build()
-        }).build()
-        val bundleList = runCatching { client.queryProductDetails(bundleParams) }.getOrNull()?.productDetailsList.orEmpty()
-        bundleDetails = bundleList.associateBy { it.productId }
-        @Suppress("DEPRECATION")
-        _bundlePrices.value = bundleList.mapNotNull { d -> d.oneTimePurchaseOfferDetails?.let { d.productId to it.formattedPrice } }.toMap()
         restore(quiet = true)
     }
 
@@ -185,19 +168,6 @@ class PlayBilling @Inject constructor(
         if (r.responseCode != BillingClient.BillingResponseCode.OK) launchFailed(r.responseCode)
     }
 
-    /** Opens Google Play's purchase sheet for a premium bundle; false when Play cannot sell it right now. */
-    fun buyBundle(activity: Activity, productId: String): Boolean {
-        val product = bundleDetails[productId]
-        if (product == null) { _message.value = PlayMessage.ItemUnavailable; refresh(); return false }
-        val params = BillingFlowParams.newBuilder()
-            .setProductDetailsParamsList(listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product).build()))
-            .setObfuscatedAccountId(accountId(identity.clientId))
-            .build()
-        val r = client.launchBillingFlow(activity, params)
-        if (r.responseCode != BillingClient.BillingResponseCode.OK) { launchFailed(r.responseCode); return false }
-        return true
-    }
-
     private fun launchFailed(code: Int) {
         if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) { _message.value = PlayMessage.AlreadyOwned; restore(quiet = true); return }
         if (code == BillingClient.BillingResponseCode.USER_CANCELED) return
@@ -217,10 +187,6 @@ class PlayBilling @Inject constructor(
         val passes = runCatching {
             client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()).purchasesList
         }.getOrDefault(emptyList())
-        // Bundles are kept for good: every one this Google account owns goes to the server,
-        // which is how they reach a new phone and the website.
-        passes.filter { p -> p.products.any { it in BUNDLE_PRODUCTS } && p.purchaseState == Purchase.PurchaseState.PURCHASED }
-            .forEach { verifyBundle(it, quiet = true) }
         val passesOnly = passes.filter { p -> p.products.any { it in PASS_DAYS } && p.purchaseState == Purchase.PurchaseState.PURCHASED }
         // Anything still pending is shown as such; it settles on a later check (this runs on every resume).
         _pending.value = subs.any { it.purchaseState == Purchase.PurchaseState.PENDING }
@@ -235,7 +201,7 @@ class PlayBilling @Inject constructor(
                 when (p.purchaseState) {
                     Purchase.PurchaseState.PURCHASED -> {
                         _pending.value = false
-                        scope.launch { if (p.products.any { it in BUNDLE_PRODUCTS }) verifyBundle(p, quiet = false) else verify(p, quiet = false) }
+                        scope.launch { verify(p, quiet = false) }
                     }
                     Purchase.PurchaseState.PENDING -> { _pending.value = true; _message.value = PlayMessage.Pending }
                 }
@@ -280,42 +246,6 @@ class PlayBilling @Inject constructor(
         }
     }
 
-    /** A bundle purchase, checked with Google by the server (POST /api/bundles/verify). */
-    private suspend fun verifyBundle(p: Purchase, quiet: Boolean) {
-        val productId = p.products.firstOrNull { it in BUNDLE_PRODUCTS } ?: return
-        if (!quiet) _busy.value = true
-        try {
-            val body = JSONObject()
-                .put("clientId", identity.clientId)
-                .put("identityToken", identity.identityToken ?: "")
-                .put("purchaseToken", p.purchaseToken)
-                .put("productId", productId)
-                .toString().toRequestBody("application/json".toMediaType())
-            val (code, json) = withContext(Dispatchers.IO) {
-                runCatching {
-                    http.newCall(Request.Builder().url("${ServerConfig.url}/api/bundles/verify").post(body).build()).execute().use {
-                        it.code to runCatching { JSONObject(it.body?.string().orEmpty()) }.getOrNull()
-                    }
-                }.getOrDefault(0 to null)
-            }
-            when {
-                code == 200 && json?.optBoolean("pending") == true -> if (!quiet) _message.value = PlayMessage.Pending
-                code == 200 && json?.optBoolean("ok") == true -> {
-                    _bundlesChanged.value = _bundlesChanged.value + 1
-                    if (!quiet) _message.value = PlayMessage.BundleUnlocked
-                }
-                code == 403 -> if (!quiet) _message.value = PlayMessage.Error(json?.optString("reason").orEmpty())
-                else -> {
-                    // Server unreachable: keep it from being refunded; the next start verifies again.
-                    acknowledgeLocally(p)
-                    if (!quiet) _message.value = PlayMessage.Later
-                }
-            }
-        } finally {
-            if (!quiet) _busy.value = false
-        }
-    }
-
     private suspend fun acknowledgeLocally(p: Purchase) {
         if (p.isAcknowledged) return
         val done = CompletableDeferred<Unit>()
@@ -346,8 +276,6 @@ class PlayBilling @Inject constructor(
         const val PRODUCT_ID = "talklive_plus"
         /** One-time passes (Play Console > In-app products), as server/play-billing.js PASS_DAYS. */
         val PASS_DAYS = mapOf("pass_1d" to 1, "pass_7d" to 7, "pass_15d" to 15)
-        /** Premium bundles (Play Console > In-app products, one-time, not consumed), as server/bundles.js. */
-        val BUNDLE_PRODUCTS = setOf("bundle_christmas", "bundle_cyberpunk", "bundle_dark_fantasy", "bundle_samurai", "bundle_galactic")
         const val MANAGE_URL = "https://play.google.com/store/account/subscriptions?sku=$PRODUCT_ID&package="
 
         /** The server ties a purchase to its buyer with the same hash (server/play-billing.js accountIdFor). */
@@ -365,8 +293,6 @@ class PlayBilling @Inject constructor(
 
 sealed interface PlayMessage {
     data object Welcome : PlayMessage
-    /** A premium bundle was confirmed and added to the collection. */
-    data object BundleUnlocked : PlayMessage
     data object Pending : PlayMessage
     data object Later : PlayMessage
     data object Failed : PlayMessage

@@ -105,11 +105,20 @@ const typingIndicator = document.getElementById('typingIndicator');
 
 // Every partner search declares which pool it joins. The main app is voice
 // only now - text chat lives on its own dedicated page at /chat.
+// A call started from a /play game page (?deck=wyr&q=12, see the deep-link
+// block at the bottom): searches carry the deck, and the first one the
+// question that was on the page's card, so the call opens on it.
+let playIntent = null;
 function findPartnerPayload() {
   // The animal rides along with the search itself, so switching it between two
   // calls takes effect on the very next match without waiting for a
   // re-register round trip.
-  return { mode: 'talk', animal: myAnimal };
+  const out = { mode: 'talk', animal: myAnimal };
+  if (playIntent) {
+    out.deck = playIntent.deck;
+    if (playIntent.q) { out.q = playIntent.q; playIntent.q = 0; }
+  }
+  return out;
 }
 
 // Every search goes through here so one watchdog can tell an acknowledged
@@ -1003,6 +1012,24 @@ let pendingInviteToken = null;
 try {
   pendingInviteToken = new URLSearchParams(location.search).get('invite');
 } catch (e) { /* very old browser without URLSearchParams - ignore */ }
+
+// First touch for the acquisition experiments (server/experiments.js): a
+// browser with no TalkLive identity yet keeps the experiment it arrived
+// through, and sends it with every registration so its searches and
+// conversations are credited to it. Set here for arrivals from a shared
+// question, the embeddable widget or the questions API's credit link; the
+// /play pages set it themselves (public/play.js). Never overwritten.
+const ACQ_ARRIVALS = { share: 'share-q', embed: 'embed', api: 'api' };
+const acqTag = (() => {
+  try {
+    const have = localStorage.getItem('tl_acq');
+    if (have) return have;
+    if (localStorage.getItem('talklive_client_id')) return '';
+    const tag = ACQ_ARRIVALS[String(new URLSearchParams(location.search).get('utm_source') || '').toLowerCase()] || '';
+    if (tag) localStorage.setItem('tl_acq', tag);
+    return tag;
+  } catch (_) { return ''; }
+})();
 
 function getClientId() {
   let id = localStorage.getItem('talklive_client_id');
@@ -3528,21 +3555,8 @@ renderAnimalPicker();
 
 // The stranger's animal, shown on their card once the call is actually
 // connected (same moment as their name - never before, see revealPartner).
-function renderPartnerAnimal(animalId, characterId, plus, bundleId) {
+function renderPartnerAnimal(animalId, characterId, plus) {
   if (!partnerAnimalEl) return;
-  // A premium bundle's animated avatar outranks the animal (public/bundles.js).
-  const BB = window.TalkLiveBundles;
-  if (bundleId && BB && BB.ids.includes(bundleId)) {
-    partnerAnimalEl.style.removeProperty('--animal-color');
-    partnerAnimalEl.innerHTML = `
-    <span class="partner-animal-art">${BB.avatar(bundleId, 46)}</span>
-    <span class="partner-animal-text">
-      <span class="partner-animal-label">${escapeHtml(t('bundleLabel') === 'bundleLabel' ? 'Premium bundle' : t('bundleLabel'))}</span>
-      <strong class="partner-animal-name">${escapeHtml(BB.name(bundleId))}</strong>
-    </span>`;
-    partnerAnimalEl.classList.remove('hidden');
-    return;
-  }
   // Their avatar is a movie character rather than an animal: same card, the
   // character's art and name, no trait line.
   const Ch = window.TalkLiveCharacters;
@@ -3983,7 +3997,7 @@ function myProfileIsOpen() { return !!(window.TalkLiveProfile && window.TalkLive
 function renderMyProfileCard() { if (window.TalkLiveProfile) window.TalkLiveProfile.render(); }
 function withProfileUi(cb) {
   if (window.TalkLiveProfile) { cb(window.TalkLiveProfile); return; }
-  loadLazyScript('profile', '/profile-ui.js?v=17dc43d6e7')
+  loadLazyScript('profile', '/profile-ui.js?v=90d6de2239')
     .then(() => window.TalkLiveProfile.ready)
     .then(() => cb(window.TalkLiveProfile), () => showToast(t('errNoConnection'), 'warn'));
 }
@@ -7243,7 +7257,7 @@ function recordCallHistory() {
   // Only the last HISTORY_MAX calls are ever shown, so only those are kept.
   if (callHistory.length > HISTORY_MAX) callHistory.splice(0, callHistory.length - HISTORY_MAX);
   renderHistory();
-  if (durationSeconds >= 30) trackGrowthEvent('quality_call');
+  if (durationSeconds >= 30) { trackGrowthEvent('quality_call'); fvTrack('talk30'); }
   if (window.TalkLiveEngage) window.TalkLiveEngage.onCall(currentPartner, durationSeconds);
   // The share pop-up after calls is gone: shown 6,264 times in a month for 71 shares.
   // (The post-call "add friend" card is disabled: no unsolicited popups.)
@@ -7273,8 +7287,44 @@ function trackGrowthEvent(event) {
   }).catch(() => {});
 }
 
-function showSharePrompt() {
+// Every Invite / Share button. On phones the share sheet opens on the tap
+// itself: the card below used to ask for a second tap, and between 19 Nov and
+// 2 Dec 2026 not one of ~100 people who saw it went on to share. The invite
+// link carries this user's referral code, minted on first use, so the sheet
+// waits up to a second for it (the button's pointerdown asks early, see
+// below); a browser without a share sheet, or one that refuses it after the
+// wait, gets the card, whose button is a fresh tap.
+function shareInvite() {
   trackGrowthEvent('share_prompt');
+  if (!navigator.share) { showSharePrompt(true); return; }
+  const open = async () => {
+    trackGrowthEvent('share_open');
+    try {
+      await navigator.share({ title: 'TalkLive', text: t('shareText'), url: shareUrl() });
+      trackGrowthEvent('share_success');
+    } catch (err) {
+      if (err && err.name === 'NotAllowedError') showSharePrompt(true);
+    }
+  };
+  if (myReferral.code) { open(); return; }
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    socket.off('referral-status', go);
+    open();
+  };
+  socket.on('referral-status', go);
+  socket.emit('get-referral-link');
+  setTimeout(go, 1000);
+}
+
+function askReferralCodeEarly() {
+  if (!myReferral.code) socket.emit('get-referral-link');
+}
+
+function showSharePrompt(tracked) {
+  if (tracked !== true) trackGrowthEvent('share_prompt');
   // Mint this user's code (a no-op after the first time) so the link they are
   // about to share is attributable. Asking only here keeps the store free of a
   // code for every visitor who never opens the share sheet.
@@ -7290,7 +7340,8 @@ function showSharePrompt() {
       <button type="button" class="share-prompt-yes"></button>
       <button type="button" class="share-prompt-no"></button>
     </div>`;
-  card.querySelector('h3').textContent = t('sharePromptTitle');
+  // Opened from an Invite button, never after a call, so not "Enjoyed that call?".
+  card.querySelector('h3').textContent = t('railInviteTitle');
   card.querySelector('p').textContent = t('sharePromptBody') + ' ' + t('referralIncentive');
   renderReferralStats();
   const yes = card.querySelector('.share-prompt-yes');
@@ -7321,7 +7372,10 @@ function showSharePrompt() {
   setTimeout(() => { if (card.isConnected) dismiss(); }, 15000);
 }
 
-if (shareTalkLiveBtn) shareTalkLiveBtn.addEventListener('click', showSharePrompt);
+if (shareTalkLiveBtn) {
+  shareTalkLiveBtn.addEventListener('pointerdown', askReferralCodeEarly);
+  shareTalkLiveBtn.addEventListener('click', shareInvite);
+}
 
 historyBtn.addEventListener('click', () => {
   if (historyPanel.classList.contains('open')) { closeHistoryPanel(); return; }
@@ -7794,16 +7848,53 @@ function hideCallIcebreaker() {
   if (callIcebreakerEl) callIcebreakerEl.classList.add('hidden');
 }
 
+// --- The shared question card (public/play-call.js) ---------------------------
+// A call whose 'matched' event carries `game` (one started from a /play page,
+// or arm "a" of the call-game experiment) gets the card instead of the
+// one-line opener above: both people see the same question, answer it, and
+// see each other's answer. Loaded only for those calls.
+let currentCallGame = null;
+let playCallLoading = false;
+function loadPlayCall(done) {
+  if (window.TalkLivePlayCall) { done(); return; }
+  if (playCallLoading) return;
+  playCallLoading = true;
+  const s = document.createElement('script');
+  s.src = '/play-call.js?v=996d33d281';
+  s.async = true;
+  s.onload = () => { playCallLoading = false; done(); };
+  s.onerror = () => { playCallLoading = false; };
+  document.head.appendChild(s);
+}
+function startCallGame() {
+  const game = currentCallGame;
+  loadPlayCall(() => {
+    if (callState !== 'connected' || currentCallGame !== game || !callIcebreakerEl) return;
+    window.TalkLivePlayCall.start({
+      deck: game.deck, q: game.q, pairId: currentPairId, initiator: amCallInitiator, mount: callIcebreakerEl,
+      send: (event, data) => socket.emit(event, data),
+      partnerName: () => (currentPartner && currentPartner.username) || '',
+    });
+  });
+}
+function stopCallGame() {
+  if (window.TalkLivePlayCall) window.TalkLivePlayCall.stop();
+}
+socket.on('play-card', (msg) => { if (window.TalkLivePlayCall) window.TalkLivePlayCall.card(msg); });
+socket.on('play-pick', (msg) => { if (window.TalkLivePlayCall) window.TalkLivePlayCall.pick(msg); });
+
 function syncCallIcebreaker(state) {
   if (!callIcebreakerEl) return;
   if (state === 'reconnecting') return; // same call - leave it as it is
   if (state !== 'connected') {
     hideCallIcebreaker();
+    stopCallGame();
     if (state === 'searching' || state === 'idle' || state === 'disconnected') callIcebreakerUsed = false;
     return;
   }
   if (callIcebreakerUsed) return;
   callIcebreakerUsed = true;
+  if (currentCallGame) { startCallGame(); return; }
   loadIcebreakers(() => {
     if (callState !== 'connected') return;
     showNextCallIcebreaker();
@@ -7846,7 +7937,6 @@ function renderTickerItem() {
 }
 
 function startSearchTicker() {
-  if (window.tlWithBundles) window.tlWithBundles(false, (B) => B.waiting(true));
   searchTicker.classList.remove('hidden');
   renderTickerItem();
   clearInterval(tickerInterval);
@@ -7858,7 +7948,6 @@ function startSearchTicker() {
 }
 
 function stopSearchTicker() {
-  if (window.TalkLiveBundles) window.TalkLiveBundles.waiting(false);
   clearInterval(tickerInterval);
   tickerInterval = null;
   searchTicker.classList.add('hidden');
@@ -8570,6 +8659,7 @@ function confirmMediaFlowing() {
   if (consecutiveMediaFailures >= MEDIA_FAILURES_BEFORE_NOTICE) clearError();
   consecutiveMediaFailures = 0;
   trackGrowthEvent('call_media_ok');
+  fvTrack('matched');
   stopMediaFlowWatch();
   revealPartner();
   setState('connected');
@@ -9212,6 +9302,7 @@ function registerProfile() {
     acceptCalls: acceptCallsEnabled,
     // Signed in: the account's permanent friend ID arrives with the resume.
     signedIn: !!sessionToken,
+    acq: acqTag || undefined,
   });
 }
 
@@ -9269,6 +9360,7 @@ async function begin() {
       okKey: 'micPromptOk', okClass: 'btn-primary',
     });
     if (!proceed) {
+      fvTrack('explainer_cancel');
       beginInFlight = false;
       startBtn.disabled = false;
       startBtn.classList.remove('is-connecting');
@@ -9281,6 +9373,7 @@ async function begin() {
     await getMic();
   } catch (e) {
     trackGrowthEvent('call_mic_denied');
+    fvTrack('mic_denied');
     beginInFlight = false;
     startBtn.disabled = false;
     startBtn.classList.remove('is-connecting');
@@ -9338,6 +9431,7 @@ function startCallFlow() {
   playTapSound();
   clearError();
   trackGrowthEvent('call_start_intent');
+  fvTrack('start');
   if (localStorage.getItem(CONSENT_KEY) === 'yes') {
     requireAnimal(begin);
   } else {
@@ -10546,6 +10640,8 @@ function fvTrack(what) {
 
 if (fvFirstTime) {
   fvTrack('session');
+  // Activation: a first visit that picks text chat leaves for /chat here.
+  if (startChatBtn) startChatBtn.addEventListener('click', () => fvTrack('chat'));
   [['friendsBtn', 'friends'], ['historyBtn', 'history'], ['navShopBtn', 'shop'],
     ['appSettingsBtn', 'settings'], ['gameBtn', 'games']].forEach(([id, what]) => {
     const el = document.getElementById(id);
@@ -10555,6 +10651,40 @@ if (fvFirstTime) {
     });
   });
 }
+
+// Return visits: once per local calendar day per browser, how long since this
+// browser last opened TalkLive. Against unique visitors this is the
+// retention number growth compounds on. First visits are fv_*_session; a
+// browser that predates this counter is a return_visit with no gap bucket on
+// its first day. Only pages that load app.js count (not /chat opened directly).
+// A browser that first came through an acquisition experiment, back on a
+// later day: once a day, under the same key public/play.js uses.
+(function trackExperimentReturn() {
+  try {
+    const acq = localStorage.getItem('tl_acq');
+    if (!acq) return;
+    const today = String(Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
+    const last = localStorage.getItem('tl_xp_day');
+    if (last === today) return;
+    localStorage.setItem('tl_xp_day', today);
+    if (last) trackGrowthEvent('xp_' + acq + '_return');
+  } catch (_) { /* storage blocked: not counted */ }
+}());
+
+(function trackReturnVisit() {
+  try {
+    const key = 'tl_last_visit_day';
+    const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+    const last = Number(localStorage.getItem(key)) || 0;
+    if (last === today) return;
+    localStorage.setItem(key, String(today));
+    if (fvFirstTime) return;
+    trackGrowthEvent('return_visit');
+    if (!last) return;
+    const gap = today - last;
+    trackGrowthEvent(gap <= 1 ? 'return_1d' : gap <= 7 ? 'return_7d' : gap <= 30 ? 'return_30d' : 'return_older');
+  } catch (_) { /* storage blocked: not counted */ }
+}());
 
 if (fvOn) {
   document.documentElement.classList.add('tl-fv');
@@ -10799,7 +10929,8 @@ function searchCountry(code, countryName) {
 if (railStartBtn) railStartBtn.addEventListener('click', () => startBtn.click());
 
 document.querySelectorAll('.js-share-talklive').forEach((el) => {
-  el.addEventListener('click', showSharePrompt);
+  el.addEventListener('pointerdown', askReferralCodeEarly);
+  el.addEventListener('click', shareInvite);
 });
 
 // Which section the nav is pointing at. Only Home and "a panel is open" are
@@ -11159,17 +11290,9 @@ function sendAdsConversion() {
 // A match the server made while the Cancel was on its way: the server takes it
 // back (undoCancelledPairing), so it is not shown either.
 let searchCancelledAt = 0;
-socket.on('matched', async ({ initiator, partner, rematched, callback, samePersonality, sameFilms, filtered, voice, pairId }) => {
+socket.on('matched', async ({ initiator, partner, rematched, callback, samePersonality, sameFilms, filtered, voice, pairId, game }) => {
   if (!callback && !isSearching && Date.now() - searchCancelledAt < 3000) return;
   markSearchAcked();
-  // Premium bundles: the partner's connection effect, and your own (public/bundles.js).
-  if (!rematched && window.tlWithBundles) {
-    window.tlWithBundles(!!(partner && partner.bundle), (B) => {
-      B.onMatched(partner);
-      // The partner card may have drawn before bundles.js arrived.
-      if (partner && partner.bundle && currentPartner && currentPartner.clientId === partner.clientId) renderPartnerAnimal(partner.animal, partner.character, partner.premium, partner.bundle);
-    });
-  }
   // The server picks which calls to listen to for Voice check, and says when
   // this person's own gender filter chose the partner.
   voiceWantedThisCall = !!voice;
@@ -11190,6 +11313,7 @@ socket.on('matched', async ({ initiator, partner, rematched, callback, samePerso
   // Ending the old call (just above) clears this, so it is set again here.
   voiceWantedThisCall = !!voice;
   currentPairId = typeof pairId === 'string' ? pairId : null;
+  currentCallGame = game && typeof game.deck === 'string' ? game : null;
   if (typeof friendsDropdown !== 'undefined') closeSidePanel(friendsDropdown, friendsOverlay);
   if (callback && historyPanel.classList.contains('open')) closeHistoryPanel();
   enterCallUI();
@@ -11288,7 +11412,7 @@ function revealPartner() {
   partnerMeta.innerHTML = countryName
     ? `${getFlagImg(partner.countryCode)}<span>${escapeHtml(countryName)}</span>` : '';
   partnerMeta.classList.toggle('hidden', !countryName);
-  renderPartnerAnimal(partner.animal, partner.character, partner.premium, partner.bundle);
+  renderPartnerAnimal(partner.animal, partner.character, partner.premium);
   startPartnerClock(partner.timezone);
   if (window.TalkLiveEngage) window.TalkLiveEngage.onReveal(partner);
   if (twinNoticeFor !== partner) {
@@ -12140,7 +12264,7 @@ window.addEventListener('i18n-changed', () => {
   excludeCountryWidget.renderChips();
   renderInterestTags();
   refreshAnimalLabels();
-  if (currentPartner && !partnerCard.classList.contains('hidden')) renderPartnerAnimal(currentPartner.animal, currentPartner.character, currentPartner.premium, currentPartner.bundle);
+  if (currentPartner && !partnerCard.classList.contains('hidden')) renderPartnerAnimal(currentPartner.animal, currentPartner.character, currentPartner.premium);
 
   if (activeFriendChatId) {
     friendChatTitle.textContent = friendChatName(activeFriendChatId) || t('chat');
@@ -12257,6 +12381,15 @@ try {
       if (socket.connected) registerProfile();
     }
   }
+  // ?deck=wyr&q=12 from a /play game page: the call opens on that game.
+  const deepDeck = String(params.get('deck') || '').toLowerCase();
+  if (/^[a-z]{2,6}$/.test(deepDeck)) playIntent = { deck: deepDeck, q: Number(params.get('q')) || 0 };
+  // Arrivals through the games' distribution, counted against their
+  // experiment: a widget's or the API credit's link, or a shared question.
+  const arrival = String(params.get('utm_source') || '').toLowerCase();
+  if (arrival === 'embed') trackGrowthEvent('xp_embed_cta');
+  else if (arrival === 'api') trackGrowthEvent('xp_api_land');
+  else if (arrival === 'share') trackGrowthEvent('xp_share-q_land');
   // ?talk=1: the visitor already pressed "Tap to Talk" on a landing page, so
   // start the call flow instead of showing them a second button to press. The
   // same gates run (age consent, avatar, mic explainer); only the repeat tap
@@ -12424,7 +12557,7 @@ function openPlusPopup() {
   if (!plusPopupLoad) {
     plusPopupLoad = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = '/plus-app-popup.js?v=9b689db10e';
+      s.src = '/plus-app-popup.js?v=5b49f5f988';
       s.async = true;
       s.onload = resolve;
       s.onerror = () => { plusPopupLoad = null; reject(new Error('plus popup')); };
@@ -12481,7 +12614,7 @@ socket.on('friend-online', ({ clientId, username, countryCode, country } = {}) =
 // a call, so it loads once the page is up and stays out of the first paint.
 window.addEventListener('load', () => {
   const s = document.createElement('script');
-  s.src = '/engage.js?v=c45cd0c593';
+  s.src = '/engage.js?v=96f43beb8e';
   s.async = true;
   document.head.appendChild(s);
 });
@@ -12491,7 +12624,7 @@ window.addEventListener('load', () => {
 function mountCallPosts() {
   const section = document.getElementById('tlCallPosts');
   if (!section || section.dataset.mounted) return;
-  loadLazyScript('posts', '/posts.js?v=d339cd3b20').then(() => window.TalkLivePosts.mount(section, { poll: false, kind: 'post' }), () => {});
+  loadLazyScript('posts', '/posts.js?v=60d229c04a').then(() => window.TalkLivePosts.mount(section, { poll: false, kind: 'post' }), () => {});
 }
 
 // A reply notification: load the home feed now if it is not yet, then open
@@ -12499,18 +12632,18 @@ function mountCallPosts() {
 function openPostFromNotice(postId) {
   const section = document.getElementById('tlPosts');
   if (!section || !postId) return;
-  loadLazyScript('posts', '/posts.js?v=d339cd3b20').then(() => {
+  loadLazyScript('posts', '/posts.js?v=60d229c04a').then(() => {
     window.TalkLivePosts.mount(section, { kind: 'post', launchCard: true });
     if (section.tlOpenPost) section.tlOpenPost(postId);
   }, () => {});
 }
 
-// --- "From TalkLive" posts: right under the Talk / Chat buttons. posts.js is
-// fetched once the page is idle, so it never competes with the first paint. ---
+// --- "From TalkLive" posts: right under the Talk / Chat buttons. The posts
+// request already started in index.html's <head> and posts.js is preloaded
+// there, so the section mounts as soon as this script runs. ---
 {
   const section = document.getElementById('tlPosts');
   if (section) {
-    const go = () => loadLazyScript('posts', '/posts.js?v=d339cd3b20').then(() => window.TalkLivePosts.mount(section, { kind: 'post', launchCard: true }), () => { section.classList.remove('tl-posts-wait'); section.hidden = true; });
-    window.addEventListener('load', () => { (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(go, { timeout: 2500 }); });
+    loadLazyScript('posts', '/posts.js?v=60d229c04a').then(() => window.TalkLivePosts.mount(section, { kind: 'post', launchCard: true }), () => { section.classList.remove('tl-posts-wait'); section.hidden = true; });
   }
 }

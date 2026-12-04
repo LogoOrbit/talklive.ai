@@ -946,6 +946,7 @@
   "banAppealLimit": "Hai usato tutti i ricorsi.",
   "banDelete": "Elimina account",
   "banDeleteBody": "Questo elimina il tuo account per sempre. Inserisci la password (o DELETE se usi Google).",
-  "banSignOut": "Esci"
+  "banSignOut": "Esci",
+  "playPill": "TalkLive è su Google Play: scarica l'app"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("it");

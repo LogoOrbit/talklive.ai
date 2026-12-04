@@ -19,7 +19,7 @@ const SLUGS = [
   'talk-to-someone', 'late-night-chat', 'make-friends-online', 'practice-english-speaking',
   'language-exchange', 'voice-chat-vs-video-chat', 'omegle-alternative',
   'ometv-alternative', 'chatroulette-alternative', 'monkey-app-alternative', 'emerald-chat-alternative',
-  'how-it-works', 'safety', 'language-chat-guide', 'country-chat-guide', 'resources',
+  'how-it-works', 'safety', 'language-chat-guide', 'country-chat-guide', 'resources', 'android',
 ];
 const TOPICS = SLUGS.map((slug) => require(`./${slug}`));
 
@@ -46,6 +46,7 @@ const READING = {
   'voice-chat-vs-video-chat': ['why-a-call-beats-texting', 'phone-anxiety-how-to-get-comfortable-talking'],
   'safety': ['how-to-spot-a-bot-or-scam-in-random-chat', 'how-to-end-a-conversation'],
   'how-it-works': ['how-random-matchmaking-works', 'how-to-end-a-conversation'],
+  'android': ['how-to-spot-a-bot-or-scam-in-random-chat', 'why-a-call-beats-texting'],
 };
 
 function readingFor(slug) {

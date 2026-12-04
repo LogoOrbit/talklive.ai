@@ -946,6 +946,7 @@
   "banAppealLimit": "你的申诉次数已用完。",
   "banDelete": "删除账号",
   "banDeleteBody": "这将永久删除你的账号。请输入密码(使用 Google 登录请输入 DELETE)。",
-  "banSignOut": "退出登录"
+  "banSignOut": "退出登录",
+  "playPill": "TalkLive 已上架 Google Play：获取应用"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("zh");

@@ -946,6 +946,7 @@
   "banAppealLimit": "異議申し立ての回数の上限に達しました。",
   "banDelete": "アカウントを削除",
   "banDeleteBody": "アカウントを完全に削除します。パスワードを入力してください(Googleの場合はDELETE)。",
-  "banSignOut": "ログアウト"
+  "banSignOut": "ログアウト",
+  "playPill": "TalkLiveがGoogle Playに登場：アプリを入手"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("ja");

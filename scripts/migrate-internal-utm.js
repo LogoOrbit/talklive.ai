@@ -47,6 +47,7 @@ const RECORDED_SOURCES = new Set([
   'member_share', 'seo', 'blog', 'google', 'bing', 'reddit', 'youtube',
   'tiktok', 'instagram', 'facebook', 'x', 'producthunt', 'app', 'mobile_app',
   'alternativeto', 'pinterest', 'telegram', 'email', 'zhihu', 'xiaohongshu',
+  'play', 'share', 'embed', 'api',
 ]);
 
 const DROPPED_PARAM = /^(?:utm_[a-z_]+|lang)$/i;

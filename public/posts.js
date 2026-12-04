@@ -466,6 +466,20 @@
       if (state.posts.length) { render(); reveal(); } else load();
     };
 
+    // The last posts this browser saw, drawn at once while fresh ones load,
+    // so the section never sits empty on a slow connection.
+    var CACHE_KEY = 'tl_posts_cache_' + ((opts && opts.kind) || 'all');
+    try {
+      var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && Array.isArray(cached.posts) && cached.posts.length && Date.now() - cached.t < 14 * 864e5) {
+        state.posts = cached.posts;
+        state.canComment = !!cached.canComment;
+        state.canCommentOpen = !!cached.canCommentOpen;
+        root.classList.remove('tl-posts-wait');
+        render();
+      }
+    } catch (e) { /* storage blocked or bad JSON */ }
+
     var loading = false;
     function load() {
       if (loading) return Promise.resolve();
@@ -473,7 +487,16 @@
       var id = identity();
       var qs = '?clientId=' + encodeURIComponent(id.clientId || '') + '&identityToken=' + encodeURIComponent(id.identityToken || '')
         + (opts && opts.kind ? '&kind=' + encodeURIComponent(opts.kind) : '');
-      return request('GET', '/api/posts' + qs).then(function (r) {
+      // The home page starts this request in its <head> (index.html), long
+      // before this script arrives; use it once.
+      // On a first visit it went out before this browser had an ID: draw it,
+      // then ask again as this person (their reactions, whether they can comment).
+      var e = global.tlPostsEarly;
+      var early = e && /[?&]kind=post(&|$)/.test(qs) ? e.p : null;
+      var again = !!early && e.qs !== qs;
+      if (early) global.tlPostsEarly = null;
+      if (again) early = early.then(function (r) { setTimeout(load, 0); return r; });
+      return (early || request('GET', '/api/posts' + qs)).then(function (r) {
         loading = false;
         root.classList.remove('tl-posts-wait');
         var b = r.body;
@@ -481,6 +504,7 @@
         state.posts = b.posts.filter(function (p) { return p && p.id; });
         state.canComment = !!b.canComment;
         state.canCommentOpen = !!b.canCommentOpen;
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), posts: state.posts.slice(0, 20), canComment: state.canComment, canCommentOpen: state.canCommentOpen })); } catch (e) { /* storage full or blocked */ }
         render();
         reveal();
       }, function () { loading = false; root.classList.remove('tl-posts-wait'); root.hidden = !state.posts.length; });

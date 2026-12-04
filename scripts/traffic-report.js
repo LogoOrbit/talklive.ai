@@ -82,6 +82,22 @@ async function gsc() {
   out.byDatePage = await q(['date', 'page'], start, end);
   out.byDateCountry = await q(['date', 'country'], start, end);
   out.byDateDevice = await q(['date', 'device'], start, end);
+  // Deep cuts for diagnosing a ranking change: which page ranks for which
+  // query, and where, in three fixed windows (before, during and after a
+  // ranking surge). GSC_WINDOWS="name:start:end,..." overrides them.
+  const windows = (process.env.GSC_WINDOWS || 'base:2026-09-26:2026-10-20,surge:2026-10-24:2026-11-10,post:2026-11-19:2026-12-02')
+    .split(',').map((w) => w.split(':')).filter((w) => w.length === 3);
+  out.deep = {};
+  for (const [name, s, e] of windows) {
+    out.deep[name] = {
+      start: s, end: e,
+      queryPage: await q(['query', 'page'], s, e, 5000),
+      queryCountry: await q(['query', 'country'], s, e, 5000),
+      pageCountry: await q(['page', 'country'], s, e, 2000),
+      queryDevice: await q(['query', 'device'], s, e, 2000),
+    };
+  }
+  out.byDateQuery = await q(['date', 'query'], start, end);
   out.windows = {};
   for (const [name, s, e] of [['w1', day(56), day(43)], ['w2', day(42), day(29)], ['w3', day(28), day(15)], ['w4', day(14), day(0)]]) {
     out.windows[name] = { start: s, end: e, query: await q(['query'], s, e, 1000), page: await q(['page'], s, e, 1000) };

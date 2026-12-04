@@ -50,6 +50,7 @@ body{font-family:"Inter",Helvetica,Arial,sans-serif}
 <section class="s-txt"><h2>Why "what do you do" stalls</h2><div>
 <p>Job questions invite a label, not a story. "I'm an accountant." Then what? Good questions have three qualities: they can't be answered in one word, they ask for a preference or a memory rather than a fact, and they give the other person a choice about how deep to go. "What's something you've changed your mind about recently?" can be answered with a film or with a worldview. The other person decides.</p>
 <p>Two rules make any list work better. First, answer your own question too; a conversation where only one person discloses is an interview. Second, follow up. The list is a starting point. The best question is almost always a follow-up to the last answer.</p>
+<p>The thirty below are a start. For more, there are <a href="/play/conversation-starters">215 conversation starters</a> and <a href="/play/deep-questions">120 deep questions</a> sorted by topic, and a <a href="/play/would-you-rather">would you rather</a> game that shows how everyone else answered. Each one is a card you can draw on a call, where both of you see the same question.</p>
 </div></section>
 
 <div class="s-tiers">

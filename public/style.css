@@ -4355,7 +4355,7 @@ a.premium-lock:hover { background: rgba(42,111,232, 0.22); }
   transform: translate(-50%, 20px);
   z-index: 1200;
   width: min(420px, calc(100vw - 32px));
-  background: rgba(20, 26, 42, 0.97);
+  background: #141a2a;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 18px;
   padding: 18px 20px;
@@ -4364,6 +4364,8 @@ a.premium-lock:hover { background: rgba(42,111,232, 0.22); }
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 .share-prompt.show { opacity: 1; transform: translate(-50%, 0); }
+/* Clear the phone tab bar instead of covering it. */
+@media (max-width: 900px) { .share-prompt { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); } }
 .share-prompt h3, .share-prompt .ui-h3 { margin: 0 0 6px; font-size: 16px; color: #fff; }
 .share-prompt p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.45; color: #aab3c8; }
 .share-prompt-actions { display: flex; gap: 10px; }

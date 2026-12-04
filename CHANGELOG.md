@@ -1,5 +1,60 @@
 # Changelog
 
+## 2026-12-03 (second release) — Acquisition push
+
+- **Homepage retargeted to "random call"**, the query it held near position
+  4 in India for months and lost in the November core update (now about 15):
+  new title, description and hero line. `/late-night-chat` retitled for
+  "midnight chat"; the Russian and Arabic homepages retitled to the native
+  queries that grew.
+- **Google Play pill**: once the app is live, Android browsers without it
+  installed see the homepage's one-line "What's new" link become "TalkLive is
+  on Google Play: get the app", in their language, attributed `home_pill`.
+  Same size, no popup.
+- **First-visit activation counters** (`fv_on_*` / `fv_off_*`): Talk and Chat
+  taps, mic explainer cancels, microphone refusals, partner heard, 30-second
+  talks. **Return-visit counters** (`return_visit`, `return_1d`, `return_7d`,
+  `return_30d`, `return_older`). The Monday digest shows both.
+- **Passport story picture**: on phones the passport is shared as a
+  1080x1920 image (country count and flags only) with the link; counted as
+  `passport_share_picture`.
+- **Traffic report**: query x page, query x country, page x country and query
+  x device cuts for baseline, surge and post-update windows; the workflow
+  runs the dispatched branch's script.
+- Docs: `docs/distribution-kit-2026-12.md`; growth plan section 7 with the
+  7/30/90-day plan.
+
+## 2026-12-03 — Android launch switch, /android, growth monitor
+
+- **Play launch switch** (`server/app-status.js`, `GET /app-status`): the
+  server checks the Google Play listing (US, IN, PK stores) every 20 minutes;
+  when it goes live every Play link on the site stops opening the "coming
+  soon" card and goes to the store, with no deploy, and the owner is emailed.
+  `APP_LIVE=1` / `APP_LIVE=0` override it.
+- **Install attribution**: Play links carry `utm_source=website`,
+  `utm_medium=<button>`, `utm_campaign=<page>` and a matching `referrer`, so
+  Play Console shows which page and button earned an install. New funnel
+  counters `play_click`, `play_soon_open`, `app_notify_signup`.
+- The "coming soon" card moved to `public/app-soon.js`, loaded on the first
+  tap: initial JavaScript on every page is about 1 KB (gzip) smaller.
+- The Plus popup links to Google Play once the app is live.
+- **Invite in one tap**: Invite / Share buttons open the phone's share sheet
+  directly, with the user's referral link (the code is requested on
+  pointerdown, and the sheet waits up to a second for it). The old card needed
+  a second tap, and from 19 Nov to 2 Dec not one of ~100 people who saw it
+  shared. Browsers without a share sheet still get the card, now titled
+  "Bring more people online" instead of "Enjoyed that call?", opaque, and
+  clear of the phone tab bar.
+- **`/android`**: the app's own page (what it adds over the browser, every
+  permission and the ones it never asks for, install only from Google Play,
+  web vs app). Linked from the homepage and every guide; llms.txt lists it.
+- **Growth monitor** (`server/growth-monitor.js`): a daily email when a key
+  number falls 35% or more below its 7-day median, and a Monday digest
+  (week over week, sources, countries, Android funnel, Search Console). Set
+  `GROWTH_EMAIL` (else `ALERT_EMAIL`, else `OWNER_EMAIL`).
+- Baselines, diagnosis, launch kit and localized Play listings:
+  `docs/growth-engine-2026-12.md`.
+
 ## 2026-11-29 — Community, translation, threads, one site header and footer
 
 - **Community forum** at `/community` (`server/community.js`, `public/community.*`):

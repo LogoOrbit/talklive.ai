@@ -946,6 +946,7 @@
   "banAppealLimit": "Tüm itiraz haklarını kullandın.",
   "banDelete": "Hesabı sil",
   "banDeleteBody": "Bu, hesabını kalıcı olarak siler. Şifreni gir (Google kullanıyorsan DELETE yaz).",
-  "banSignOut": "Çıkış yap"
+  "banSignOut": "Çıkış yap",
+  "playPill": "TalkLive artık Google Play'de: uygulamayı indir"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("tr");

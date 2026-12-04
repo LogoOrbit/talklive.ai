@@ -230,7 +230,7 @@ ${p.article ? `<meta property="article:published_time" content="${p.date}" />
 ${preloads(p.preload)}
 <link rel="stylesheet" href="/journal.css?v=${CSS_VERSION}" />
 <style>${p.css}${ctaVars(p.slug || (p.path === '/blog/' ? 'blog' : ''))}</style>
-<script defer src="/pwa.js?v=6caf146da7"></script>
+<script defer src="/pwa.js?v=115fd3ffa8"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>`;
 }
@@ -333,6 +333,7 @@ const CTA_THEMES = {
   'talk-to-someone': ['#3f8a5f', '#fff', '#6b4c7a', '#fff'],
   'talk-to-strangers': ['#5b3df5', '#fff', '#17142b', '#fff', '.tz-end{--cta-talk:#fff;--cta-talk-ink:#17142b;--cta-chat:#2e2a47;--cta-chat-ink:#fff}'],
   'voice-chat-vs-video-chat': ['#1f8a4c', '#fff', '#2457c5', '#fff'],
+  'android': ['#7cf29c', '#0b1430', '#fff', '#0b1430'],
 };
 
 function ctaVars(slug) {

@@ -946,6 +946,7 @@
   "banAppealLimit": "همه اعتراض‌های شما استفاده شده است.",
   "banDelete": "حذف حساب",
   "banDeleteBody": "این کار حساب شما را برای همیشه حذف می‌کند. رمز عبور را وارد کنید (یا اگر از Google استفاده می‌کنید DELETE).",
-  "banSignOut": "خروج"
+  "banSignOut": "خروج",
+  "playPill": "TalkLive در Google Play است: دریافت برنامه"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("fa");

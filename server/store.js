@@ -246,6 +246,11 @@ function defaults() {
     // byGame: { ttt|dab: { r, s } } } where t is the counter set in
     // GAME_FIELDS. log: the newest finished game sessions, newest first.
     games: { players: {}, log: [] },
+    // Conversation games at /play (server/play): live vote counts per
+    // question, v: { 'wyr:12': [a, b, { IN: [a, b], ... }] }, and the sites
+    // that embed the question widget, hosts: { 'example.com': views }.
+    // Aggregate counts only; nothing here identifies a person.
+    play: { v: {}, hosts: {}, since: 0 },
     // "Save contact info I share" (Settings > Privacy), opt-in per profile:
     // clientId -> { on, at }. Only the current choice is kept; turning it off
     // also deletes everything captured for that person.
@@ -300,7 +305,8 @@ function defaults() {
     subscriberSent: {},
     // Community forum threads (server/community.js).
     community: [],
-    // Premium bundles (server/bundles.js).
+    // Premium bundle purchases from before the feature was removed: kept only
+    // so past purchase records are not lost. Nothing reads them.
     bundleOwners: {},
     bundleEquipped: {},
     bundleGrants: {},
@@ -375,6 +381,7 @@ function applyParsed(parsed) {
     ? parsed.msgCounts
     : { since: Date.now(), users: {}, base: null };
   data.games = { players: {}, log: [], ...(parsed.games || {}) };
+  data.play = { v: {}, hosts: {}, since: Date.now(), ...(parsed.play || {}) };
   data.accounts = parsed.accounts || {};
   data.googleIndex = parsed.googleIndex || {};
   data.authSessions = parsed.authSessions || {};
@@ -3810,6 +3817,78 @@ function setMsgBase(base) {
   save();
 }
 
+// --- Conversation games (/play) ----------------------------------------------
+// Vote counts for the question games. A vote is two integers per question and
+// two per country, so even a heavily played deck stays a few hundred KB.
+const PLAY_MAX_HOSTS = 400;
+
+function playData() {
+  if (!data.play || typeof data.play !== 'object') data.play = { v: {}, hosts: {}, since: Date.now() };
+  if (!data.play.v) data.play.v = {};
+  if (!data.play.hosts) data.play.hosts = {};
+  return data.play;
+}
+
+// `key` is '<deck code>:<id>', `choice` 0 or 1, `country` an ISO code or ''.
+function playVote(key, choice, country) {
+  const v = playData().v;
+  if (RESERVED_KEYS.has(key)) return null;
+  const rec = Object.prototype.hasOwnProperty.call(v, key) && Array.isArray(v[key]) ? v[key] : (v[key] = [0, 0, {}]);
+  const i = choice ? 1 : 0;
+  rec[i] = (Number(rec[i]) || 0) + 1;
+  if (country && /^[A-Z]{2}$/.test(country)) {
+    const byC = rec[2] && typeof rec[2] === 'object' ? rec[2] : (rec[2] = {});
+    const c = Array.isArray(byC[country]) ? byC[country] : (byC[country] = [0, 0]);
+    c[i] = (Number(c[i]) || 0) + 1;
+  }
+  save();
+  return rec;
+}
+
+// Someone changed their answer: their vote moves from one option to the other.
+function playMoveVote(key, from, country) {
+  const v = playData().v;
+  if (RESERVED_KEYS.has(key) || !Object.prototype.hasOwnProperty.call(v, key) || !Array.isArray(v[key])) return null;
+  const rec = v[key];
+  const i = from ? 1 : 0;
+  rec[i] = Math.max(0, (Number(rec[i]) || 0) - 1);
+  rec[1 - i] = (Number(rec[1 - i]) || 0) + 1;
+  const c = country && rec[2] && Array.isArray(rec[2][country]) ? rec[2][country] : null;
+  if (c) { c[i] = Math.max(0, (Number(c[i]) || 0) - 1); c[1 - i] = (Number(c[1 - i]) || 0) + 1; }
+  save();
+  return rec;
+}
+
+function playCounts(key) {
+  const v = playData().v;
+  return Object.prototype.hasOwnProperty.call(v, key) && Array.isArray(v[key]) ? v[key] : null;
+}
+
+function playTotalVotes() {
+  let n = 0;
+  for (const rec of Object.values(playData().v)) if (Array.isArray(rec)) n += (Number(rec[0]) || 0) + (Number(rec[1]) || 0);
+  return n;
+}
+
+// Which sites show the embedded question widget (from the iframe's Referer),
+// so the owner can see who is distributing it. Hostnames only.
+function playNoteHost(host) {
+  const hosts = playData().hosts;
+  const h = String(host || '').toLowerCase().slice(0, 80);
+  if (!h || RESERVED_KEYS.has(h)) return;
+  if (!Object.prototype.hasOwnProperty.call(hosts, h)) {
+    const keys = Object.keys(hosts);
+    if (keys.length >= PLAY_MAX_HOSTS) {
+      // Drop the least-seen host to make room.
+      let low = keys[0];
+      for (const k of keys) if (hosts[k] < hosts[low]) low = k;
+      delete hosts[low];
+    }
+    hosts[h] = 0;
+  }
+  hosts[h] += 1;
+}
+
 // --- Mini games --------------------------------------------------------------
 
 const GAME_DAYS = 30;
@@ -4386,6 +4465,11 @@ module.exports = {
   recordPeakOnline,
   recordPeakLive,
   recordFeature,
+  playVote,
+  playMoveVote,
+  playCounts,
+  playTotalVotes,
+  playNoteHost,
   recordTalkTime,
   transcriptsReady,
   setMsgBase,

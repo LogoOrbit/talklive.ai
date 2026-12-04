@@ -4,7 +4,7 @@
 set -u
 OUT="${OUT:-$GITHUB_WORKSPACE/emulator-out}"
 mkdir -p "$OUT"
-APK="$GITHUB_WORKSPACE/android-native/app/build/outputs/apk/debug/app-debug.apk"
+APK="${APK:-$GITHUB_WORKSPACE/android-native/app/build/outputs/apk/debug/app-debug.apk}"
 adb wait-for-device
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0

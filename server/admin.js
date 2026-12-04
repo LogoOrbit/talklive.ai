@@ -23,6 +23,7 @@ const flags = require('./flags');
 const voiceCheck = require('./voice-check');
 const ageCase = require('./age-case');
 const badges = require('./badges');
+const experiments = require('./experiments');
 
 const SESSION_HOURS = 12;
 const OWNER_EMAIL = process.env.OWNER_EMAIL || '';
@@ -422,7 +423,7 @@ function generateConclusion(runtime, report) {
 }
 
 // --- Module wiring ---
-function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate, deviceIdOfClient, deliverWarning, deliverFeedbackReply, getLiveGames, getUserStats, automod, talkguard, patterns, support, posts, subscribers, community, bundles, grantPlus, onVoiceDecision, onAgeDecision, onFriendRestriction }) {
+function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate, deviceIdOfClient, deliverWarning, deliverFeedbackReply, getLiveGames, getUserStats, automod, talkguard, patterns, support, posts, subscribers, community, quarantineTools, grantPlus, onVoiceDecision, onAgeDecision, onFriendRestriction }) {
   if (automod) automod.setAlert(sendAlertEmail);
   try { paymentLog.installPaymentLog(store); } catch (e) { console.log('[owner] payment log not installed:', e.message); }
   const router = express.Router();
@@ -633,7 +634,6 @@ function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate,
   if (posts) posts.mountOwner(router);
   if (subscribers) subscribers.mountOwner(router);
   if (community) community.mountOwner(router);
-  if (bundles) bundles.mountOwner(router);
 
   // People by talk hours with the badge they hold, and a count per badge.
   router.get('/api/badges', (req, res) => {
@@ -800,6 +800,20 @@ function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate,
     store.audit('timezone', reqIp(req), `Report timezone set to ${tz}`);
     store.persistDurable();
     res.json({ ok: true, timezone: tz });
+  });
+
+  // Bot quarantine: guests (and addresses) that ended many matches within
+  // seconds are matched only with each other. Testing the app by skipping
+  // fast trips it, so the owner can see it and let people out.
+  router.get('/api/quarantine', (req, res) => {
+    res.json({ entries: quarantineTools ? quarantineTools.list() : [] });
+  });
+  router.post('/api/quarantine/release', (req, res) => {
+    const key = String((req.body || {}).key || '');
+    if (!quarantineTools || !key) return res.status(400).json({ error: 'Which one?' });
+    const released = quarantineTools.release(key);
+    store.audit('quarantine', reqIp(req), `Released ${key === 'all' ? 'everyone' : key} from bot quarantine (${released})`);
+    res.json({ ok: true, released });
   });
 
   router.get('/api/reports', (req, res) => {
@@ -2058,6 +2072,19 @@ function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate,
 
   router.get('/api/games', (req, res) => {
     res.json(gamesReport(String(req.query.range || '7d')));
+  });
+
+  // Acquisition experiments (server/experiments.js): each new engine's funnel
+  // from landing to real conversation, its verdict (collecting / keep / scale
+  // / kill) and the call-game A/B lift; plus the sites that embed the
+  // question widget and how many world votes the games have collected.
+  router.get('/api/experiments', (req, res) => {
+    const days = Math.max(1, Math.min(90, Number(req.query.days) || 28));
+    const playData = (store.data && store.data.play) || {};
+    const hosts = Object.entries(playData.hosts || {})
+      .map(([host, n]) => ({ host, views: Number(n) || 0 }))
+      .sort((a, b) => b.views - a.views).slice(0, 50);
+    res.json({ ...experiments.report(store, days), embedHosts: hosts, worldVotes: store.playTotalVotes() });
   });
 
   // New features: how many people use streaks, passport, hearts / who liked

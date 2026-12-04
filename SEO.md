@@ -67,6 +67,18 @@ being followed.
 
 ## What is on the site
 
+> **December 2026:** four finished competitor guides (`/ometv-alternative`,
+> `/chatroulette-alternative`, `/monkey-app-alternative`,
+> `/emerald-chat-alternative`, hand-written in `scripts/topics/`) were still
+> listed in `RETIRED_ALTERNATIVES`, so the server 301'd them away and the
+> sitemap dropped them. They are live, in the sitemap and linked from the
+> homepage now. The homepage also links all 35 country guides (it listed 30).
+> `site.webmanifest` declares the Play app (`app.talklive`), and
+> `mobile/PLAY-LISTING.md` has a descriptive title and short description.
+> Open question for the owner: the AdSense loader and `ads.txt` came back on
+> the hand-maintained pages on 24 Nov (commit fc85a0b), contradicting the
+> October removal below. Remove it if that was not intended.
+
 > **October 2026 (12):** every ad was removed: the AdSense loader, `ads.js`,
 > `ads-config.json`, `/ads.txt`, all ad slots and their CSS, and the
 > `migrate-ads.js` sweep. Copy that said the site is "supported by ads" and the

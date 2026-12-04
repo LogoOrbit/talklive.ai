@@ -946,6 +946,7 @@
   "banAppealLimit": "Você usou todos os recursos.",
   "banDelete": "Excluir conta",
   "banDeleteBody": "Isso exclui sua conta para sempre. Digite sua senha (ou DELETE se usa o Google).",
-  "banSignOut": "Sair"
+  "banSignOut": "Sair",
+  "playPill": "TalkLive chegou ao Google Play: baixe o app"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("pt");

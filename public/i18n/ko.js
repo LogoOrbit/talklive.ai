@@ -946,6 +946,7 @@
   "banAppealLimit": "이의 신청 횟수를 모두 사용했습니다.",
   "banDelete": "계정 삭제",
   "banDeleteBody": "계정이 영구적으로 삭제됩니다. 비밀번호를 입력하세요(Google 사용 시 DELETE).",
-  "banSignOut": "로그아웃"
+  "banSignOut": "로그아웃",
+  "playPill": "TalkLive가 Google Play에 출시: 앱 받기"
 };
 if (window.__i18nLangLoaded) window.__i18nLangLoaded("ko");

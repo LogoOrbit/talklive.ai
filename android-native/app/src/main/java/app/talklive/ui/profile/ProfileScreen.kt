@@ -268,7 +268,6 @@ fun ProfileScreen(
                     SettingRow(Icons.Rounded.SupportAgent, stringResource(R.string.settings_help), null) { page = ProfilePage.Help }
                     SettingRow(Icons.Rounded.Feedback, stringResource(R.string.news_title), null) { youSheet = "news" }
                     SettingRow(Icons.Rounded.CardGiftcard, stringResource(R.string.invite_title), null) { youSheet = "invite" }
-                    SettingRow(Icons.Rounded.AutoAwesome, stringResource(R.string.bundles_title), stringResource(R.string.bundles_row)) { youSheet = "bundles" }
                     SettingRow(Icons.Rounded.Info, stringResource(R.string.about_title), stringResource(R.string.about_row)) { youSheet = "about" }
                 }
             }
@@ -461,10 +460,6 @@ fun ProfileScreen(
                     onDismissRequest = { youSheet = null },
                     properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
                 ) { app.talklive.ui.components.SlideInPage { app.talklive.ui.posts.NewsScreen(hiltViewModel(), onBack = { youSheet = null }) } }
-                "bundles" -> androidx.compose.ui.window.Dialog(
-                    onDismissRequest = { youSheet = null },
-                    properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-                ) { app.talklive.ui.components.SlideInPage { app.talklive.ui.bundles.BundlesScreen(onBack = { youSheet = null }) } }
                 "about" -> androidx.compose.ui.window.Dialog(
                     onDismissRequest = { youSheet = null },
                     properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),

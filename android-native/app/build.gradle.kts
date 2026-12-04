@@ -42,8 +42,8 @@ android {
         applicationId = "app.talklive"
         minSdk = 26
         targetSdk = 36
-        versionCode = 143
-        versionName = "3.18.2"
+        versionCode = 144
+        versionName = "3.19.0"
         buildConfigField("String", "SERVER_URL", "\"https://talklive.app\"")
     }
 
@@ -93,7 +93,20 @@ android {
             if (project.hasProperty("testBuild")) {
                 applicationIdSuffix = ".debug"
                 signingConfig = signingConfigs.getByName("debug")
+                // The emulator check runs this optimised build against a local
+                // server: -PserverUrl=http://10.0.2.2:5000 -PemulatorAbi
+                (project.findProperty("serverUrl") as String?)?.let { buildConfigField("String", "SERVER_URL", "\"$it\"") }
+                if (project.hasProperty("emulatorAbi")) ndk { abiFilters += "x86_64" }
             }
+        }
+    }
+
+    // The emulator check (-PemulatorAbi) runs the optimised build against a
+    // local server over plain http, which only the debug network config allows.
+    if (project.hasProperty("emulatorAbi")) {
+        sourceSets.getByName("release") {
+            manifest.srcFile("src/debug/AndroidManifest.xml")
+            res.srcDirs("src/debug/res")
         }
     }
 
@@ -139,6 +152,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
+    // Installs the baseline profile (src/main/baseline-prof.txt) on sideloaded
+    // installs too, so cold start runs precompiled code.
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.service)

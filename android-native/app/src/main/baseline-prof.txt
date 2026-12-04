@@ -1,0 +1,5 @@
+# Baseline profile: the app's own code is compiled ahead of time at install,
+# so the first launch and the first call do not run interpreted code.
+# The Compose, Hilt and OkHttp libraries ship their own profiles.
+HSPLapp/talklive/**;->**(**)**
+Lapp/talklive/**;

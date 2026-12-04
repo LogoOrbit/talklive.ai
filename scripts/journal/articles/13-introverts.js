@@ -73,7 +73,7 @@ ${bat.map(([l, v]) => `<div class="iv-row"><span>${ctx.esc(l)}</span><div class=
 <li><strong>Go one-to-one.</strong> Groups multiply the stimulation. A single conversation with one person is where introverts tend to shine, because it rewards listening and depth.</li>
 <li><strong>Keep it short and bounded.</strong> Decide in advance: two or three conversations, or twenty minutes. A known end point makes it far easier to start.</li>
 <li><strong>Start in text if voice feels like too much.</strong> Typing gives you a moment to think before you answer. Move to voice when you feel ready; many people find it more rewarding once they try.</li>
-<li><strong>Bring two questions.</strong> "What's the best thing that happened to you this week?" and "What are you into at the moment?" will carry most conversations further than small talk.</li>
+<li><strong>Bring two questions.</strong> "What's the best thing that happened to you this week?" and "What are you into at the moment?" will carry most conversations further than small talk. If you want a longer list to choose from, there are <a href="/play/conversation-starters">215 conversation starters</a> sorted by topic.</li>
 <li><strong>Let silence be fine.</strong> A pause is not a failure. Introverts are often the ones comfortable enough to let a thought land.</li>
 <li><strong>Book the recharge.</strong> After a social stretch, protect an hour of nothing. It is part of the plan, not a reward for surviving it.</li>
 </ul>

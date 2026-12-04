@@ -33,6 +33,7 @@ const MORE = [
   ['/safety', 'Safety Center'],
   ['/refund', 'Refund Policy'],
   ['/blog/', 'Blog'],
+  ['/play/', 'Conversation Games'],
   ['/news', 'News'],
 ];
 

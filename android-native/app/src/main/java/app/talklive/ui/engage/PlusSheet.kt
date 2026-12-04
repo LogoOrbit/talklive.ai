@@ -174,7 +174,6 @@ fun PlusSheet(
         val m = message ?: return@LaunchedEffect
         val text = when (m) {
             PlayMessage.Welcome -> context.getString(R.string.plus_welcome)
-            PlayMessage.BundleUnlocked -> context.getString(R.string.bundle_unlocked)
             PlayMessage.Pending -> context.getString(R.string.plus_pending)
             PlayMessage.Later -> context.getString(R.string.plus_later)
             PlayMessage.Failed -> context.getString(R.string.plus_failed)

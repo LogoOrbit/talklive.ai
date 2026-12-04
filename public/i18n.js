@@ -916,20 +916,20 @@ const I18N_STRINGS = Object.assign(window.I18N_STRINGS || {}, {
     "pageContact": "Contact",
     "pageTerms": "Terms",
     "pagePricing": "Pricing",
-    "navBundles": "Bundles",
-    "bundleLabel": "Premium bundle",
     "getAppTitle": "Get the app",
     "getAppSub": "Calls, friends and Plus on Android.",
     "getAppB1": "Calls keep going with the screen off",
     "getAppB2": "Instant call and message alerts",
     "getAppB3": "TalkLive Plus, only in the app",
     "getAppSoon": "Coming soon on",
+    "getAppLive": "Get it on",
     "plusCardSub": "Filters and priority matching",
     "plusNavSub": "Matched first, more filters and more.",
     "plusGetInApp": "See plans",
     "plusGetInApp2": "Get it in the Android app",
     "plusWaitBtn": "Notify me when Plus launches",
     "plusWaitTitle": "TalkLive Plus is coming to Android",
+    "plusLiveTitle": "Get TalkLive Plus in the Android app",
     "plusWaitLine": "Plus will be sold in the TalkLive Android app, which is not on Google Play yet. Leave your email and we will tell you the day it launches.",
     "plusWaitEmail": "Your email",
     "plusWaitBad": "Please enter a valid email address.",
@@ -1031,7 +1031,8 @@ const I18N_STRINGS = Object.assign(window.I18N_STRINGS || {}, {
     "railInviteTitle": "Bring more people online",
     "railInviteBody": "Invite 3 friends. When they sign up with your link, you get 1 hour of TalkLive Plus.",
     "railInviteCta": "Invite a friend",
-    "heroSub": "Real people. Genuine conversations. No sign-up required.",
+    "heroSub": "Random calls and chats with real people. Free, no sign-up.",
+  "playPill": "TalkLive is on Google Play: get the app",
     "animalMore": "More",
     "animalLess": "Less",
     "catProfile": "Profile",
@@ -1306,7 +1307,7 @@ function applyI18n() {
 // Non-English dictionaries load on demand from /i18n/<lang>.js. Until the file
 // arrives t() falls back to English, then the UI re-translates once it lands.
 // Keep in step with the preload snippet in the <head> of index.html/chat.html.
-const I18N_VERSION = '20261116ban';
+const I18N_VERSION = '20261203play';
 const i18nLoading = {};
 window.__i18nLangLoaded = function (lang) {
   delete i18nLoading[lang];

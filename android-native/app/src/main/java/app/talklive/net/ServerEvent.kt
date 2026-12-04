@@ -19,8 +19,6 @@ data class Partner(
     /** Their profile cover (spec 4) and talk-time badges (spec 3), when the server sends them. */
     val cover: String? = null,
     val badges: app.talklive.social.BadgeSet? = null,
-    /** The premium bundle they wear (server/bundles.js): its connection effect plays for both. */
-    val bundle: String? = null,
 ) {
     companion object {
         fun from(json: JSONObject?) = Partner(
@@ -38,7 +36,6 @@ data class Partner(
             ring = json?.optBoolean("ring") ?: false,
             cover = json?.optNullableString("cover"),
             badges = app.talklive.social.BadgeSet.from(json?.optJSONObject("badges")),
-            bundle = json?.optNullableString("bundle"),
             interests = json?.optJSONArray("interests")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }.orEmpty(),
         )
     }

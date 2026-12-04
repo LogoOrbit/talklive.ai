@@ -92,6 +92,9 @@ const { retiredTarget } = require('./data/retired');
 const isRetired = (p) => { const t = retiredTarget(p); return !!t && t.replace(/\/$/, '') !== p.replace(/\/$/, ''); };
 const TOPIC_GUIDES = require('./topics');
 const COUNTRY_GUIDES = require('./countries');
+const PLAY_GAMES = require('./play');
+// The games in other languages (scripts/play/local.js), one words file each.
+const PLAY_LOCAL = [require('./play/es'), require('./play/pt')];
 
 // --- Journal ----------------------------------------------------------------
 // /blog/ is the TalkLive Journal: ten hand-designed long-form articles plus the
@@ -223,7 +226,7 @@ ${alternates}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/favicon-192.png" />
 <link rel="manifest" href="/site.webmanifest" />
-<script defer src="/pwa.js?v=6caf146da7"></script>
+<script defer src="/pwa.js?v=115fd3ffa8"></script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
@@ -317,6 +320,10 @@ count += JOURNAL.build();
 // Topic and country guides, each designed on its own.
 count += TOPIC_GUIDES.build();
 count += COUNTRY_GUIDES.build();
+
+// Conversation games: /play/, the five games and /play/api (scripts/play).
+count += PLAY_GAMES.build();
+for (const L of PLAY_LOCAL) count += L.build();
 
 // Sitemap with hreflang alternates for the home + all landing pages.
 const latestBlogUpdate = BLOG.reduce((latest, post) => {
@@ -587,12 +594,13 @@ function sitemapCluster(loc) {
   if (p.startsWith('/languages')) return 'languages';
   if (p.startsWith('/regions')) return 'regions';
   if (p.startsWith('/blog')) return 'blog';
+  if (/^\/(?:[a-z]{2}\/)?play\//.test(p)) return 'games';
   if (MAIN_PATHS.has(p) || LOCALE_HOMES.has(p)) return 'main';
   return 'pages';
 }
 
 // Declaration order in the index, most important cluster first.
-const SITEMAP_CLUSTERS = ['main', 'pages', 'countries', 'regions', 'languages', 'blog'];
+const SITEMAP_CLUSTERS = ['main', 'pages', 'games', 'countries', 'regions', 'languages', 'blog'];
 
 /*
  * Every indexable URL as a {loc, lastmod, xml} record, from both sources: the
@@ -725,7 +733,7 @@ function buildLlmsTxt() {
 
 > TalkLive (${SITE}) is a browser-based random chat service for adults, offering one-to-one voice calls and text chat. Core matching is free and does not require an account. Voice uses encrypted WebRTC over a TURN relay in production and is not recorded or stored by TalkLive. Typed messages are kept in a moderation log (the newest 5,000 messages across the site), and direct-message conversations keep their newest 200 messages, as described in the Privacy Policy.
 
-Key facts: voice-only or text-only modes; optional country and interest preferences do not guarantee a specific match; matching is instant for everyone; optional Premium is announced but not yet available for purchase; no video chat; 18+ policy; leave, block and report controls. Participant identity, age, location and intent are not verified.
+Key facts: voice-only or text-only modes; optional country and interest preferences do not guarantee a specific match; matching is instant for everyone; the optional TalkLive Plus subscription is sold only in the Android app through Google Play, never on the website; no video chat; 18+ policy; leave, block and report controls. Participant identity, age, location and intent are not verified.
 
 ## Common uses
 - Talking to someone new by voice without a camera, phone number or app install (works in any mobile or desktop browser).
@@ -740,6 +748,9 @@ Key facts: voice-only or text-only modes; optional country and interest preferen
 - Matching prefers people with shared interests and then people using the same interface language, but never makes anyone wait for a match.
 - Text chat is used more than voice; mini games (Tic Tac Toe, Dots & Boxes), reactions, GIFs and a friends list are built in.
 
+## Android app
+- [TalkLive for Android](${SITE}/android): distributed only through Google Play as "TalkLive: Talk to Strangers" (package app.talklive). Free; Android 8.0 or later; 17 languages. It never asks for camera, location, contacts, SMS or call-log access. Calls keep going with the screen off. It shares accounts and the matching pool with the website. TalkLive does not publish APK files, so APK or "mod" downloads elsewhere are not from TalkLive. There is no iPhone app; iPhone users use the website in Safari.
+
 ## Main pages
 - [TalkLive app](${SITE}/): Start a random voice or text chat instantly.
 
@@ -750,6 +761,10 @@ ${SOCIAL.LISTINGS.map(p => `- ${p.name}: ${p.url}`).join('\n')}
 
 ## Guides
 ${TOPIC_GUIDES.TOPICS.map(t => `- [${t.name}](${SITE}/${t.slug}): ${t.description}`).join('\n')}
+
+## Conversation games
+Free question games with live world results; every question is also in a free JSON API (CC BY 4.0, credit link to ${SITE}/play/).
+${PLAY_GAMES.PAGES.concat(...PLAY_LOCAL.map(L => L.PAGES)).map(g => `- [${g.name}](${SITE}${g.path}): ${g.description}`).join('\n')}
 
 ## Country guides
 ${COUNTRY_GUIDES.COUNTRIES.map(c => `- [${c.name}](${SITE}/countries/${c.slug}): ${c.description}`).join('\n')}
