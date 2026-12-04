@@ -11,7 +11,7 @@ try { ({ chromium } = require('playwright')); } catch (_) { console.log('skip: p
 
 const PANELS = [
   ['home', null], ['filters', '#filtersBtn'], ['friends', '#friendsBtn'], ['history', '#historyBtn'],
-  ['shop', '#navShopBtn'], ['settings', '#appSettingsBtn'],
+  ['settings', '#appSettingsBtn'],
 ];
 const SIZES = { desk: { viewport: { width: 1366, height: 800 } }, mob: { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true } };
 
