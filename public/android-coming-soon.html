@@ -3,7 +3,7 @@
 <title>TalkLive for Android - coming soon</title>
 <meta name="robots" content="noindex">
 <style>
-:root{--bg:#0b0f1a;--card:#111729;--accent:#2a6fe8;--green:#2ed47a;--text:#f2f4ff;--muted:#8a90a8}
+:root{--bg:#0b0f1a;--card:#111729;--accent:#2a6fe8;--accent-soft:rgba(42,111,232,.16);--line:rgba(255,255,255,.09);--green:#2ed47a;--text:#f2f4ff;--muted:#8a90a8}
 body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,#1c2240,var(--bg));color:var(--text);font-family:"Plus Jakarta Sans",-apple-system,Segoe UI,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
 main{text-align:center;max-width:520px;width:100%}
 .tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#00d4ff;font-weight:700}
@@ -14,17 +14,19 @@ p{color:var(--muted);margin:0 0 26px}
 .num{font-size:clamp(26px,7vw,40px);font-weight:800;font-variant-numeric:tabular-nums}
 .lbl{font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-top:4px}
 .btns{display:flex;flex-direction:column;align-items:center;gap:12px}
-.btns a{display:flex;align-items:center;justify-content:center;width:100%;max-width:300px;box-sizing:border-box;text-decoration:none;font-weight:700;padding:14px 24px;border-radius:999px;margin:0}
-.b1{background:var(--green);color:#0b0f1a}.b2{background:var(--accent);color:#fff}
+.btns a{display:flex;align-items:center;justify-content:center;width:100%;max-width:300px;box-sizing:border-box;text-decoration:none;font-size:15px;font-weight:600;padding:12px 22px;border-radius:999px;margin:0;transition:transform .15s ease}
+.btns a:active{transform:scale(.96)}
+.b1{background:var(--accent);color:#fff}.b2{background:var(--accent-soft);color:var(--text)}
 .done{color:var(--green);font-weight:700}
-.btns a.play{border-radius:14px;padding:12px 16px;font-weight:400;justify-content:flex-start}
-.play{display:inline-flex;align-items:center;gap:12px;background:#0b0f1a;color:#fff;border:1px solid #2a3350;text-decoration:none;padding:12px 26px 12px 16px;border-radius:14px;margin:4px;text-align:left}
+.btns a.play{border-radius:16px;padding:10px 16px;font-weight:400;justify-content:flex-start;background:var(--card);color:var(--text);border:1px solid var(--line)}
+.play{display:inline-flex;align-items:center;gap:12px;background:var(--card);color:var(--text);border:1px solid var(--line);text-decoration:none;text-align:left}
 .play svg{width:30px;height:30px;flex:none}
 .play span{display:block;text-align:left}
-.play small{display:block;font-size:11px;color:#8a90a8;letter-spacing:.04em}
-.play b{font-size:19px;font-weight:800}
+.play small{display:block;font-size:11px;color:var(--muted);letter-spacing:.04em}
+.play b{font-size:17px;font-weight:700}
 .glow{animation:pulse 2.2s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(46,212,122,.45)}50%{box-shadow:0 0 0 18px rgba(46,212,122,0)}}
+.btns a.play{width:100%}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(42,111,232,.35)}50%{box-shadow:0 0 0 14px rgba(42,111,232,0)}}
 .pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 h1{animation:rise .8s ease-out both}
@@ -53,8 +55,8 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
     </a>
   </div>
   <div class="btns" style="margin-top:12px">
-    <a class="b1" href="/call">📞 Call someone now</a>
-    <a class="b2" href="/chat">💬 Chat instead</a>
+    <a class="b1" href="/call">Call someone now</a>
+    <a class="b2" href="/chat">Chat instead</a>
   </div>
   <canvas id="fx"></canvas>
 </main>
