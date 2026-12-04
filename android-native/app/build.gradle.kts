@@ -101,6 +101,15 @@ android {
         }
     }
 
+    // The emulator check (-PemulatorAbi) runs the optimised build against a
+    // local server over plain http, which only the debug network config allows.
+    if (project.hasProperty("emulatorAbi")) {
+        sourceSets.getByName("release") {
+            manifest.srcFile("src/debug/AndroidManifest.xml")
+            res.srcDirs("src/debug/res")
+        }
+    }
+
     splits {
         abi {
             isEnable = abiSplit
