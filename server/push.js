@@ -261,6 +261,43 @@ async function send(clientId, { topic, title, body, url, tag, kind, data }) {
   return delivered;
 }
 
+// One-time launch announcement. Fires at the Android launch instant (Dec 9,
+// 00:00 Pakistan time) to every browser that already allowed push. Marked as
+// sent in the store, so a restart after the send never repeats it.
+const LAUNCH_AT = Date.parse('2026-12-08T19:00:00Z');
+const LAUNCH_COPY = {
+  title: 'TalkLive is out on Android 🚀',
+  body: 'It just dropped. Get the app, or start talking on the website now.',
+  url: '/android-coming-soon',
+};
+
+async function sendLaunchAnnouncement() {
+  const clients = Object.keys(store.data.push || {});
+  let delivered = 0;
+  for (let i = 0; i < clients.length; i += 25) {
+    await Promise.all(clients.slice(i, i + 25).map(async (clientId) => {
+      delivered += await send(clientId, { topic: 'launch:android', ...LAUNCH_COPY, tag: 'launch:android' }).catch(() => 0);
+    }));
+  }
+  return { clients: clients.length, delivered };
+}
+
+function armLaunchAnnouncement() {
+  if (store.data.launchPush && store.data.launchPush.sentAt) return;
+  const wait = LAUNCH_AT - Date.now();
+  if (wait < -6 * 3600000) return; // long past: do not blast a stale launch message
+  setTimeout(async () => {
+    if (store.data.launchPush && store.data.launchPush.sentAt) return;
+    const result = await sendLaunchAnnouncement();
+    store.data.launchPush = { sentAt: Date.now(), ...result };
+    store.save();
+    console.log('[push] launch announcement sent', result);
+  }, Math.max(wait, 0));
+}
+
 module.exports = {
   setFilter, fcmMessage,
-  categoryOf, configured, fcmConfigured, publicKey, send, FCM_PREFIX, allowedEndpoint };
+  categoryOf, configured, fcmConfigured, publicKey, send, FCM_PREFIX, allowedEndpoint,
+  armLaunchAnnouncement, sendLaunchAnnouncement };
+
+armLaunchAnnouncement();
