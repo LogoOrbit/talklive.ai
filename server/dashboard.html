@@ -1240,7 +1240,7 @@ const NAV=[
     ['revenue','Revenue',ico('revenue'),[['revenue','Revenue',''],['plus','Plus payments','']]],
     ['subscribers','Subscribers',ico('mail'),[['subscribers','Subscribers','']]]]],
   ['System',[
-    ['health','Health',ico('health'),[['health','Site health',''],['errors','Errors','']]],
+    ['health','Health',ico('health'),[['health','Site health',''],['errors','Errors',''],['quarantine','Bot quarantine','']]],
     ['settings','Settings',ico('settings'),[['settings','Settings',''],['audit','Audit log','']]]]]
 ];
 const SECTIONS=NAV.flatMap(([g,secs])=>secs.map(([id,l,ic,subs])=>({id,label:l,ic,subs,group:g})));
@@ -1532,6 +1532,7 @@ async function load(force){
     else if(tab==='posts')await viewPosts();
     else if(tab==='community')await viewCommunity();
     else if(tab==='subscribers')await viewSubscribers();
+    else if(tab==='quarantine')await viewQuarantine();
     else if(tab==='games')await viewGames();
     else if(tab==='features')await viewNewFeatures();
     else if(tab==='revenue')await viewRevenue();
@@ -3813,6 +3814,25 @@ async function viewPosts(){
 /* ---------- subscribers: email sign-ups, and the "app is live" email ---------- */
 let subQ='',subFilter='all';
 const subDraft={audience:'all',subject:'TalkLive is now on Google Play 🎉',title:'TalkLive is live on Google Play',body:'Hi,\n\nYou asked us to tell you when the TalkLive app launches. It is live now on Google Play.\n\nTalk to someone new by voice or text, keep your friends, and get TalkLive Plus - all in the app. Your website account works there too: just sign in.\n\nThank you for waiting. See you on TalkLive!',buttonLabel:'Get it on Google Play',buttonUrl:'',to:''};
+/* ---------- bot quarantine: who is matched only with suspected bots ---------- */
+async function viewQuarantine(){
+  const r=await vapi('quarantine');
+  if(r===STALE)return;
+  const list=r.entries||[];
+  const cell='padding:7px 6px;border-bottom:1px solid var(--ring)';
+  const who=(k)=>k.startsWith('c:')?'Device '+esc(k.slice(2)):k.startsWith('i:')?'Address '+esc(k.slice(2)):esc(k);
+  const left=(t)=>{const m=Math.max(1,Math.round((t-Date.now())/60000));return m<60?m+' min':Math.round(m/60)+' h';};
+  $('#main').innerHTML=`<div class="card anim"><h2>Bot quarantine <span class="sub">${num(list.length)} active</span></h2>
+  <div class="muted" style="margin-bottom:10px">A guest (or a network address) that ends many matches within seconds is treated as a script and matched only with others in quarantine, so it keeps searching. Testing the app by skipping fast trips it. Signed-in accounts older than a week and Plus members are never held.</div>
+  <div class="rowbtns" style="margin-bottom:12px"><button id="qAll" ${list.length?'':'disabled'}>Release everyone</button></div>
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:6px">Who</th><th style="text-align:left;padding:6px">Strikes</th><th style="text-align:left;padding:6px">Ends in</th><th></th></tr></thead><tbody>
+  ${list.map(e=>`<tr><td style="${cell}">${who(e.key)}</td><td style="${cell}">${num(e.strikes)}</td><td style="${cell}">${left(e.until)}</td><td style="${cell};text-align:right"><button data-qrel="${esc(e.key)}" style="width:auto;margin:0">Release</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted" style="padding:6px">Nobody is in quarantine.</td></tr>'}
+  </tbody></table></div></div>`;
+  const rel=async(key)=>{try{const j=await post('quarantine/release',{key});toast('Released',num(j.released)+' let out','good');renderedTab=null;viewQuarantine();}catch(e){toast('Failed',e.message,'bad');}};
+  $('#qAll').onclick=()=>{if(confirm('Release everyone from bot quarantine?'))rel('all');};
+  $('#main').querySelectorAll('[data-qrel]').forEach(b=>b.onclick=()=>rel(b.dataset.qrel));
+}
+
 async function viewSubscribers(){
   const busy=document.activeElement;
   if(renderedTab==='subscribers'&&busy&&$('#main').contains(busy)&&/^(INPUT|TEXTAREA|SELECT)$/.test(busy.tagName))return;

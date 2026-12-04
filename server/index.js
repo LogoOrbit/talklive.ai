@@ -1859,6 +1859,26 @@ const subscribers = createSubscribers({ store, siteUrl: `https://${CANONICAL_HOS
 app.use(subscribers.publicRouter);
 const admin = createAdmin({
   io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate, deviceIdOfClient, deliverWarning, deliverFeedbackReply, getUserStats, automod, talkguard, patterns, support, posts, subscribers, community,
+  // Bot quarantine (noteMatchEnd): who is in it, and releasing people from it.
+  quarantineTools: {
+    list: () => {
+      const now = Date.now();
+      return [...quarantine].filter(([, v]) => v.until > now).map(([key, v]) => ({ key, until: v.until, strikes: v.strikes || 1 }))
+        .sort((a, b) => b.until - a.until);
+    },
+    release: (key) => {
+      const keys = key === 'all' ? [...quarantine.keys()] : [String(key || '')];
+      let n = 0;
+      for (const k of keys) {
+        if (!quarantine.has(k)) continue;
+        quarantine.delete(k); delete store.data.quarantine[k];
+        matchEnds.delete(k); matchEnds.delete('f' + k); matchDurs.delete(k);
+        n++;
+      }
+      if (n) store.save();
+      return n;
+    },
+  },
   getLiveGames: () => gameTracker.live(), grantPlus: (who, days) => grantPlusTo(who, days, 'dashboard'),
   // An appeal was decided: show the person the outcome if they are online.
   onVoiceDecision: (clientId) => {
@@ -5644,6 +5664,15 @@ const QUARANTINE_MAX_MS = 24 * 60 * 60 * 1000;
 const matchDurs = new Map(); // 'c:<clientId>' -> last match lengths (ms)
 const matchEnds = new Map(); // 'c:<clientId>' | 'i:<ip>' -> [quick?]
 const quarantine = new Map(); // same keys -> { until, strikes }
+// clientId -> when they last had a match that lasted a minute or more. Scripts
+// never talk that long, so such a person is never held by the bot quarantine.
+const realTalkers = new Map();
+const REAL_TALK_MS = 60 * 1000;
+const REAL_TALK_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+function talkedForReal(clientId, now = Date.now()) {
+  const t = realTalkers.get(clientId);
+  return !!t && now - t < REAL_TALK_KEEP_MS;
+}
 function foreignClientId(clientId) {
   return (process.env.NODE_ENV === 'production' || process.env.QUARANTINE_FOREIGN_IDS === '1') && /[A-Z]/.test(String(clientId || ''));
 }
@@ -5667,6 +5696,11 @@ function noteMatchEnd(socketId, profile, ms) {
   if (ms < QUICK_END_MS && !quarantined(profile, socketId)) store.recordFeature('quick_skip');
   if (establishedAccount(socketId) || isPremium(profile.clientId)) return;
   const now = Date.now();
+  if (ms >= REAL_TALK_MS) {
+    realTalkers.set(profile.clientId, now);
+    if (realTalkers.size > 200000) realTalkers.clear();
+  }
+  if (talkedForReal(profile.clientId, now)) return;
   const sock = io.sockets.sockets.get(socketId);
   const ip = profile.ip || (sock ? getClientIp(sock) : null);
   // Metronome: scripts end every match at the same length (US text-chat bots,
@@ -5736,6 +5770,7 @@ function quarantined(profile, socketId) {
   if (!profile) return false;
   if (foreignClientId(profile.clientId)) return true;
   const now = Date.now();
+  if (talkedForReal(profile.clientId, now)) return false;
   const byClient = quarantine.get('c:' + profile.clientId);
   if (byClient && byClient.until > now) return true;
   const sock = socketId && io.sockets.sockets.get(socketId);

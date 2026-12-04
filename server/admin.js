@@ -423,7 +423,7 @@ function generateConclusion(runtime, report) {
 }
 
 // --- Module wiring ---
-function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate, deviceIdOfClient, deliverWarning, deliverFeedbackReply, getLiveGames, getUserStats, automod, talkguard, patterns, support, posts, subscribers, community, grantPlus, onVoiceDecision, onAgeDecision, onFriendRestriction }) {
+function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate, deviceIdOfClient, deliverWarning, deliverFeedbackReply, getLiveGames, getUserStats, automod, talkguard, patterns, support, posts, subscribers, community, quarantineTools, grantPlus, onVoiceDecision, onAgeDecision, onFriendRestriction }) {
   if (automod) automod.setAlert(sendAlertEmail);
   try { paymentLog.installPaymentLog(store); } catch (e) { console.log('[owner] payment log not installed:', e.message); }
   const router = express.Router();
@@ -800,6 +800,20 @@ function createAdmin({ io, getRuntime, getLiveCounts, kickBanned, pushBanUpdate,
     store.audit('timezone', reqIp(req), `Report timezone set to ${tz}`);
     store.persistDurable();
     res.json({ ok: true, timezone: tz });
+  });
+
+  // Bot quarantine: guests (and addresses) that ended many matches within
+  // seconds are matched only with each other. Testing the app by skipping
+  // fast trips it, so the owner can see it and let people out.
+  router.get('/api/quarantine', (req, res) => {
+    res.json({ entries: quarantineTools ? quarantineTools.list() : [] });
+  });
+  router.post('/api/quarantine/release', (req, res) => {
+    const key = String((req.body || {}).key || '');
+    if (!quarantineTools || !key) return res.status(400).json({ error: 'Which one?' });
+    const released = quarantineTools.release(key);
+    store.audit('quarantine', reqIp(req), `Released ${key === 'all' ? 'everyone' : key} from bot quarantine (${released})`);
+    res.json({ ok: true, released });
   });
 
   router.get('/api/reports', (req, res) => {
