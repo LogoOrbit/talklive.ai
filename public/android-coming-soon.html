@@ -16,6 +16,23 @@ p{color:var(--muted);margin:0 0 26px}
 .btns a{display:inline-block;text-decoration:none;font-weight:700;padding:14px 24px;border-radius:999px;margin:4px}
 .b1{background:var(--green);color:#0b0f1a}.b2{background:var(--accent);color:#fff}
 .done{color:var(--green);font-weight:700}
+.btns a.play{display:inline-flex;border-radius:14px;padding:12px 26px 12px 16px;font-weight:400}
+.play{display:inline-flex;align-items:center;gap:12px;background:#0b0f1a;color:#fff;border:1px solid #2a3350;text-decoration:none;padding:12px 26px 12px 16px;border-radius:14px;margin:4px;text-align:left}
+.play svg{width:30px;height:30px;flex:none}
+.play span{display:block;text-align:left}
+.play small{display:block;font-size:11px;color:#8a90a8;letter-spacing:.04em}
+.play b{font-size:19px;font-weight:800}
+.glow{animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(46,212,122,.45)}50%{box-shadow:0 0 0 18px rgba(46,212,122,0)}}
+.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+h1{animation:rise .8s ease-out both}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.unit{transition:transform .2s}
+.unit.flip{animation:flip .35s ease-out}
+@keyframes flip{0%{transform:translateY(-6px)}100%{transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+canvas#fx{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
 </style></head>
 <body>
 <main>
@@ -29,18 +46,40 @@ p{color:var(--muted);margin:0 0 26px}
     <div class="unit"><div class="num" id="s">--</div><div class="lbl">sec</div></div>
   </div>
   <div class="btns">
+    <a class="play glow" href="https://play.google.com/store/apps/details?id=app.talklive&amp;utm_source=website&amp;utm_medium=android-countdown" aria-label="Get it on Google Play">
+      <svg viewBox="0 0 512 512" aria-hidden="true"><path fill="#00d7fe" d="M48 40 L280 256 L48 472 Q32 456 32 432 V80 Q32 56 48 40Z"/><path fill="#ffce00" d="M344 176 L280 256 L344 336 L424 290 Q448 276 424 222Z"/><path fill="#ff3a44" d="M48 40 Q60 36 74 44 L344 176 L280 256Z"/><path fill="#00f076" d="M74 468 Q60 476 48 472 L280 256 L344 336 Z"/></svg>
+      <span><small>GET IT ON</small><b>Google Play</b></span>
+    </a>
+  </div>
+  <div class="btns" style="margin-top:6px">
     <a class="b1" href="/call">📞 Call someone now</a>
     <a class="b2" href="/chat">💬 Chat instead</a>
   </div>
+  <canvas id="fx"></canvas>
 </main>
 <script>
 // PLACEHOLDER launch time - replace with the real release date.
 var LAUNCH = Date.parse('2027-01-15T00:00:00Z');
 var pad = function (n) { return String(n).padStart(2, '0'); };
+var fired = false;
+function burst() {
+  var c = document.getElementById('fx'), x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight;
+  var cols = ['#2ed47a', '#2a6fe8', '#00d4ff', '#ffce00', '#ff5470', '#a66bff'], ps = [];
+  for (var i = 0; i < 160; i++) ps.push({ x: W / 2, y: H / 3, vx: (Math.random() - .5) * 14, vy: Math.random() * -12 - 4,
+    r: Math.random() * 5 + 3, c: cols[i % cols.length], life: 1 });
+  (function step() {
+    x.clearRect(0, 0, W, H); var alive = false;
+    ps.forEach(function (p) { p.vy += .32; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.life -= .011;
+      if (p.life > 0) { alive = true; x.globalAlpha = Math.max(p.life, 0); x.fillStyle = p.c;
+        x.fillRect(p.x, p.y, p.r, p.r * .6); } });
+    if (alive) requestAnimationFrame(step); else x.clearRect(0, 0, W, H);
+  })();
+}
 function tick() {
   var left = LAUNCH - Date.now();
   if (left <= 0) {
-    document.getElementById('sub').innerHTML = '<span class="done">It\'s out. Get it on Google Play.</span>';
+    if (!fired) { fired = true; burst(); }
+    document.getElementById('sub').innerHTML = '<span class="done pop" style="display:inline-block">🚀 It\'s out! Get it on Google Play.</span>';
     return;
   }
   var d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 36e5),
@@ -49,6 +88,7 @@ function tick() {
   document.getElementById('h').textContent = pad(h);
   document.getElementById('m').textContent = pad(m);
   document.getElementById('s').textContent = pad(s);
+  ['s'].forEach(function (k) { var e = document.getElementById(k); e.classList.remove('flip'); void e.offsetWidth; e.classList.add('flip'); });
   requestAnimationFrame(function () { setTimeout(tick, 1000 - (Date.now() % 1000)); });
 }
 tick();
